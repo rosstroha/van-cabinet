@@ -10,7 +10,9 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'concept'
 DEFAULTS = dict(width=30.0, depth=18.0, height=33.0, plywood=0.5,
-    top_thickness=0.75, rear_gap=0.875, left_clear=12.5,
+    top_thickness=0.75, left_clear=12.5,
+    c_pillar_foot_depth=0.625, c_pillar_foot_height=4.5, c_pillar_foot_width=6.0,
+    c_pillar_foot_clearance=0.125,
     toe_kick_height=3.0, toe_kick_recess=2.0, water_entry_height=24.0,
     water_entry_from_wall=3.0, water_entry_diameter=1.5,
     dog_depth=12.0, dog_deck_z=18.0, dog_slide_space=0.75,
@@ -25,10 +27,10 @@ for key in DEFAULTS:
 W,D,H,t = (p[k] for k in ('width','depth','height','plywood'))
 assert W <= 30.125, 'Width exceeds side step limit'
 assert H >= 30 and D >= 17.75, 'Rework vertical/operating clearances before shrinking further'
-assert p['rear_gap'] >= .75, 'Insufficient C-pillar depth allowance'
+assert p['c_pillar_foot_width'] <= W, 'C-pillar foot wider than cabinet'
 xdiv=t+p['left_clear']; xr=xdiv+t; right=W-t-xr
 assert p['left_clear'] >= 12.5 and right >= 15.5
-front=D-t; rear=p['rear_gap']; topz=H-p['top_thickness']; reveal=.0625
+front=D-t; rear=0; topz=H-p['top_thickness']; reveal=.0625
 toe_h=p['toe_kick_height']; kick_front=D-p['toe_kick_recess']
 assert 0 < kick_front < front and toe_h >= 3
 assert toe_h+.75+13.5 < p['dog_deck_z'], 'Toilet must clear dog platform'
@@ -65,15 +67,17 @@ add('left_side',0,rear,0,t,front-rear,topz)
 add('right_side',W-t,rear,0,t,front-rear,topz)
 add('back',t,rear,0,W-2*t,t,topz)
 add('divider',xdiv,rear+t,0,t,front-rear-t,topz)
-# Continuous floor-supported sides and divider have matching front recesses.
+# Recess the lower front of the divider so the toe kick can cross it.
 for q in parts:
     if q['name'] in ('left_side','right_side','divider'):
         x=q['origin'][0]
         q['shape']=q['shape'].cut(box(x-.01,kick_front,-.01,t+.02,D-kick_front+.1,toe_h+.01))
+
+        if q['name'] == 'divider':
+            notch = box(x - .01, kick_front - t, -.01, t + .02, t + .02, toe_h + .01)
+            q['shape'] = q['shape'].cut(notch)
 add('tank_base',t,rear+t,toe_h,p['left_clear'],front-rear-t,t)
-add('toe_kick_left_panel',t,kick_front-t,0,p['left_clear'],t,toe_h)
-# This recessed, lift-off panel travels with the toilet sled and conceals its rollers.
-add('toilet_kick_panel',xr,kick_front-t,reveal,right,t,toe_h-reveal,moving='toilet')
+add('toe_kick',t,kick_front-t,0,W-2*t,t,toe_h)
 add('countertop',0,0,topz,W,D,p['top_thickness'],'top')
 for side,x,a in [('left',t,p['left_clear']),('right',xr,right)]:
     for label,z in [('low',toe_h-2.5),('high',topz-3)]:
@@ -83,29 +87,61 @@ q=add('tank_access_door',reveal,front,toe_h+reveal,leftface-reveal,t,25.875-toe_
 vent(q,6.5,22.8); vent(q,6.5,4)
 add('sink_service_front',reveal,front,26,leftface-reveal,t,topz-reveal-26)
 rfx=xdiv+t/2+reveal; rfw=W-reveal-rfx
-q=add('toilet_hinged_door',rfx,front,toe_h+reveal,rfw,t,17.875-toe_h-reveal,moving='door')
+q=add('toilet_drawer_front',rfx,front,toe_h+reveal,rfw,t,17.875-toe_h-reveal,moving='toilet')
 vent(q,xr+right/2,13.5)
-slide=p['dog_slide_space']; deckw=right-2*slide; dogz=p['dog_deck_z']; dy=front-p['dog_depth']
-add('dog_deck',xr+slide,dy,dogz,deckw,p['dog_depth'],.75,moving='dog')
-add('dog_front',rfx,front,dogz,rfw,t,2,moving='dog')
-for name,x in [('left',xr),('right',W-t-slide)]:
-    add(f'dog_slide_{name}_clearance',x,dy,dogz-2.5,slide,p['dog_depth'],3,'hardware',panel=False)
-for index,z in enumerate((20.125,24.125)):
-    add(f'drawer_{index+1}_front',rfx,front,z,rfw,t,3.875)
-    bx=xr+.625; bw=right-1.25; by=4.5; bz=z+.5
-    add(f'drawer_{index+1}_bottom',bx,by,bz,bw,12,.5)
-    for lab,xx in [('left',bx),('right',bx+bw-.5)]:
-        add(f'drawer_{index+1}_{lab}',xx,by,bz+.5,.5,12,2)
-    add(f'drawer_{index+1}_back',bx+.5,by,bz+.5,bw-1,.5,2)
-add('upper_fixed_front',rfx,front,28.125,rfw,t,topz-reveal-28.125)
-# Independent flat sled. No cabinet floor under the toilet bay.
-sledx=xr+.5; sledw=right-1
-add('toilet_sled',sledx,2,toe_h,sledw,15.5,.75,moving='toilet')
-for xx in (sledx+1,sledx+sledw-1):
-    for yy in (3.5,13.5):
-        wheel=(cq.Workplane('YZ').circle(toe_h/2*25.4).extrude(.6*25.4)
-            .translate(((xx-.3)*25.4,yy*25.4,toe_h/2*25.4)).val())
-        parts.append(dict(name=f'floor_roller_{xx}_{yy}',shape=wheel,kind='hardware',moving='toilet',panel=False,origin=(xx-.3,yy-toe_h/2,0),dims=(.6,toe_h,toe_h)))
+slide = p['dog_slide_space']
+deckw = right - 2 * slide
+dogz = p['dog_deck_z']
+deck_y = front - p['dog_depth']
+slide_y = front - p['dog_depth']
+deck_front_y = D - (deck_y + p['dog_depth'])
+
+add('dog_deck', xr + slide, deck_y, dogz, deckw, p['dog_depth'], .75, moving='dog')
+add('dog_front', rfx, front, dogz - reveal, rfw, t, 3.125, moving='dog')
+for name, x in [('left', xr), ('right', W - t - slide)]:
+    envelope(f'dog_slide_{name}_clearance', x, slide_y, dogz,
+        slide, p['dog_depth'], 3, 'hardware', 'dog')
+
+upper_fixed_z = 29.125
+drawer_seam = 2 * reveal
+drawer_bottom = 21.125
+drawer_top = upper_fixed_z - 2 * reveal
+drawer_height = (drawer_top - drawer_bottom - drawer_seam) / 2
+
+assert drawer_height > 0, 'Dog platform leaves no room for the drawer fronts'
+drawer_fronts = (
+    (drawer_bottom, drawer_height),
+    (drawer_bottom + drawer_height + drawer_seam, drawer_height),
+)
+for index, (z, height) in enumerate(drawer_fronts):
+    drawer_front = add(f'drawer_{index+1}_front', rfx, front, z, rfw, t, height)
+    bx = xr + slide + 2 * reveal
+    bw = right - 2 * (slide + 2 * reveal)
+    by = 4.5
+    bz = z + .5
+    side_height = height - 1.875
+    assert side_height > 0, 'Drawer front leaves no room for the drawer box sides'
+    add(f'drawer_{index+1}_bottom', bx, by, bz, bw, 12, .5)
+    for lab, xx in [('left', bx), ('right', bx + bw - .5)]:
+        add(f'drawer_{index+1}_{lab}', xx, by, bz + .5, .5, 12, side_height)
+    add(f'drawer_{index+1}_back', bx + .5, by, bz + .5, bw - 1, .5, side_height)
+
+add('upper_fixed_front', rfx, front, upper_fixed_z, rfw, t, topz - reveal - upper_fixed_z)
+# Flat toilet sled with provisional slide clearance envelopes.
+sledx = xr + .5
+sledw = right - 1
+sled_front = 2
+sled_depth = 15.5
+add('toilet_sled', sledx, sled_front, toe_h, sledw, sled_depth, .75, moving='toilet')
+
+toilet_slide_space = .5
+toilet_slide_length = 17
+toilet_slide_height = 1.5
+toilet_slide_y = front - toilet_slide_length
+for name, x in [('left', xr), ('right', W - t - toilet_slide_space)]:
+    envelope(f'toilet_slide_{name}_provisional_clearance', x, toilet_slide_y,
+        toe_h, toilet_slide_space, toilet_slide_length, toilet_slide_height,
+        'hardware', moving='toilet')
 add('tank_carrier',t+.25,2.75,toe_h+t,p['left_clear']-.5,7.25,.1,'hardware',panel=False)
 envelope('toilet_335_reserved_envelope',xr+(right-13.46)/2,2,toe_h+.75,13.46,15.03,13.5,'toilet','toilet')
 envelope('COMET_19L_reserved_envelope',t+(p['left_clear']-280/25.4)/2,3,toe_h+t+.1,280/25.4,170/25.4,475/25.4,'tank')
@@ -123,11 +159,25 @@ for name,x in [('right_side',W-t),('divider',xdiv)]:
     assert removed > .1, f'Water passage did not cut {name}'
     service_cuts.append(dict(part=name,removed_volume_in3=round(removed,6)))
 
+# Cut the left rear corner around the foot, including the tank base and rail.
+foot_clearance = p['c_pillar_foot_clearance']
+notch_width = p['c_pillar_foot_width'] + foot_clearance
+notch_depth = p['c_pillar_foot_depth'] + foot_clearance
+notch_height = p['c_pillar_foot_height'] + foot_clearance
+assert notch_width < W and notch_depth < D and notch_height < H
+notch = box(-.01, -.01, -.01, notch_width+.01, notch_depth+.01, notch_height+.01)
+notched_parts = []
+for q in parts:
+    if not q['panel'] or q['moving']:
+        continue
+    before = q['shape'].Volume()
+    q['shape'] = q['shape'].cut(notch)
+    if (before - q['shape'].Volume()) / 25.4**3 > .00001:
+        notched_parts.append(q['name'])
+
 def positioned(q,deployed):
     shape=q['shape']
-    if deployed and q['moving']=='door':
-        shape=shape.rotate(((W-reveal)*25.4,D*25.4,0),((W-reveal)*25.4,D*25.4,25.4),-90)
-    elif deployed and q['moving'] in ('toilet','dog'):
+    if deployed and q['moving'] in ('toilet','dog'):
         shape=shape.translate((0,p[q['moving']+'_travel']*25.4,0))
     # Fusion coordinates: x increases right, y increases toward the wall.
     return shape.mirror('XZ').translate((0,D*25.4,0))
@@ -163,20 +213,102 @@ for a,b in itertools.combinations(parts,2):
 assert not clashes, f'Stowed part clashes: {clashes}'
 assert not deployed_clashes, f'Deployed part clashes: {deployed_clashes}'
 assert all(q['intentional'] for q in component_clashes), 'Unexpected component clash'
+dog_motion_clashes = []
+dog_moving = [q for q in parts + env if q['moving'] == 'dog']
+dog_obstacles = [q for q in parts if q['moving'] != 'dog']
+for travel in (0, p['dog_travel'] / 2, p['dog_travel']):
+    for q in dog_moving:
+        moved = q['shape'].translate((0, travel * 25.4, 0))
+        for obstacle in dog_obstacles:
+            volume = moved.intersect(obstacle['shape']).Volume() / 25.4**3
+            if volume > .00001:
+                dog_motion_clashes.append(dict(
+                    part=q['name'], travel_inches=travel,
+                    obstacle=obstacle['name'], volume_in3=round(volume, 6),
+                ))
+assert not dog_motion_clashes, f'Dog platform motion clashes: {dog_motion_clashes}'
+toilet_motion_clashes = []
+toilet_moving = [q for q in parts + env if q['moving'] == 'toilet']
+toilet_obstacles = [q for q in parts if q['moving'] != 'toilet']
+for travel in (0, p['toilet_travel'] / 2, p['toilet_travel']):
+    for q in toilet_moving:
+        moved = q['shape'].translate((0, travel * 25.4, 0))
+        for obstacle in toilet_obstacles:
+            volume = moved.intersect(obstacle['shape']).Volume() / 25.4**3
+            if volume > .00001:
+                toilet_motion_clashes.append(dict(
+                    part=q['name'], travel_inches=travel,
+                    obstacle=obstacle['name'], volume_in3=round(volume, 6),
+                ))
+assert not toilet_motion_clashes, f'Toilet drawer motion clashes: {toilet_motion_clashes}'
+
+combined_motion_clashes = []
+travel_by_motion = {}
+for toilet_travel, dog_travel in (
+    (0, 0),
+    (p['toilet_travel'] / 2, p['dog_travel'] / 2),
+    (p['toilet_travel'], p['dog_travel']),
+):
+    travel_by_motion['toilet'] = toilet_travel
+    travel_by_motion['dog'] = dog_travel
+    for left, right_part in itertools.combinations(parts + env, 2):
+        left_travel = travel_by_motion.get(left['moving'], 0)
+        right_travel = travel_by_motion.get(right_part['moving'], 0)
+        if not left_travel and not right_travel:
+            continue
+        left_shape = left['shape'].translate((0, left_travel * 25.4, 0))
+        right_shape = right_part['shape'].translate((0, right_travel * 25.4, 0))
+        volume = left_shape.intersect(right_shape).Volume() / 25.4**3
+        if volume > .00001:
+            combined_motion_clashes.append(dict(
+                a=left['name'], b=right_part['name'],
+                toilet_travel_inches=toilet_travel,
+                dog_travel_inches=dog_travel,
+                volume_in3=round(volume, 6),
+            ))
+assert not combined_motion_clashes, f'Combined toilet and dog motion clashes: {combined_motion_clashes}'
+pillar_clearance = box(0, 0, 0, p['c_pillar_foot_width'],
+    p['c_pillar_foot_depth'], p['c_pillar_foot_height'])
+pillar_clashes = []
+for q in parts:
+    volume = q['shape'].intersect(pillar_clearance).Volume() / 25.4**3
+    if volume > .00001:
+        pillar_clashes.append(dict(part=q['name'], volume_in3=round(volume, 6)))
+assert not pillar_clashes, f'C-pillar foot clearance clashes: {pillar_clashes}'
 report=dict(status='preliminary_geometry_only',outer_inches=[W,D,H],max_width_inches=30.125,
-    width_margin_inches=30.125-W,dog_deck_inches=[deckw,p['dog_depth'],.75],right_clear_inches=right,
-    rear_gap_inches=rear,c_pillar_depth_inches=.625,solid_checks=checks,
+    width_margin_inches=30.125-W,dog_deck_inches=[deckw,p['dog_depth'],.75],
+    dog_deck_stowed_front_y_inches=round(D-(deck_y+p['dog_depth']),6),
+    drawer_front_height_inches=round(drawer_height,6),right_clear_inches=right,
+    rear_gap_inches=rear,c_pillar_depth_inches=p['c_pillar_foot_depth'],solid_checks=checks,
+    c_pillar_foot=dict(width_inches=p['c_pillar_foot_width'],
+        height_inches=p['c_pillar_foot_height'], depth_inches=p['c_pillar_foot_depth'],
+        clearance_inches=foot_clearance, notch_inches=[notch_width, notch_depth, notch_height],
+        position='left rear corner', notched_parts=notched_parts, intersections=pillar_clashes),
     toe_kick_inches=dict(height=toe_h,recess=p['toe_kick_recess']),
     cabinet_has_feet=False,carcass_floor_z_inches=0,
     water_entry=dict(side='right',height=p['water_entry_height'],from_wall=p['water_entry_from_wall'],diameter=p['water_entry_diameter'],cuts=service_cuts),
     parts_fit_48_in_stock=all(sorted(q['dims'])[-2]<=48 for q in wood),
     parts_fit_48_by_48_in_stock=all(max(q['dims'])<=48 for q in wood),
-    stowed_part_intersections=clashes,deployed_part_intersections=deployed_clashes,component_intersections=component_clashes,
-    caveats=['No structural rating or full motion/hinge/plumbing verification',
+    stowed_part_intersections=clashes,deployed_part_intersections=deployed_clashes,
+    dog_motion_stowed_intersections=dog_motion_clashes,
+    toilet_motion_stowed_intersections=toilet_motion_clashes,
+    combined_motion_stowed_intersections=combined_motion_clashes,
+    toilet_slide_placeholder=dict(side_space_inches=toilet_slide_space,
+        closed_length_inches=toilet_slide_length,
+        vertical_envelope_inches=toilet_slide_height,
+        selected=False, travel_inches=p['toilet_travel'],
+        travel_exceeds_closed_length=p['toilet_travel'] > toilet_slide_length),
+    component_intersections=component_clashes,
+    caveats=['Toilet slide envelopes are placeholders, not a selected slide model',
+    'Toilet slide travel is 18 inches while placeholder closed length is 17 inches; resolve before hardware selection',
+    'No human load rating or verification for seated use',
+    'No travel lock, anchoring, door attachment fastener or structural load path is modeled',
+    'No full motion/hinge/plumbing verification',
     'Sink overlaps uncut countertop intentionally; final template required',
-    'Floor rollers, slide envelopes and mounting rails are provisional',
+    'Slide envelopes and mounting rails are provisional',
     'Clearance envelopes omit fittings and moving lids',
-    'Depth 18 inches is provisional; confirm against actual finished van'])
+    'Depth 18 inches is provisional; confirm against actual finished van',
+    'C-pillar foot check assumes projection from the wall plane at finished-floor height'])
 (OUT/'validation.json').write_text(json.dumps(report,indent=2)+'\n')
 with (OUT/'panel_list.csv').open('w',newline='') as f:
     w=csv.writer(f); w.writerow(['part','length_in','width_in','thickness_in','status'])
@@ -214,19 +346,41 @@ for index,deployed in enumerate((False,True)):
     ax.set_box_aspect((W,D+p['toilet_travel'],H)); ax.view_init(elev=24,azim=-65)
     ax.set_title('STOWED | sink left, toilet right' if not deployed else 'EXTENDED | service panels hidden',fontsize=13,pad=15)
 fig.suptitle(f'VAN CABINET CONCEPT 01 | {W:g} W x {D:g} D x {H:g} H inches',fontsize=17)
-fig.text(.5,.025,'Provisional components and hardware. Sink illustrated for review; STEP countertop remains uncut. No validated load rating.',ha='center',fontsize=10)
+fig.subplots_adjust(bottom=.35, top=.87)
+section = fig.add_axes([.15, .12, .25, .18], facecolor='#f5f3ec')
+section.add_patch(plt.Rectangle((0, 0), p['c_pillar_foot_depth'], p['c_pillar_foot_height'],
+    facecolor='#6a9da5', edgecolor='#31565a'))
+section.add_patch(plt.Rectangle((rear, notch_height), t, 6.3-notch_height,
+    facecolor='#cba978', edgecolor='#6c604f'))
+section.axvline(0, color='#344446', linewidth=2)
+section.axhline(0, color='#344446', linewidth=2)
+section.set_xlim(-.15, 1.65)
+section.set_ylim(-.45, 6.3)
+section.set_xlabel('Distance from wall (inches)', fontsize=9)
+section.set_ylabel('Height (inches)', fontsize=9)
+section.set_title('C-PILLAR FOOT | SIDE SECTION', fontsize=11)
+section.tick_params(labelsize=8)
+section.text(p['c_pillar_foot_depth']/2, p['c_pillar_foot_height']/2, 'Foot',
+    ha='center', va='center', fontsize=9, rotation=90)
+section.text(rear+t/2, 5.5, 'Back', ha='center', va='center', fontsize=9)
+fig.text(.46, .25, f'Foot: {p["c_pillar_foot_width"]:g} W x {p["c_pillar_foot_height"]:g} H x {p["c_pillar_foot_depth"]:g} D in', fontsize=11)
+fig.text(.46, .205, f'Notch: {notch_width:g} W x {notch_height:g} H x {notch_depth:g} D in', fontsize=11)
+fig.text(.46, .16, 'Section assumes the foot starts at the wall and finished floor.', fontsize=10)
+fig.text(.46, .12, 'Foot and notch at left rear; verify the shape and fit in the van.', fontsize=10)
+fig.text(.5,.015,'Provisional components and hardware. Sink illustrated for review; STEP countertop remains uncut. No validated load rating.',ha='center',fontsize=10)
 fig.savefig(OUT/'review.png',dpi=160,bbox_inches='tight'); plt.close(fig)
 # Vector front review, with component outlines visible through doors.
 S=14; ox=70; oy=540
 svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660">','<rect width="1000" height="660" fill="#f5f3ec"/>','<g font-family="sans-serif" fill="#243337">',f'<text x="50" y="38" font-size="22">Cabinet concept | {W:g} W x {D:g} D x {H:g} H inches</text>']
 for q in parts:
-    if q['name'] in ('countertop','tank_access_door','sink_service_front','toilet_hinged_door','dog_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick_left_panel','toilet_kick_panel'):
+    if q['name'] in ('countertop','tank_access_door','sink_service_front','toilet_drawer_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick','dog_deck','dog_front'):
         x,y,z=q['origin']; a,b,c=q['dims']
-        svg.append(f'<rect x="{ox+x*S}" y="{oy-(z+c)*S}" width="{a*S}" height="{c*S}" fill="{("#334446" if q["kind"]=="top" else "#d8bc91")}" stroke="#6c604f"/>')
+        fill='#72999a' if q['name'] in ('dog_deck', 'dog_front') else ('#334446' if q['kind']=='top' else '#d8bc91')
+        svg.append(f'<rect x="{ox+x*S}" y="{oy-(z+c)*S}" width="{a*S}" height="{c*S}" fill="{fill}" stroke="#6c604f"/>')
 for q in env:
     x,y,z=q['origin']; a,b,c=q['dims']
     svg.append(f'<rect x="{ox+x*S}" y="{oy-(z+c)*S}" width="{a*S}" height="{c*S}" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>')
-for i,line in enumerate(['FRONT VIEW: sink LEFT','Left clear bay: 12.5 in',f'Right clear bay: {right:g} in',f'Dog platform: {deckw:g} W x {p["dog_depth"]:g} D in','Toilet door opens separately','Toilet tray rolls on van floor',f'Toe kick: {toe_h:g} H x {p["toe_kick_recess"]:g} recess', 'Water entry: RIGHT, beside bed', 'Rear gap: 0.875 in for C-pillar','18 in depth remains provisional','Plywood: 0.5 in; top: 0.75 in','Review PNG for vent-slot detail','No production cutouts / joinery yet']):
+for i,line in enumerate(['FRONT VIEW: sink LEFT','Left clear bay: 12.5 in',f'Right clear bay: {right:g} in',f'Dog platform: {deckw:g} W x {p["dog_depth"]:g} D in','Dog platform face covers slide clearance','Drawer fronts have equal height','Toilet drawer front travels with sled','Toilet slides: 0.5 in side space, 17 in length placeholder', '18 in slide travel remains unresolved',f'Toe kick: {toe_h:g} H x {p["toe_kick_recess"]:g} recess', 'Water entry: RIGHT, beside bed', 'C-pillar notch: left rear corner','18 in depth remains provisional','Plywood: 0.5 in; top: 0.75 in','Review PNG for vent-slot detail','No production cutouts / joinery yet']):
     svg.append(f'<text x="555" y="{100+i*28}" font-size="17">{line}</text>')
 svg.extend(['<text x="65" y="602" font-size="16">Dashed outlines reserve component space. Load targets: dog 45 lb; seated person 200 lb.</text>','<text x="65" y="630" font-size="16">Geometry checks do not establish physical fit, safe load capacity or mounting strength.</text>','</g></svg>'])
 (OUT/'review.svg').write_text('\n'.join(svg))
@@ -245,19 +399,22 @@ for ax,inside in zip(axes,(False,True)):
     ax.add_patch(Rectangle((0,toe_h),W,topz-toe_h,facecolor='#e4d1ae',edgecolor='#786b55'))
     for q in parts:
         x,y,z=q['origin']; a,b,c=q['dims']
-        is_front=q['name'] in ('countertop','tank_access_door','sink_service_front','toilet_hinged_door','dog_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick_left_panel','toilet_kick_panel')
+        is_front=q['name'] in ('countertop','tank_access_door','sink_service_front','toilet_drawer_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick','dog_front')
         if not inside and is_front:
             ax.add_patch(Rectangle((x,z),a,c,facecolor=('#263638' if q['kind']=='top' else '#cfb080'),edgecolor='#69583e',linewidth=.7))
+        if not inside and q['name'] == 'dog_deck':
+            ax.add_patch(Rectangle((x, z), a, c, facecolor='#b79561',
+                edgecolor='#69583e', linewidth=.7))
         if inside and q['name'] in ('divider','left_side','right_side','tank_base','toilet_sled','dog_deck','countertop'):
             ax.add_patch(Rectangle((x,z),a,c,facecolor=('#263638' if q['kind']=='top' else '#b79561'),edgecolor='#69583e',linewidth=.7))
     if inside:
         for q in env:
             x,y,z=q['origin']; a,b,c=q['dims']
             ax.add_patch(Rectangle((x,z),a,c,facecolor='#6aa8b2',edgecolor='#2d6773',alpha=.5))
-            label={'tank':'19 L greywater\ncandidate','toilet':'Toilet envelope\non floor sled','sink':'Sink envelope'}[q['kind']]
+            label={'tank':'19 L greywater\ncandidate','toilet':'Toilet envelope\non floor sled','sink':'Sink envelope','hardware':'Dog slide\nclearance'}[q['kind']]
             ax.text(x+a/2,z+c/2,label,ha='center',va='center',fontsize=10)
         ax.text(xr+right/2,dogz+1.5,f'{deckw:g} x {p["dog_depth"]:g} in dog deck',ha='center',fontsize=10)
-        ax.text(xr+right/2,25,'Storage drawers',ha='center',fontsize=11)
+        ax.text(xr+right/2,26,'Storage drawers',ha='center',fontsize=11)
     else:
         for xc,zc in ((6.5,22.8),(6.5,4),(xr+right/2,13.5)):
             for j in range(9):
@@ -267,7 +424,10 @@ for ax,inside in zip(axes,(False,True)):
                     boxstyle=f'round,pad=0,rounding_size={width/2}',facecolor='#293537',edgecolor='none')
                 slot.set_transform(Affine2D().rotate_deg_around(cx,zc,45)+ax.transData)
                 ax.add_patch(slot)
-        for x,z,label in ((6.5,28.5,'Sink on left'),(6.5,15,'Greywater access'),(xr+right/2,7.5,'Toilet access'),(xr+right/2,19,'Dog platform'),(xr+right/2,22,'Drawer'),(xr+right/2,26,'Drawer')):
+        for x,z,label in ((6.5,28.5,'Sink on left'),(6.5,15,'Greywater access'),
+            (xr+right/2,7.5,'Toilet access'),
+            (xr+right/2,drawer_bottom+drawer_height/2,'Lower drawer'),
+            (xr+right/2,drawer_fronts[1][0]+drawer_height/2,'Upper drawer')):
             ax.text(x,z,label,ha='center',va='center',fontsize=10)
     ax.grid(False)
 fig.suptitle(f'VAN CABINET | {W:g} W x {D:g} D x {H:g} H inches',fontsize=19)

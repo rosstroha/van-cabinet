@@ -40,6 +40,22 @@ def mesh_record(record, positioned):
 def main():
     model = runpy.run_path(str(ROOT / 'build_concept.py'))
     records = [mesh_record(p, model['positioned']) for p in model['parts'] + model['env']]
+    parameters = model['p']
+    foot = dict(
+        name='c_pillar_foot_illustrative',
+        kind='pillar',
+        panel=False,
+        moving='',
+        shape=model['box'](
+            0,
+            0,
+            0,
+            parameters['c_pillar_foot_width'],
+            parameters['c_pillar_foot_depth'],
+            parameters['c_pillar_foot_height'],
+        ),
+    )
+    records.append(mesh_record(foot, model['positioned']))
     if any(v <= 0 for part in records for v in part['size']):
         raise ValueError('Invalid part bounds')
     revision = hashlib.sha256((ROOT/'build_concept.py').read_bytes() + (ROOT/'parameters.json').read_bytes()).hexdigest()[:12]

@@ -11,13 +11,13 @@ Review the cabinet layout and approve components before buying or cutting. Curre
 | Fiamma Roll-Tank 23W | 500 x 330 x 250 mm; 22.5 L | Manufacturer prohibits travel full and upright. Flat orientation conflicts with current bay. |
 | Class A Customs T-0500 | 17.5 x 7 x 9.5 in +/-0.25, excluding fittings; 5 gal | Rotatable RV greywater tank. Needs vent, carrier and accessible disconnects. |
 
-Use a floor-supported toilet sled with parking restraint, toilet hold-down and travel latch. The load includes the seated person, toilet contents and tray. Confirm the floor is level through the full wheel path. The door opens independently so it does not obstruct seated use.
+The toilet front now attaches to the moving drawer. The concept reserves 0.5 inches of side clearance and 17 inches of closed length for each slide, with 18 inches of requested travel. These dimensions are placeholders only; no slide is selected. Find a compatible vehicle-rated slide and verify its load rating, installation conditions, fasteners, and extended support before relying on it for seated use. The previous floor rollers are removed. Add a travel lock and retain the toilet to the drawer. No seated-load capacity or vehicle load path is established.
 
 Accuride 9308E is a provisional dog-platform slide candidate: 12 in length, lock-in/lock-out, full extension, 3 in tall and 0.75 in side clearance each. Its mobile rating applies under manufacturer test conditions. It does not establish the platform capacity; jumping loads and fastener attachment require validation. Its data sheet prohibits supporting human weight. Do not use it as the seated toilet support.
 
 The COMET has a DIN96 side cleanout, DIN61 top connection and a supplied 1 m hose for a 28 mm ID connection. Reserve access for vent and inlet disconnects, a sink odor trap, and tank removal. Retain the tank during transport. Five US gallons of water weigh approximately 42 lb before tank weight. Weekend or week-long capacity depends on occupants and sink/flush use.
 
-Use rigid mounting spacers across the 0.875 in rear gap. Locate van structure and concealed services before selecting either rivet nuts with 1/4-20 bolts and washers, or stainless self-drilling pan-head screws with washers. Anchor locations, plywood joints, hinges, latches, roller hardware and platform structure remain unfinished.
+Account for wall contours with rigid mounting spacers where needed. Locate van structure and concealed services before selecting either rivet nuts with 1/4-20 bolts and washers, or stainless self-drilling pan-head screws with washers. Anchor locations, plywood joints, hinges, slide fasteners, latches and platform structure remain unfinished.
 
 ## Manufacturer sources
 

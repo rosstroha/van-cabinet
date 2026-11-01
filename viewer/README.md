@@ -11,7 +11,9 @@ npm start
 
 Open http://127.0.0.1:8765. Drag to orbit, scroll to zoom, and right-drag to pan. Camera buttons and the part selector also work with the keyboard. On phones, open the controls below the model.
 
-Extend the toilet and dog platform independently. The toilet door opens when the tray moves. Hide front panels or the countertop to inspect the interior. Click a part, or select it from the list, to see its dimensions. The separation slider spreads parts for inspection. Reset restores the initial view.
+Extend the toilet drawer and dog platform independently. The toilet front is attached to the drawer and moves with it. Hide front panels or the countertop to inspect the interior. Toggle part labels to identify every visible cabinet part and reserved component. Leader lines connect each label to its part. Click a part, or select it from the list, to see its dimensions. The separation slider spreads parts for inspection. Reset restores the initial view.
+
+Choose Rear to see the C-pillar foot and left corner notch. Verify the foot's shape and fit in the van. The component envelopes control also hides the foot.
 
 The CAD countertop remains uncut. The sink outline marks reserved component space and can be seen through the top. Component dimensions, 18 inch depth, hardware and safe loads remain provisional.
 
