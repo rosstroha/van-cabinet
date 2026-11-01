@@ -9,11 +9,13 @@
   "width_margin_inches": 0.125,
   "dog_deck_inches": [
     14.5,
-    12.0,
+    15.5,
     0.75
   ],
+  "dog_deck_stowed_front_y_inches": 0.5,
+  "drawer_front_height_inches": 3.875,
   "right_clear_inches": 16.0,
-  "rear_gap_inches": 0.875,
+  "rear_gap_inches": 0,
   "c_pillar_depth_inches": 0.625,
   "solid_checks": [
     {
@@ -42,12 +44,7 @@
       "solids": 1
     },
     {
-      "name": "toe_kick_left_panel",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "toilet_kick_panel",
+      "name": "toe_kick",
       "valid": true,
       "solids": 1
     },
@@ -87,7 +84,7 @@
       "solids": 1
     },
     {
-      "name": "toilet_hinged_door",
+      "name": "toilet_drawer_front",
       "valid": true,
       "solids": 1
     },
@@ -98,16 +95,6 @@
     },
     {
       "name": "dog_front",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "dog_slide_left_clearance",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "dog_slide_right_clearance",
       "valid": true,
       "solids": 1
     },
@@ -172,27 +159,27 @@
       "solids": 1
     },
     {
-      "name": "floor_roller_15.0_3.5",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "floor_roller_15.0_13.5",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "floor_roller_28.0_3.5",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "floor_roller_28.0_13.5",
-      "valid": true,
-      "solids": 1
-    },
-    {
       "name": "tank_carrier",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_slide_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_slide_right_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "toilet_slide_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "toilet_slide_right_installation_envelope",
       "valid": true,
       "solids": 1
     },
@@ -212,6 +199,25 @@
       "solids": 1
     }
   ],
+  "c_pillar_foot": {
+    "width_inches": 6.0,
+    "height_inches": 4.5,
+    "depth_inches": 0.625,
+    "clearance_inches": 0.125,
+    "notch_inches": [
+      6.125,
+      0.75,
+      4.625
+    ],
+    "position": "left rear corner",
+    "notched_parts": [
+      "left_side",
+      "back",
+      "tank_base",
+      "mount_rail_left_low"
+    ],
+    "intersections": []
+  },
   "toe_kick_inches": {
     "height": 3.0,
     "recess": 2.0
@@ -238,6 +244,19 @@
   "parts_fit_48_by_48_in_stock": true,
   "stowed_part_intersections": [],
   "deployed_part_intersections": [],
+  "dog_motion_stowed_intersections": [],
+  "toilet_motion_stowed_intersections": [],
+  "combined_motion_stowed_intersections": [],
+  "slide_envelope": {
+    "candidate": "KV 8908-16",
+    "side_clearance_inches": 0.75,
+    "closed_length_inches": 16.0,
+    "vertical_envelope_inches": 3.0,
+    "toilet_travel_inches": 16.0,
+    "dog_travel_inches": 16.0,
+    "fully_extended_length_inches": 32.0,
+    "modeled_as_installation_clearance_not_hardware": true
+  },
   "component_intersections": [
     {
       "a": "VA930_sink_reserved_envelope",
@@ -247,10 +266,15 @@
     }
   ],
   "caveats": [
-    "No structural rating or full motion/hinge/plumbing verification",
+    "KV 8908-16 envelopes show installation clearance only; rail members and their telescoping geometry are not modeled",
+    "KV manufacturer prohibits use as a pull-out platform supporting human weight; toilet seated use is not approved by this hardware selection",
+    "No human load rating or verification for seated use",
+    "No travel lock, anchoring, door attachment fastener or structural load path is modeled",
+    "No full motion/hinge/plumbing verification",
     "Sink overlaps uncut countertop intentionally; final template required",
-    "Floor rollers, slide envelopes and mounting rails are provisional",
+    "Slide envelopes and mounting rails are provisional",
     "Clearance envelopes omit fittings and moving lids",
-    "Depth 18 inches is provisional; confirm against actual finished van"
+    "Depth 18 inches is provisional; confirm against actual finished van",
+    "C-pillar foot check assumes projection from the wall plane at finished-floor height"
   ]
 }

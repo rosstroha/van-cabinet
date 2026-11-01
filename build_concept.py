@@ -15,8 +15,10 @@ DEFAULTS = dict(width=30.0, depth=18.0, height=33.0, plywood=0.5,
     c_pillar_foot_clearance=0.125,
     toe_kick_height=3.0, toe_kick_recess=2.0, water_entry_height=24.0,
     water_entry_from_wall=3.0, water_entry_diameter=1.5,
-    dog_depth=12.0, dog_deck_z=18.0, dog_slide_space=0.75,
-    toilet_travel=18.0, dog_travel=12.0, dog_weight_lb=45, person_weight_lb=200)
+    dog_depth=15.5, dog_deck_z=18.0, slide_length=16.0,
+    slide_side_clearance=0.75, slide_height=3.0,
+    drawer_side_space=0.75, toilet_travel=16.0, dog_travel=16.0,
+    dog_weight_lb=45, person_weight_lb=200)
 PFILE = ROOT / 'parameters.json'
 if not PFILE.exists():
     PFILE.write_text(json.dumps(DEFAULTS, indent=2) + '\n')
@@ -89,18 +91,19 @@ add('sink_service_front',reveal,front,26,leftface-reveal,t,topz-reveal-26)
 rfx=xdiv+t/2+reveal; rfw=W-reveal-rfx
 q=add('toilet_drawer_front',rfx,front,toe_h+reveal,rfw,t,17.875-toe_h-reveal,moving='toilet')
 vent(q,xr+right/2,13.5)
-slide = p['dog_slide_space']
+slide = p['slide_side_clearance']
 deckw = right - 2 * slide
 dogz = p['dog_deck_z']
 deck_y = front - p['dog_depth']
-slide_y = front - p['dog_depth']
+slide_y = front - p['slide_length']
 deck_front_y = D - (deck_y + p['dog_depth'])
+assert deckw > 0, 'Dog slides leave no room for the platform'
 
 add('dog_deck', xr + slide, deck_y, dogz, deckw, p['dog_depth'], .75, moving='dog')
 add('dog_front', rfx, front, dogz - reveal, rfw, t, 3.125, moving='dog')
 for name, x in [('left', xr), ('right', W - t - slide)]:
-    envelope(f'dog_slide_{name}_clearance', x, slide_y, dogz,
-        slide, p['dog_depth'], 3, 'hardware', 'dog')
+    envelope(f'dog_slide_{name}_installation_envelope', x, slide_y, dogz,
+        slide, p['slide_length'], p['slide_height'], 'hardware')
 
 upper_fixed_z = 29.125
 drawer_seam = 2 * reveal
@@ -115,8 +118,8 @@ drawer_fronts = (
 )
 for index, (z, height) in enumerate(drawer_fronts):
     drawer_front = add(f'drawer_{index+1}_front', rfx, front, z, rfw, t, height)
-    bx = xr + slide + 2 * reveal
-    bw = right - 2 * (slide + 2 * reveal)
+    bx = xr + p['drawer_side_space'] + 2 * reveal
+    bw = right - 2 * (p['drawer_side_space'] + 2 * reveal)
     by = 4.5
     bz = z + .5
     side_height = height - 1.875
@@ -128,20 +131,18 @@ for index, (z, height) in enumerate(drawer_fronts):
 
 add('upper_fixed_front', rfx, front, upper_fixed_z, rfw, t, topz - reveal - upper_fixed_z)
 # Flat toilet sled with provisional slide clearance envelopes.
-sledx = xr + .5
-sledw = right - 1
+sledx = xr + p['slide_side_clearance']
+sledw = right - 2 * p['slide_side_clearance']
 sled_front = 2
-sled_depth = 15.5
+sled_depth = p['dog_depth']
+assert sledw > 0, 'Toilet slides leave no room for the drawer'
 add('toilet_sled', sledx, sled_front, toe_h, sledw, sled_depth, .75, moving='toilet')
 
-toilet_slide_space = .5
-toilet_slide_length = 17
-toilet_slide_height = 1.5
-toilet_slide_y = front - toilet_slide_length
-for name, x in [('left', xr), ('right', W - t - toilet_slide_space)]:
-    envelope(f'toilet_slide_{name}_provisional_clearance', x, toilet_slide_y,
-        toe_h, toilet_slide_space, toilet_slide_length, toilet_slide_height,
-        'hardware', moving='toilet')
+toilet_slide_y = front - p['slide_length']
+for name, x in [('left', xr), ('right', W - t - p['slide_side_clearance'])]:
+    envelope(f'toilet_slide_{name}_installation_envelope', x, toilet_slide_y,
+        toe_h, p['slide_side_clearance'], p['slide_length'], p['slide_height'],
+        'hardware')
 add('tank_carrier',t+.25,2.75,toe_h+t,p['left_clear']-.5,7.25,.1,'hardware',panel=False)
 envelope('toilet_335_reserved_envelope',xr+(right-13.46)/2,2,toe_h+.75,13.46,15.03,13.5,'toilet','toilet')
 envelope('COMET_19L_reserved_envelope',t+(p['left_clear']-280/25.4)/2,3,toe_h+t+.1,280/25.4,170/25.4,475/25.4,'tank')
@@ -293,14 +294,14 @@ report=dict(status='preliminary_geometry_only',outer_inches=[W,D,H],max_width_in
     dog_motion_stowed_intersections=dog_motion_clashes,
     toilet_motion_stowed_intersections=toilet_motion_clashes,
     combined_motion_stowed_intersections=combined_motion_clashes,
-    toilet_slide_placeholder=dict(side_space_inches=toilet_slide_space,
-        closed_length_inches=toilet_slide_length,
-        vertical_envelope_inches=toilet_slide_height,
-        selected=False, travel_inches=p['toilet_travel'],
-        travel_exceeds_closed_length=p['toilet_travel'] > toilet_slide_length),
+    slide_envelope=dict(candidate='KV 8908-16', side_clearance_inches=p['slide_side_clearance'],
+        closed_length_inches=p['slide_length'], vertical_envelope_inches=p['slide_height'],
+        toilet_travel_inches=p['toilet_travel'], dog_travel_inches=p['dog_travel'],
+        fully_extended_length_inches=p['slide_length'] + p['toilet_travel'],
+        modeled_as_installation_clearance_not_hardware=True),
     component_intersections=component_clashes,
-    caveats=['Toilet slide envelopes are placeholders, not a selected slide model',
-    'Toilet slide travel is 18 inches while placeholder closed length is 17 inches; resolve before hardware selection',
+    caveats=['KV 8908-16 envelopes show installation clearance only; rail members and their telescoping geometry are not modeled',
+    'KV manufacturer prohibits use as a pull-out platform supporting human weight; toilet seated use is not approved by this hardware selection',
     'No human load rating or verification for seated use',
     'No travel lock, anchoring, door attachment fastener or structural load path is modeled',
     'No full motion/hinge/plumbing verification',
@@ -380,7 +381,7 @@ for q in parts:
 for q in env:
     x,y,z=q['origin']; a,b,c=q['dims']
     svg.append(f'<rect x="{ox+x*S}" y="{oy-(z+c)*S}" width="{a*S}" height="{c*S}" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>')
-for i,line in enumerate(['FRONT VIEW: sink LEFT','Left clear bay: 12.5 in',f'Right clear bay: {right:g} in',f'Dog platform: {deckw:g} W x {p["dog_depth"]:g} D in','Dog platform face covers slide clearance','Drawer fronts have equal height','Toilet drawer front travels with sled','Toilet slides: 0.5 in side space, 17 in length placeholder', '18 in slide travel remains unresolved',f'Toe kick: {toe_h:g} H x {p["toe_kick_recess"]:g} recess', 'Water entry: RIGHT, beside bed', 'C-pillar notch: left rear corner','18 in depth remains provisional','Plywood: 0.5 in; top: 0.75 in','Review PNG for vent-slot detail','No production cutouts / joinery yet']):
+for i,line in enumerate(['FRONT VIEW: sink LEFT','Left clear bay: 12.5 in',f'Right clear bay: {right:g} in',f'Dog platform: {deckw:g} W x {p["dog_depth"]:g} D in','Dog platform face covers slide clearance','Drawer fronts have equal height','Toilet drawer front travels with sled','KV 8908-16 envelopes: 0.75 in sides, 16 in length','Both pull-outs: 16 in modeled travel','Slide geometry and seated support unverified',f'Toe kick: {toe_h:g} H x {p["toe_kick_recess"]:g} recess', 'Water entry: RIGHT, beside bed', 'C-pillar notch: left rear corner','18 in depth remains provisional','Plywood: 0.5 in; top: 0.75 in','Review PNG for vent-slot detail','No production cutouts / joinery yet']):
     svg.append(f'<text x="555" y="{100+i*28}" font-size="17">{line}</text>')
 svg.extend(['<text x="65" y="602" font-size="16">Dashed outlines reserve component space. Load targets: dog 45 lb; seated person 200 lb.</text>','<text x="65" y="630" font-size="16">Geometry checks do not establish physical fit, safe load capacity or mounting strength.</text>','</g></svg>'])
 (OUT/'review.svg').write_text('\n'.join(svg))

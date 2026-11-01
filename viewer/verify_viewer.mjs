@@ -24,6 +24,8 @@ try{
  await page.goto(base,{waitUntil:'networkidle'});
  await page.waitForFunction(()=>window.__cabinetViewer&&document.querySelector('#loading').hidden);
  const model=await page.evaluate(async()=>(await fetch('./model.json')).json());
+ assert.equal(Number(await page.locator('#toilet').getAttribute('max')),model.parameters.toilet_travel,'Toilet control follows model travel');
+ assert.equal(Number(await page.locator('#dog').getAttribute('max')),model.parameters.dog_travel,'Dog control follows model travel');
  assert.equal((await state()).partCount,model.parts.length);
  assert.equal(await page.locator('#part-select option').count(),model.parts.length+1);
  const partLabels=page.locator('.component-label[data-part-label]');
@@ -87,9 +89,9 @@ try{
  close((await part('toilet_drawer_front')).position[1]-beforeToiletFront.position[1],-9);
  await range('dog',6);assert.equal((await state()).dog,6);
  await page.locator('#deployed').click();
- close((await part('toilet_sled')).position[1]-beforeToilet.position[1],-18);
- close((await part('dog_deck')).position[1]-beforeDog.position[1],-12);
- close((await part('dog_front')).position[1]-beforeDogFront.position[1],-12);
+ close((await part('toilet_sled')).position[1]-beforeToilet.position[1],-model.parameters.toilet_travel);
+ close((await part('dog_deck')).position[1]-beforeDog.position[1],-model.parameters.dog_travel);
+ close((await part('dog_front')).position[1]-beforeDogFront.position[1],-model.parameters.dog_travel);
  await page.locator('#fronts').uncheck();await page.locator('#top').uncheck();
  assert.equal(await sinkServiceLabel.isVisible(),false,'Front labels hide with front panels');
  assert.equal(await greywaterAccessLabel.isVisible(),false,'Access label hides with front panels');

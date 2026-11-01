@@ -13,7 +13,7 @@ mount_rail_right_high,16.0,2.5,0.5,concept_only_no_joinery
 tank_access_door,22.8125,13.125,0.5,concept_only_no_joinery
 sink_service_front,13.125,6.1875,0.5,concept_only_no_joinery
 toilet_drawer_front,16.625,14.8125,0.5,concept_only_no_joinery
-dog_deck,14.5,12.0,0.75,concept_only_no_joinery
+dog_deck,15.5,14.5,0.75,concept_only_no_joinery
 dog_front,16.625,3.125,0.5,concept_only_no_joinery
 drawer_1_front,16.625,3.875,0.5,concept_only_no_joinery
 drawer_1_bottom,14.25,12,0.5,concept_only_no_joinery
@@ -26,4 +26,4 @@ drawer_2_left,12,2.0,0.5,concept_only_no_joinery
 drawer_2_right,12,2.0,0.5,concept_only_no_joinery
 drawer_2_back,13.25,2.0,0.5,concept_only_no_joinery
 upper_fixed_front,16.625,3.0625,0.5,concept_only_no_joinery
-toilet_sled,15.5,15.0,0.75,concept_only_no_joinery
+toilet_sled,15.5,14.5,0.75,concept_only_no_joinery

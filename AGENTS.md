@@ -22,9 +22,10 @@ When changing a design component, review the surrounding design for affected com
 
 Use multiple agents for running commands which are verbose, when generating code, researching, fetching dimensions of components, etc.
 
-## Requirements
+## Cabinet Specs and Requirements
 
 - Height should be 33". This is negotiable.
+- The depth cannot be greater than 18" in total.
 - There should be a sink and it needs to be on the left.
 - Create a Fusion360 file for editing or importing into F360.
 - Follow the basic layout depicted in the drawings.
@@ -34,7 +35,7 @@ Use multiple agents for running commands which are verbose, when generating code
 - There needs to be a way to slide out the toilet. The drawer slides should be sturdy enough for someone to sit on or if there are no drawer slides, some way to move it in/out easily.
 - The grey water tank needs to be accessible to be emptied.
 - The design needs to be space efficient.
-- There needs to be another platform which comes out above the toilet which has locking drawer slides. It will serve as a platform for dogs to use to more easily access the bed. The width should be roughly half of the cabinet. It's depth should be 12".
+- There needs to be another platform which comes out above the toilet which has locking drawer slides. It will serve as a platform for dogs to use to more easily access the bed. The width should be roughly half of the cabinet. It's depth should be the same as the toilet drawer.
 - Include a way for water lines to run from the side of the bed into the side of this cabinet. There are currently no holes or water lines going to/from the side of the bed.
 - The design should be parameterized.
 - Mounting will be done via self-drilling stainless steel screws with pan heads and washers OR using rivet nuts and 1/4-20 bolts + washers.
