@@ -1,9 +1,9 @@
 part,length_in,width_in,thickness_in,status
 left_side,32.25,17.5,0.5,concept_only_no_joinery
 right_side,32.25,17.5,0.5,concept_only_no_joinery
-back,32.25,29.0,0.5,concept_only_no_joinery
+back,29.0,13.309999999999999,0.5,concept_only_no_joinery
 divider,32.25,17.0,0.5,concept_only_no_joinery
-tank_base,17.0,12.5,0.5,concept_only_no_joinery
+tank_base,15.0,12.5,0.5,concept_only_no_joinery
 toe_kick,29.0,3.0,0.5,concept_only_no_joinery
 countertop,30.0,18.0,0.75,concept_only_no_joinery
 mount_rail_left_low,12.5,2.5,0.5,concept_only_no_joinery

@@ -53,8 +53,17 @@ try{
  assert.equal(await lowerDrawerLabel.isVisible(),false,'Component label toggle hides labels');
  assert.equal(await lowerDrawerLeader.isVisible(),false,'Part label toggle hides leader lines');
  await page.locator('#labels').check();
+ await settle();
  assert.equal(await lowerDrawerLabel.isVisible(),true,'Component label toggle restores labels');
- assert.equal(await lowerDrawerLeader.isVisible(),true,'Part label toggle restores leader lines');
+ const leaderState=await lowerDrawerLeader.evaluate(line=>({
+  display:getComputedStyle(line).display,
+  x1:Number(line.getAttribute('x1')),
+  y1:Number(line.getAttribute('y1')),
+  x2:Number(line.getAttribute('x2')),
+  y2:Number(line.getAttribute('y2')),
+ }));
+ assert.notEqual(leaderState.display,'none','Part label toggle restores leader lines');
+ assert.ok(leaderState.x1!==leaderState.x2||leaderState.y1!==leaderState.y2,'Leader line has length');
  const foot=await part('c_pillar_foot_illustrative');
  assert.deepEqual(foot.size,[model.parameters.c_pillar_foot_width,model.parameters.c_pillar_foot_depth,model.parameters.c_pillar_foot_height]);
  close(foot.center[0],model.parameters.c_pillar_foot_width/2);

@@ -18,7 +18,7 @@ DEFAULTS = dict(width=30.0, depth=18.0, height=33.0, plywood=0.5,
     dog_depth=15.5, dog_deck_z=18.0, slide_length=16.0,
     slide_side_clearance=0.75, slide_height=3.0,
     drawer_side_space=0.75, toilet_travel=16.0, dog_travel=16.0,
-    dog_weight_lb=45, person_weight_lb=200)
+    dog_weight_lb=45, person_weight_lb=200, back_bottom=18.94)
 PFILE = ROOT / 'parameters.json'
 if not PFILE.exists():
     PFILE.write_text(json.dumps(DEFAULTS, indent=2) + '\n')
@@ -67,7 +67,18 @@ def vent(part,xc,zc):
 
 add('left_side',0,rear,0,t,front-rear,topz)
 add('right_side',W-t,rear,0,t,front-rear,topz)
-add('back',t,rear,0,W-2*t,t,topz)
+assert p['back_bottom'] < topz - 10, 'Back panel is too short for the mounting slots'
+back = add('back', t, rear, p['back_bottom'], W-2*t, t, topz-p['back_bottom'])
+for row in range(9):
+    z = p['back_bottom'] + 2 + row
+    for column in range(5):
+        x = 3.25 + column * 5.5 + (2.75 if row % 2 else 0)
+        if x + 2.25 > W - t:
+            continue
+        slot = (cq.Workplane('XZ').center(x * 25.4, z * 25.4)
+            .slot2D(4.5 * 25.4, .5 * 25.4, 0)
+            .extrude((t + .2) * 25.4, both=True).val())
+        back['shape'] = back['shape'].cut(slot)
 add('divider',xdiv,rear+t,0,t,front-rear-t,topz)
 # Recess the lower front of the divider so the toe kick can cross it.
 for q in parts:
@@ -78,7 +89,7 @@ for q in parts:
         if q['name'] == 'divider':
             notch = box(x - .01, kick_front - t, -.01, t + .02, t + .02, toe_h + .01)
             q['shape'] = q['shape'].cut(notch)
-add('tank_base',t,rear+t,toe_h,p['left_clear'],front-rear-t,t)
+add('tank_base', t, rear+t, 0, p['left_clear'], kick_front-t-(rear+t), t)
 add('toe_kick',t,kick_front-t,0,W-2*t,t,toe_h)
 add('countertop',0,0,topz,W,D,p['top_thickness'],'top')
 for side,x,a in [('left',t,p['left_clear']),('right',xr,right)]:
@@ -143,9 +154,9 @@ for name, x in [('left', xr), ('right', W - t - p['slide_side_clearance'])]:
     envelope(f'toilet_slide_{name}_installation_envelope', x, toilet_slide_y,
         toe_h, p['slide_side_clearance'], p['slide_length'], p['slide_height'],
         'hardware')
-add('tank_carrier',t+.25,2.75,toe_h+t,p['left_clear']-.5,7.25,.1,'hardware',panel=False)
+add('tank_carrier',t+.25,2.75,t,p['left_clear']-.5,7.25,.1,'hardware',panel=False)
 envelope('toilet_335_reserved_envelope',xr+(right-13.46)/2,2,toe_h+.75,13.46,15.03,13.5,'toilet','toilet')
-envelope('COMET_19L_reserved_envelope',t+(p['left_clear']-280/25.4)/2,3,toe_h+t+.1,280/25.4,170/25.4,475/25.4,'tank')
+envelope('COMET_19L_reserved_envelope',t+(p['left_clear']-280/25.4)/2,3,t+.1,280/25.4,170/25.4,475/25.4,'tank')
 envelope('VA930_sink_reserved_envelope',t+(p['left_clear']-280/25.4)/2,2.125,H-145/25.4,280/25.4,380/25.4,145/25.4,'sink')
 # Bed is RIGHT when viewed from the front. Route above the tank and behind drawers.
 service_cuts=[]
@@ -351,8 +362,6 @@ fig.subplots_adjust(bottom=.35, top=.87)
 section = fig.add_axes([.15, .12, .25, .18], facecolor='#f5f3ec')
 section.add_patch(plt.Rectangle((0, 0), p['c_pillar_foot_depth'], p['c_pillar_foot_height'],
     facecolor='#6a9da5', edgecolor='#31565a'))
-section.add_patch(plt.Rectangle((rear, notch_height), t, 6.3-notch_height,
-    facecolor='#cba978', edgecolor='#6c604f'))
 section.axvline(0, color='#344446', linewidth=2)
 section.axhline(0, color='#344446', linewidth=2)
 section.set_xlim(-.15, 1.65)
@@ -363,7 +372,6 @@ section.set_title('C-PILLAR FOOT | SIDE SECTION', fontsize=11)
 section.tick_params(labelsize=8)
 section.text(p['c_pillar_foot_depth']/2, p['c_pillar_foot_height']/2, 'Foot',
     ha='center', va='center', fontsize=9, rotation=90)
-section.text(rear+t/2, 5.5, 'Back', ha='center', va='center', fontsize=9)
 fig.text(.46, .25, f'Foot: {p["c_pillar_foot_width"]:g} W x {p["c_pillar_foot_height"]:g} H x {p["c_pillar_foot_depth"]:g} D in', fontsize=11)
 fig.text(.46, .205, f'Notch: {notch_width:g} W x {notch_height:g} H x {notch_depth:g} D in', fontsize=11)
 fig.text(.46, .16, 'Section assumes the foot starts at the wall and finished floor.', fontsize=10)
