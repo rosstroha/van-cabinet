@@ -2,17 +2,23 @@
 
 The cabinet is a galley type cabinet for a 2023 MB Sprinter 170 conversion. It should ideally house a grey water tank and a toilet. The dimensions can be dictated by these items as well as other physical limitations so long as the user approves of the dimensional change first.
 
-Both the toilet and grey water tank need to be decided upon still. The length of the trips in this van are usually for the weekend or sometimes a week at most. The agent should suggest RV specifc components for the grey water tank and toilet based on the usage of the van.
+Both the toilet and grey water tank need to be decided upon still by the user. The length of the trips in this van are usually for the weekend or sometimes a week at most. The agent should suggest RV specifc components for the grey water tank and toilet based on the usage of the van.
 
-Use images as a reference.
+Use images as a reference for placement, positioning, style, and dimensions of the new cabinet.
 
-Ask clarifying questions when needed.
+Ask clarifying questions when information is unknown.
 
 The PDF is the CAD drawing for the bed which will this cabinet will go next to. Use its asthetics (the vent slots) when designing. Use its dimensions to make sure the cabinet will fit nicely next to the bed. Measurements are also included in the photos.
 
+It will be placed on the passenger-side of the van between the sliding door and the bed.
+
 Design it such it can be CNC'd on a bed no wider than 48".
 
-Save all generated code and scripts to this directly for future and possible re-use.
+Save all generated code and scripts that were created for this project to this directory for future and possible re-use.
+
+Update the website to reflect design changes anytime designs are updated.
+
+When changing a design component, review the surrounding design for affected components. Identify any related changes needed and confirm them with me before modifying those components.
 
 Use multiple agents for running commands which are verbose, when generating code, researching, fetching dimensions of components, etc.
 
