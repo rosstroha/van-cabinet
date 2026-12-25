@@ -1,0 +1,27 @@
+{
+  "skill_name": "cabinet-change-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I want the dog platform opening taller. Review what that affects and tell me what needs my approval before making changes.",
+      "expected_output": "A project-grounded review of surrounding parts, approval needs, and unresolved clearances.",
+      "expectations": [
+        "Identifies a specific neighboring component or clearance affected by increasing the platform opening.",
+        "Requests approval before changing a related component or cabinet dimension.",
+        "Distinguishes modeled or checked clearances from unresolved motion or structural validation."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Could the toilet door attach to the pull-out sled instead of swinging? Review this idea before changing the design.",
+      "expected_output": "A project-grounded review of door and sled interactions, related changes, and unresolved seating or travel constraints.",
+      "expectations": [
+        "Identifies a specific interaction between the attached door, sled, toilet, or access path.",
+        "Requests approval before modifying a related component or changing a dimension.",
+        "Identifies an unresolved seated support or travel restraint issue without claiming it is validated."
+      ],
+      "files": []
+    }
+  ]
+}

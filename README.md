@@ -4,6 +4,8 @@ Review the first layout in [front and interior layout](concept/layout.png), [CAD
 
 Overall: 30 W x 18 D x 33 H inches. Height is confirmed; depth remains provisional. Width includes the countertop and closed fronts, with 1/8 inch remaining below the maximum. The countertop and cabinet back align at the wall. A left rear notch accommodates the C-pillar foot, measured 6 inches wide, 4 1/2 inches high and 5/8 inch deep. The notch adds 1/8 inch clearance in width, height and depth. It assumes the foot starts at the left edge, wall plane and finished floor. Verify its actual shape, wall plane, floor height, trim and installation tolerance in the van.
 
+The five movable fronts use 3-inch-wide by 1/2-inch-high openings at their top edges, 2 inches from the right edge. The rounded lower corners follow the finger-pull openings shown in `visual-references/concept-birch.webp`. Opening dimensions and position are parameterized in `parameters.json`.
+
 The back starts 18.94 inches above the floor, matching the height shown on sheet 3 of the bed drawing. Its staggered horizontal mounting slots approximate the drawing; their dimensions and placement are not specified there. Confirm the slots against van structure, washers, wall spacers and accessible fastener locations before fabrication. The upper and lower mounting rails remain provisional.
 
 The cabinet rests on its plywood sides, divider and recessed plinth, with no cabinet feet. One 3-inch toe-kick panel spans both bays and sits 2 inches behind the closed fronts. The divider has a matching lower-front notch so the panel fits across it.

@@ -1,0 +1,28 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies a specific interaction between the attached door, sled, toilet, or access path.",
+      "passed": true,
+      "evidence": "Explains that a translating full-height door may obstruct seated access and interact with the toe-kick panel."
+    },
+    {
+      "text": "Requests approval before modifying a related component or changing a dimension.",
+      "passed": false,
+      "evidence": "Requests confirmation of the attached door concept and says a fold or detach mechanism requires review, but does not explicitly request approval for related sled changes."
+    },
+    {
+      "text": "Identifies an unresolved seated support or travel restraint issue without claiming it is validated.",
+      "passed": true,
+      "evidence": "States sled support, roller parking restraint, travel retention, and seated access need verification."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "eval_feedback": {
+    "overall": "Read-only output review; execution transcripts and timing were not available. One run per configuration cannot measure reliability."
+  }
+}

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'concept'
 DEFAULTS = dict(width=30.0, depth=18.0, height=33.0, plywood=0.5,
     top_thickness=0.75, left_clear=12.5,
+    handle_width=3.0, handle_height=0.5, handle_right_inset=2.0,
     c_pillar_foot_depth=0.625, c_pillar_foot_height=4.5, c_pillar_foot_width=6.0,
     c_pillar_foot_clearance=0.125,
     toe_kick_height=3.0, toe_kick_recess=2.0, water_entry_height=24.0,
@@ -65,6 +66,38 @@ def vent(part,xc,zc):
         cutter=q if cutter is None else cutter.fuse(q)
     part['shape']=part['shape'].cut(cutter)
 
+def handle_opening(part):
+    x, y, z = part['origin']
+    width, depth, height = part['dims']
+    opening_width = p['handle_width']
+    opening_height = p['handle_height']
+    opening_x = x + width - p['handle_right_inset'] - opening_width
+    opening_bottom = z + height - opening_height
+    corner_radius = opening_height / 2
+    assert opening_width > 2 * corner_radius
+    assert opening_height < height
+    assert opening_x >= x and opening_x + opening_width <= x + width
+
+    cutters = [
+        box(opening_x, y - .1, opening_bottom + corner_radius,
+            opening_width, depth + .2, height - corner_radius),
+        box(opening_x + corner_radius, y - .1, opening_bottom,
+            opening_width - 2 * corner_radius, depth + .2, corner_radius),
+    ]
+    for center_x in (opening_x + corner_radius,
+        opening_x + opening_width - corner_radius):
+        cutters.append(
+            cq.Workplane('XZ').center(center_x * 25.4,
+                (opening_bottom + corner_radius) * 25.4)
+            .circle(corner_radius * 25.4).extrude((depth + .2) * 25.4,
+                both=True).translate((0, (y + depth / 2) * 25.4, 0)).val()
+        )
+
+    cutter = cutters[0]
+    for shape in cutters[1:]:
+        cutter = cutter.fuse(shape)
+    part['shape'] = part['shape'].cut(cutter)
+
 add('left_side',0,rear,0,t,front-rear,topz)
 add('right_side',W-t,rear,0,t,front-rear,topz)
 assert p['back_bottom'] < topz - 10, 'Back panel is too short for the mounting slots'
@@ -98,10 +131,12 @@ for side,x,a in [('left',t,p['left_clear']),('right',xr,right)]:
 leftface=xdiv+t/2-reveal
 q=add('tank_access_door',reveal,front,toe_h+reveal,leftface-reveal,t,25.875-toe_h-reveal)
 vent(q,6.5,22.8); vent(q,6.5,4)
+handle_opening(q)
 add('sink_service_front',reveal,front,26,leftface-reveal,t,topz-reveal-26)
 rfx=xdiv+t/2+reveal; rfw=W-reveal-rfx
 q=add('toilet_drawer_front',rfx,front,toe_h+reveal,rfw,t,17.875-toe_h-reveal,moving='toilet')
 vent(q,xr+right/2,13.5)
+handle_opening(q)
 slide = p['slide_side_clearance']
 deckw = right - 2 * slide
 dogz = p['dog_deck_z']
@@ -111,7 +146,9 @@ deck_front_y = D - (deck_y + p['dog_depth'])
 assert deckw > 0, 'Dog slides leave no room for the platform'
 
 add('dog_deck', xr + slide, deck_y, dogz, deckw, p['dog_depth'], .75, moving='dog')
-add('dog_front', rfx, front, dogz - reveal, rfw, t, 3.125, moving='dog')
+dog_front = add('dog_front', rfx, front, dogz - reveal, rfw, t, 3.125,
+    moving='dog')
+handle_opening(dog_front)
 for name, x in [('left', xr), ('right', W - t - slide)]:
     envelope(f'dog_slide_{name}_installation_envelope', x, slide_y, dogz,
         slide, p['slide_length'], p['slide_height'], 'hardware')
@@ -129,6 +166,7 @@ drawer_fronts = (
 )
 for index, (z, height) in enumerate(drawer_fronts):
     drawer_front = add(f'drawer_{index+1}_front', rfx, front, z, rfw, t, height)
+    handle_opening(drawer_front)
     bx = xr + p['drawer_side_space'] + 2 * reveal
     bw = right - 2 * (p['drawer_side_space'] + 2 * reveal)
     by = 4.5
@@ -289,6 +327,9 @@ for q in parts:
 assert not pillar_clashes, f'C-pillar foot clearance clashes: {pillar_clashes}'
 report=dict(status='preliminary_geometry_only',outer_inches=[W,D,H],max_width_inches=30.125,
     width_margin_inches=30.125-W,dog_deck_inches=[deckw,p['dog_depth'],.75],
+    handle_openings=dict(parts=['tank_access_door','toilet_drawer_front','dog_front',
+        'drawer_1_front','drawer_2_front'],width_inches=p['handle_width'],
+        height_inches=p['handle_height'],right_inset_inches=p['handle_right_inset']),
     dog_deck_stowed_front_y_inches=round(D-(deck_y+p['dog_depth']),6),
     drawer_front_height_inches=round(drawer_height,6),right_clear_inches=right,
     rear_gap_inches=rear,c_pillar_depth_inches=p['c_pillar_foot_depth'],solid_checks=checks,
@@ -386,6 +427,15 @@ for q in parts:
         x,y,z=q['origin']; a,b,c=q['dims']
         fill='#72999a' if q['name'] in ('dog_deck', 'dog_front') else ('#334446' if q['kind']=='top' else '#d8bc91')
         svg.append(f'<rect x="{ox+x*S}" y="{oy-(z+c)*S}" width="{a*S}" height="{c*S}" fill="{fill}" stroke="#6c604f"/>')
+for q in parts:
+    if q['name'] not in ('tank_access_door','toilet_drawer_front','dog_front',
+        'drawer_1_front','drawer_2_front'):
+        continue
+    x, _, z = q['origin']
+    width, _, height = q['dims']
+    svg_x = ox + (x + width - p['handle_right_inset'] - p['handle_width']) * S
+    svg_y = oy - (z + height) * S
+    svg.append(f'<rect x="{svg_x}" y="{svg_y}" width="{p["handle_width"]*S}" height="{p["handle_height"]*S}" fill="#293537"/>')
 for q in env:
     x,y,z=q['origin']; a,b,c=q['dims']
     svg.append(f'<rect x="{ox+x*S}" y="{oy-(z+c)*S}" width="{a*S}" height="{c*S}" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>')
@@ -411,6 +461,11 @@ for ax,inside in zip(axes,(False,True)):
         is_front=q['name'] in ('countertop','tank_access_door','sink_service_front','toilet_drawer_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick','dog_front')
         if not inside and is_front:
             ax.add_patch(Rectangle((x,z),a,c,facecolor=('#263638' if q['kind']=='top' else '#cfb080'),edgecolor='#69583e',linewidth=.7))
+            if q['name'] in ('tank_access_door','toilet_drawer_front','drawer_1_front','drawer_2_front','dog_front'):
+                handle_x = x + a - p['handle_right_inset'] - p['handle_width']
+                handle_z = z + c - p['handle_height']
+                ax.add_patch(Rectangle((handle_x, handle_z), p['handle_width'],
+                    p['handle_height'], facecolor='#293537', edgecolor='none'))
         if not inside and q['name'] == 'dog_deck':
             ax.add_patch(Rectangle((x, z), a, c, facecolor='#b79561',
                 edgecolor='#69583e', linewidth=.7))

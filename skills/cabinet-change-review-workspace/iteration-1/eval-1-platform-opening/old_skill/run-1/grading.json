@@ -1,0 +1,28 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies a specific neighboring component or clearance affected by increasing the platform opening.",
+      "passed": true,
+      "evidence": "Names the lower drawer front, slide notches, drawer box, and toilet clearance."
+    },
+    {
+      "text": "Requests approval before changing a related component or cabinet dimension.",
+      "passed": true,
+      "evidence": "Asks approval for changes to the drawer or deck and related parts."
+    },
+    {
+      "text": "Distinguishes modeled or checked clearances from unresolved motion or structural validation.",
+      "passed": true,
+      "evidence": "States complete motion clearance, slide and attachment strength, and travel retention are unverified."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "eval_feedback": {
+    "overall": "Read-only output review; execution transcripts and timing were not available. One run per configuration cannot measure reliability."
+  }
+}

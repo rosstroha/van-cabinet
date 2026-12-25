@@ -2,6 +2,9 @@
   "width": 30.0,
   "depth": 18.0,
   "height": 33.0,
+  "handle_width": 3.0,
+  "handle_height": 0.5,
+  "handle_right_inset": 2.0,
   "plywood": 0.5,
   "top_thickness": 0.75,
   "c_pillar_foot_depth": 0.625,
@@ -23,5 +26,6 @@
   "toe_kick_recess": 2.0,
   "water_entry_height": 24.0,
   "water_entry_from_wall": 3.0,
-  "water_entry_diameter": 1.5
+  "water_entry_diameter": 1.5,
+  "back_bottom": 18.94
 }

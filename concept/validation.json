@@ -12,6 +12,18 @@
     15.5,
     0.75
   ],
+  "handle_openings": {
+    "parts": [
+      "tank_access_door",
+      "toilet_drawer_front",
+      "dog_front",
+      "drawer_1_front",
+      "drawer_2_front"
+    ],
+    "width_inches": 3.0,
+    "height_inches": 0.5,
+    "right_inset_inches": 2.0
+  },
   "dog_deck_stowed_front_y_inches": 0.5,
   "drawer_front_height_inches": 3.875,
   "right_clear_inches": 16.0,
@@ -212,7 +224,6 @@
     "position": "left rear corner",
     "notched_parts": [
       "left_side",
-      "back",
       "tank_base",
       "mount_rail_left_low"
     ],

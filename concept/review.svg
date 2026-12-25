@@ -12,12 +12,17 @@
 <rect x="256.375" y="190.0" width="232.75" height="54.25" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="256.375" y="134.0" width="232.75" height="54.25" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="256.375" y="89.375" width="232.75" height="42.875" fill="#d8bc91" stroke="#6c604f"/>
+<rect x="184.625" y="177.75" width="42.0" height="7.0" fill="#293537"/>
+<rect x="419.125" y="289.75" width="42.0" height="7.0" fill="#293537"/>
+<rect x="419.125" y="245.125" width="42.0" height="7.0" fill="#293537"/>
+<rect x="419.125" y="190.0" width="42.0" height="7.0" fill="#293537"/>
+<rect x="419.125" y="134.0" width="42.0" height="7.0" fill="#293537"/>
 <rect x="259.0" y="246.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="472.5" y="246.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="259.0" y="456.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="472.5" y="456.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="276.78" y="298.5" width="188.44" height="189.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
-<rect x="87.33464566929135" y="227.78897637795274" width="154.33070866141733" height="261.81102362204723" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="87.33464566929135" y="269.78897637795274" width="154.33070866141733" height="261.81102362204723" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="87.33464566929135" y="78.0" width="154.33070866141733" height="79.92125984251969" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <text x="555" y="100" font-size="17">FRONT VIEW: sink LEFT</text>
 <text x="555" y="128" font-size="17">Left clear bay: 12.5 in</text>

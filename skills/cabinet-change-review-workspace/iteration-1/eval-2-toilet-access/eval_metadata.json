@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "toilet-access",
+  "prompt": "Could the toilet door attach to the pull-out sled instead of swinging? Review this idea before changing the design.",
+  "assertions": [
+    "Identifies a specific interaction between the attached door, sled, toilet, or access path.",
+    "Requests approval before modifying a related component or changing a dimension.",
+    "Identifies an unresolved seated support or travel restraint issue without claiming it is validated."
+  ]
+}
