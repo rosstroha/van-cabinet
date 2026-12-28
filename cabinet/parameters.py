@@ -12,8 +12,9 @@ DECK_THICKNESS = .75
 TOILET_SIZE = (13.46, 15.03, 13.5)
 REQUIRED = (
     'width', 'depth', 'height', 'plywood', 'top_thickness', 'left_clear',
-    'sink_cutout_width_mm', 'sink_cutout_depth_mm',
-    'handle_width', 'handle_height', 'handle_right_inset',
+    'front_thickness', 'front_gap', 'sink_from_wall', 'sink_cutout_width_mm', 'sink_cutout_depth_mm',
+    'hinge_lower_from_bottom_mm', 'hinge_upper_from_top_mm',
+    'handle_width', 'handle_height', 'handle_edge_inset',
     'c_pillar_foot_depth', 'c_pillar_foot_height', 'c_pillar_foot_width', 'c_pillar_foot_clearance',
     'toe_kick_height', 'toe_kick_recess', 'back_bottom',
     'water_entry_height', 'water_entry_from_wall', 'water_entry_diameter',
@@ -52,13 +53,16 @@ class Layout:
         assert p['left_clear'] >= 12.5 and self.right_clear >= 15.5
 
         overhang = p['front_overhang']
-        if not 0 <= overhang < self.depth - t:
+        self.front_thickness = p['front_thickness']
+        if not 0 <= overhang < self.depth - self.front_thickness - p['front_gap']:
             raise ValueError('Front overhang must leave room for the cabinet fronts.')
 
-        self.front = self.depth - overhang - t
+        # Pull-outs meet their attached faces. The fixed panels stop short of them.
+        self.front = self.depth - overhang - self.front_thickness
+        self.carcass_front = self.front - p['front_gap']
         self.top_z = self.height - p['top_thickness']
         self.kick_front = self.depth - p['toe_kick_recess']
-        assert 0 < self.kick_front < self.front and p['toe_kick_height'] >= 3
+        assert 0 < self.kick_front < self.carcass_front and p['toe_kick_height'] >= 3
         assert p['back_bottom'] < self.top_z - 10, 'Back panel is too short for the mounting slots'
 
         seam_x = self.divider_x + t / 2

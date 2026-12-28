@@ -22,9 +22,12 @@
     ],
     "width_inches": 3.0,
     "height_inches": 0.5,
-    "right_inset_inches": 2.0
+    "edge_inset_inches": 2.0,
+    "left_pull_parts": [
+      "tank_access_door"
+    ]
   },
-  "dog_deck_stowed_front_y_inches": 0.75,
+  "dog_deck_stowed_front_y_inches": 1.0,
   "drawer_front_height_inches": 3.875,
   "right_clear_inches": 16.0,
   "rear_gap_inches": 0,
@@ -87,11 +90,6 @@
     },
     {
       "name": "tank_access_door",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "sink_service_front",
       "valid": true,
       "solids": 1
     },
@@ -230,6 +228,26 @@
     "intersections": []
   },
   "front_overhang_inches": 0.25,
+  "front_thickness_inches": 0.75,
+  "carcass_depth_inches": 16.9375,
+  "front_gap_inches": 0.0625,
+  "access_door": {
+    "hinge_side": "right",
+    "mounting_panel": "divider",
+    "hinge_type": "Blum CLIP top 110\u00b0 71T3550",
+    "cnc_face": "inside",
+    "cnc_origin": "bottom hinge-side corner, hinge edge on left",
+    "cups": {
+      "diameter_mm": 35,
+      "depth_mm": 13,
+      "x_from_hinge_edge_mm": 20.5,
+      "y_from_bottom_mm": [
+        120,
+        559.775
+      ]
+    },
+    "drilling_confirmed": false
+  },
   "toe_kick_inches": {
     "height": 3.0,
     "recess": 1.75
@@ -300,7 +318,7 @@
       "id": "running-clearance",
       "title": "Pull-out running clearance",
       "status": "warning",
-      "detail": "Sled above toe kick: 0 in. Toilet below dog deck: 0.75 in. Seam between moving fronts: 0.0625 in. Dog front lip above deck: 2.3125 in. Toilet front above reserved toilet: 0.625 in. Deployed toilet rear clearance past the closed-front plane: 0 in. Check step access, lid swing, finish, slide play and deflection before use.",
+      "detail": "Sled above toe kick: 0 in. Toilet below dog deck: 0.75 in. Seam between moving fronts: 0.0625 in. Dog front lip above deck: 2.3125 in. Toilet front above reserved toilet: 0.625 in. Deployed toilet rear clearance past the closed-front plane: -0.25 in. Check step access, lid swing, finish, slide play and deflection before use.",
       "parts": [
         "toe_kick",
         "toilet_sled",
@@ -314,7 +332,7 @@
       "id": "toilet-slides",
       "title": "Toilet slide installation",
       "status": "warning",
-      "detail": "KV 8908-16 concept needs 0.75 \u00d7 16 \u00d7 3 in per side, 16 in nominal travel. Minimum reserved width 0.75 in, length 16 in, height 3 in. Clearance to rear stock 0.25 in. Deck edge offers 15.5 in length \u00d7 0.75 in height. Verify hole pattern, mounting faces, fastener access and moving rail sections.",
+      "detail": "KV 8908-16 concept needs 0.75 \u00d7 16 \u00d7 3 in per side, 16 in nominal travel. Minimum reserved width 0.75 in, length 16 in, height 3 in. Clearance to rear stock 0 in. Deck edge offers 15.5 in length \u00d7 0.75 in height. Verify hole pattern, mounting faces, fastener access and moving rail sections.",
       "parts": [
         "toilet_slide_left_installation_envelope",
         "toilet_slide_right_installation_envelope",
@@ -329,7 +347,7 @@
       "id": "dog-slides",
       "title": "Dog slide installation",
       "status": "warning",
-      "detail": "KV 8908-16 concept needs 0.75 \u00d7 16 \u00d7 3 in per side, 16 in nominal travel. Minimum reserved width 0.75 in, length 16 in, height 3 in. Clearance to rear stock 0.75 in. Deck edge offers 15.5 in length \u00d7 0.75 in height. Verify hole pattern, mounting faces, fastener access and moving rail sections.",
+      "detail": "KV 8908-16 concept needs 0.75 \u00d7 16 \u00d7 3 in per side, 16 in nominal travel. Minimum reserved width 0.75 in, length 16 in, height 3 in. Clearance to rear stock 0.5 in. Deck edge offers 15.5 in length \u00d7 0.75 in height. Verify hole pattern, mounting faces, fastener access and moving rail sections.",
       "parts": [
         "dog_slide_left_installation_envelope",
         "dog_slide_right_installation_envelope",
@@ -364,41 +382,63 @@
       ]
     },
     {
+      "id": "hinge-cups",
+      "title": "CNC hinge pockets \u00b7 inside face",
+      "status": "warning",
+      "detail": "Blum CLIP top 110\u00b0 71T3550: two \u00d835 \u00d7 13 mm blind pockets. Centers 20.5 mm from the hinge edge, 120 and 559.775 mm from the bottom. Nominal face remaining: 6.05 mm. Verify the exact hinge and measured stock on a scrap door before machining.",
+      "parts": [
+        "tank_access_door"
+      ]
+    },
+    {
+      "id": "access-door",
+      "title": "Right-hand Euro hinges and tank access",
+      "status": "unknown",
+      "detail": "Full-height door: 0.75 in thick, 0.1875 in overlay on the divider, 0.0625 in closed gap and 0.125 in to the next front. A 9 mm plate gives 5 mm nominal overlay. Required lateral correction: -0.24 mm. The 90\u00b0 preview leaves 0.1757 in beside the bare tank without hardware. Check the hinge arm against the tank path, plate screws against the opposite slides, 110\u00b0 swing against adjacent fronts and positive latching before drilling.",
+      "parts": [
+        "tank_access_door",
+        "divider",
+        "COMET_19L_reserved_envelope",
+        "toilet_drawer_front",
+        "dog_front",
+        "toilet_slide_left_installation_envelope",
+        "dog_slide_left_installation_envelope"
+      ]
+    },
+    {
       "id": "tank-removal",
       "title": "Upright tank removal",
       "status": "warning",
-      "detail": "With the door clear, lift at least 2.4 in to reach the 3 in toe kick. Pull 14.75 in forward. Side margin 0.7382 in. At minimum lift, 4.2992 in below the service front and 5.5906 in below the bare sink. Allow extra lift to avoid rubbing. Check hinges, grip, ports, disconnects and aisle space with the carrier fixed.",
+      "detail": "Lift at least 2.4 in to reach the 3 in toe kick. Pull 14.75 in to clear the cabinet or 27.875 in to pass the 90\u00b0 door preview. Bay side margin 0.7382 in. At minimum lift, 5.5906 in below the bare sink. Allow extra lift to avoid rubbing. Check hinges, grip, ports, disconnects and aisle space with the carrier fixed.",
       "parts": [
         "COMET_19L_reserved_envelope",
         "tank_carrier",
         "toe_kick",
-        "tank_access_door",
-        "sink_service_front"
+        "tank_access_door"
       ]
     },
     {
       "id": "sink-template",
       "title": "Structural countertop and sink mounting",
       "status": "warning",
-      "detail": "272 \u00d7 372 mm rectangular opening: clear through the top. Minimum edge stock 1.0719 in, nominal rim per side 0.1575 in. Nearest bay clearance 0.1644 in. Cutout to divider 0.8957 in, to rear edge 2.2825 in. Verify corner template, clips, faucet clearance and top joints before cutting.",
+      "detail": "272 \u00d7 372 mm rectangular opening: clear through the top. Minimum edge stock 1.1969 in, nominal rim per side 0.1575 in. Nearest bay clearance 0.0394 in. Cutout to divider 0.8957 in, to rear edge 2.1575 in. Verify corner template, clips, faucet clearance and top joints before cutting.",
       "parts": [
         "VA930_sink_reserved_envelope",
         "countertop",
         "divider",
         "left_side",
         "mount_rail_left_high",
-        "sink_service_front"
+        "tank_access_door"
       ]
     },
     {
       "id": "sink-service",
       "title": "Drain and tank service",
       "status": "unknown",
-      "detail": "Bare sink to tank gap 7.9906 in. Service front height 6.1875 in. Locate the drain, trap, vent and DIN61 connection. Verify removal of the front, DIN96 cleanout access and hose disconnects before lifting the tank.",
+      "detail": "Bare sink to tank gap 7.9906 in. Access through the full-height door. After sink selection, locate the drain, trap, vent and DIN61 connection. Verify DIN96 cleanout access and hose disconnects before lifting the tank.",
       "parts": [
         "VA930_sink_reserved_envelope",
         "COMET_19L_reserved_envelope",
-        "sink_service_front",
         "tank_access_door"
       ]
     },
@@ -428,7 +468,7 @@
       "id": "cnc-vents",
       "title": "Vent slots: remaining stock",
       "status": "warning",
-      "detail": "Minimum web 0.172 in. Minimum cut-to-outline 0.4773 in. Smallest rounded diameter 0.125 in. Confirm cutter diameter, reach through 0.5 in stock and tear-out on a coupon.",
+      "detail": "Minimum web 0.172 in. Minimum cut-to-outline 0.4773 in. Smallest rounded diameter 0.125 in. Confirm cutter diameter, reach through 0.75 in stock and tear-out on a coupon.",
       "parts": [
         "tank_access_door",
         "toilet_drawer_front"
@@ -457,7 +497,7 @@
       "id": "cnc-pulls",
       "title": "Finger pulls and square notches",
       "status": "warning",
-      "detail": "Pull to left/right edges 8.125 in / 2 in minimum. Gross depth below pull 2.625 in. Inside radius 0.25 in. Plan cutter relief or hand finishing at square toe-kick and pillar notches.",
+      "detail": "Inset 2 in from the left on the access door and right on pull-outs. Minimum opposite edge 8.125 in. Gross depth below pull 2.625 in. Inside radius 0.25 in. Plan cutter relief or hand finishing at square toe-kick and pillar notches.",
       "parts": [
         "tank_access_door",
         "toilet_drawer_front",
@@ -474,7 +514,7 @@
       "id": "drawer-1",
       "title": "Drawer 1 attachment and service",
       "status": "blocked",
-      "detail": "Box-to-front gap 0.75 in, minimum side space 0.875 in. Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.",
+      "detail": "Box-to-front gap 0.5 in, minimum side space 0.875 in. Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.",
       "parts": [
         "drawer_1_front",
         "drawer_1_bottom",
@@ -486,7 +526,7 @@
       "id": "drawer-2",
       "title": "Drawer 2 attachment and service",
       "status": "blocked",
-      "detail": "Box-to-front gap 0.75 in, minimum side space 0.875 in. Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.",
+      "detail": "Box-to-front gap 0.5 in, minimum side space 0.875 in. Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.",
       "parts": [
         "drawer_2_front",
         "drawer_2_bottom",
@@ -503,7 +543,6 @@
         "countertop",
         "divider",
         "back",
-        "sink_service_front",
         "tank_access_door",
         "upper_fixed_front"
       ]

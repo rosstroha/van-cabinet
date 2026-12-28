@@ -6,13 +6,13 @@ from matplotlib.transforms import Affine2D
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 
-from .hardware import SLIDE_CANDIDATE
+from .hardware import CUP_DEPTH_MM, CUP_DIAMETER_MM, SLIDE_CANDIDATE
 from .model import COLORS, MM, box
 
 
 BACKGROUND = '#f5f3ec'
 FRONT = {
-    'countertop', 'tank_access_door', 'sink_service_front', 'toilet_drawer_front',
+    'countertop', 'tank_access_door', 'toilet_drawer_front',
     'drawer_1_front', 'drawer_2_front', 'upper_fixed_front', 'toe_kick', 'dog_front',
 }
 INTERIOR = {'divider', 'left_side', 'right_side', 'tank_base', 'toilet_sled', 'dog_deck', 'countertop'}
@@ -75,7 +75,7 @@ def _perspective(model, output):
     fig = Figure(figsize=(16, 8), facecolor=BACKGROUND)
     for index, deployed in enumerate((False, True), start=1):
         ax = fig.add_subplot(1, 2, index, projection='3d', facecolor=BACKGROUND)
-        hidden = {'back', 'left_side', 'tank_access_door', 'sink_service_front'} if deployed else set()
+        hidden = {'back', 'left_side', 'tank_access_door'} if deployed else set()
         for part in model.parts + (model.env if deployed else [sink]):
             if part['name'] in hidden:
                 continue
@@ -88,7 +88,7 @@ def _perspective(model, output):
         )
         ax.set_box_aspect((width, depth + travel, height))
         ax.view_init(elev=24, azim=-65)
-        title = 'EXTENDED | service panels hidden' if deployed else 'STOWED | sink left, toilet right'
+        title = 'EXTENDED | door, left side and back hidden' if deployed else 'STOWED | sink left, toilet right'
         ax.set_title(title, fontsize=13, pad=15)
 
     fig.suptitle(f'VAN CABINET CONCEPT 01 | {width:g} W x {depth:g} D x {height:g} H inches', fontsize=17)
@@ -143,7 +143,7 @@ def _front_svg(model, output):
     if p['toilet_travel'] != p['dog_travel']:
         travel = f'Travel: toilet {p["toilet_travel"]:g} in, dog {p["dog_travel"]:g} in'
     notes = [
-        'FRONT VIEW: sink LEFT',
+        'LEFT DOOR: hinges on right at divider',
         f'Left clear bay: {p["left_clear"]:g} in',
         f'Right clear bay: {layout.right_clear:g} in',
         f'Dog platform: {layout.deck_width:g} W x {layout.deck_depth:g} D in',
@@ -157,8 +157,8 @@ def _front_svg(model, output):
         'Water entry: RIGHT, beside bed',
         'C-pillar notch: left rear corner',
         f'{depth:g} in depth includes {p["front_overhang"]:g} in front overhang',
-        f'Plywood: {layout.thickness:g} in; top: {p["top_thickness"]:g} in',
-        'Review PNG for vent-slot detail',
+        f'Case: {layout.thickness:g} in; faces: {layout.front_thickness:g} in; top: {p["top_thickness"]:g} in',
+        f'Inside door: 2 cups, dia {CUP_DIAMETER_MM} x {CUP_DEPTH_MM} mm deep',
         'No production cutouts / joinery yet',
     ]
     for index, line in enumerate(notes):
@@ -207,7 +207,7 @@ def _front_details(ax, model):
         ax.add_patch(slot)
 
     center = model.layout.right_center
-    labels = [(6.5, 28.5, 'Sink on left'), (6.5, 15, 'Greywater access'), (center, 7.5, 'Toilet access')]
+    labels = [(6.5, 15, 'Sink and greywater\nHinges on right'), (center, 7.5, 'Toilet access')]
     for index, label in enumerate(('Lower drawer', 'Upper drawer'), start=1):
         front = model.part(f'drawer_{index}_front')
         labels.append((center, front['origin'][2] + front['dims'][2] / 2, label))

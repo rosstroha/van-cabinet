@@ -1,7 +1,7 @@
 """Solid validity, stock, installed clearances and sampled motion checks."""
 from itertools import combinations, product
 
-from .hardware import SLIDE_CANDIDATE
+from .hardware import HINGE, SLIDE_CANDIDATE, hinge_cup_layout
 from .model import MM, VOLUME_TOLERANCE
 from .parameters import MAX_WIDTH
 from .vehicle import pillar_foot
@@ -115,7 +115,8 @@ def validate(model):
         dog_deck_inches=list(model.part('dog_deck')['dims']),
         handle_openings=dict(
             parts=list(model.handles), width_inches=p['handle_width'],
-            height_inches=p['handle_height'], right_inset_inches=p['handle_right_inset'],
+            height_inches=p['handle_height'], edge_inset_inches=p['handle_edge_inset'],
+            left_pull_parts=['tank_access_door'],
         ),
         dog_deck_stowed_front_y_inches=round(layout.depth - (layout.deck_y + layout.deck_depth), 6),
         drawer_front_height_inches=round(model.part('drawer_1_front')['dims'][2], 6),
@@ -130,6 +131,15 @@ def validate(model):
             notched_parts=model.notched_parts, intersections=pillar,
         ),
         front_overhang_inches=p['front_overhang'],
+        front_thickness_inches=layout.front_thickness,
+        carcass_depth_inches=layout.carcass_front,
+        front_gap_inches=round(layout.front - layout.carcass_front, 6),
+        access_door=dict(
+            hinge_side='right', mounting_panel='divider', hinge_type=HINGE,
+            cnc_face='inside', cnc_origin='bottom hinge-side corner, hinge edge on left',
+            cups=hinge_cup_layout(p, model.part('tank_access_door')['dims'][2] * MM),
+            drilling_confirmed=False,
+        ),
         toe_kick_inches=dict(
             height=p['toe_kick_height'],
             recess=p['toe_kick_recess'] - p['front_overhang'],

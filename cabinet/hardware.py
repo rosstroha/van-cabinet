@@ -5,6 +5,57 @@ from .model import MM
 
 
 SLIDE_CANDIDATE = 'KV 8908-16'
+# Blum Concealed Hinges, pp. 2, 24 and 50. The 9 mm plate is a fit candidate.
+HINGE = 'Blum CLIP top 110° 71T3550'
+CUP_DIAMETER_MM = 35
+CUP_DEPTH_MM = 13
+CUP_EDGE_MM = 3
+PLATE_HEIGHT_MM = 9
+NOMINAL_OVERLAY_MM = 11 + CUP_EDGE_MM - PLATE_HEIGHT_MM
+
+
+def hinge_cup_layout(p, height_mm):
+    """Inside face up, top away from the operator. Origin: lower hinge-side corner."""
+    lower = p['hinge_lower_from_bottom_mm']
+    upper = height_mm - p['hinge_upper_from_top_mm']
+    return dict(
+        diameter_mm=CUP_DIAMETER_MM,
+        depth_mm=CUP_DEPTH_MM,
+        x_from_hinge_edge_mm=CUP_EDGE_MM + CUP_DIAMETER_MM / 2,
+        y_from_bottom_mm=[lower, round(upper, 6)],
+    )
+
+
+def cut_hinge_cups(model, door):
+    x, y, z = door['origin']
+    width, thickness, height = door['dims']
+    layout = hinge_cup_layout(model.p, height * MM)
+    lower, upper = layout['y_from_bottom_mm']
+    radius = CUP_DIAMETER_MM / 2
+    if thickness * MM <= CUP_DEPTH_MM:
+        raise ValueError('Hinge cup would pierce the outside of the door')
+    if min(lower, height * MM - upper) <= radius or upper - lower <= width * MM:
+        raise ValueError('Keep cups inside the door and spaced farther apart than the door width')
+
+    # Before STEP mirroring the inside face is at minimum Y, with the hinges at maximum X.
+    center_x = (x + width) * MM - layout['x_from_hinge_edge_mm']
+    for offset in layout['y_from_bottom_mm']:
+        start = (center_x, y * MM, z * MM + offset)
+        tool = cq.Solid.makeCylinder(radius, CUP_DEPTH_MM, start, (0, 1, 0))
+        if abs(tool.intersect(door['shape']).Volume() - tool.Volume()) > 1e-5:
+            raise ValueError('Hinge pocket breaks through an edge, vent or pull')
+        door['shape'] = door['shape'].cut(tool)
+
+
+def export_hinge_cups(layout, path):
+    """Export just the two pocket boundaries, never a through-cut or a toolpath."""
+    drawing = cq.exporters.DxfDocument()
+    layer = f'INSIDE_POCKET_{layout["depth_mm"]}MM_DEEP'
+    drawing.add_layer(layer)
+    for offset in layout['y_from_bottom_mm']:
+        center = (layout['x_from_hinge_edge_mm'], offset, 0)
+        drawing.msp.add_circle(center, layout['diameter_mm'] / 2, dxfattribs={'layer': layer})
+    drawing.document.saveas(str(path))
 
 
 def cut_mounting_slots(model, back):

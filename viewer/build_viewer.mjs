@@ -32,6 +32,7 @@ for (const file of [
   'concept/cabinet_deployed.step',
   'concept/layout.png',
   'concept/panel_list.csv',
+  'concept/door_cups_mm.dxf',
   'concept/validation.json',
   'COMPONENTS.md',
   'parameters.json',

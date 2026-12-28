@@ -9,7 +9,7 @@ def add_front(model):
     bottom = model.p['toe_kick_height'] + REVEAL
     front = model.add(
         'toilet_drawer_front', layout.right_face_x, layout.front, bottom,
-        layout.right_face_width, layout.thickness, 17.875 - bottom, moving='toilet',
+        layout.right_face_width, layout.front_thickness, 17.875 - bottom, moving='toilet',
     )
     vent(model, front, layout.right_center, 13.5)
     handle_opening(model, front)

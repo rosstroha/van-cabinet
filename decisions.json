@@ -26,8 +26,18 @@
   },
   {
     "status": "Decision",
+    "title": "Fronts and left door",
+    "detail": "Use ¾″ stock for all six fronts and ½″ stock for the case and drawer boxes. Use one full-height left door with a left pull and right-hand Euro hinges on the divider. Allow a provisional 1/16″ gap behind the fronts. Confirm hinge geometry and travel restraint before drilling."
+  },
+  {
+    "status": "Decision",
+    "title": "CNC hinge cups",
+    "detail": "Pocket the inside of the left door for Blum CLIP 110° full-overlay hinges. The layout assumes screw-on 71T3550 hinges. Confirm mounting plates, screws and tank access before machining."
+  },
+  {
+    "status": "Decision",
     "title": "Structural countertop",
-    "detail": "Use the ¾″ countertop as the upper brace, without separate stretchers or a subtop. Keep the sink in its current position. The 272 × 372 mm rectangular opening is for design review. Verify the template, faucet, clips, top material and panel joints before cutting."
+    "detail": "Use the ¾″ countertop as the upper brace without separate stretchers or a subtop. Move the sink placeholder and 272 × 372 mm opening ⅛″ toward the wall for the thicker fronts. Defer final fit, clips and faucet clearance until sink selection."
   },
   {
     "status": "Open",

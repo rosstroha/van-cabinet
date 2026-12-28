@@ -27,13 +27,14 @@ def vent(model, part, center_x, z):
     part['shape'] = part['shape'].cut(cutter)
 
 
-def handle_opening(model, part):
+def handle_opening(model, part, *, from_left=False):
     p = model.p
     x, y, z = part['origin']
     width, depth, height = part['dims']
     opening_width = p['handle_width']
     opening_height = p['handle_height']
-    opening_x = x + width - p['handle_right_inset'] - opening_width
+    inset = p['handle_edge_inset']
+    opening_x = x + inset if from_left else x + width - inset - opening_width
     bottom = z + height - opening_height
     radius = opening_height / 2
     assert opening_width > 2 * radius

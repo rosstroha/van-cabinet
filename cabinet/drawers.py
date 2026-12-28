@@ -24,7 +24,7 @@ def build(model):
         name = f'drawer_{index}'
         front = model.add(
             f'{name}_front', layout.right_face_x, layout.front, z,
-            layout.right_face_width, layout.thickness, height,
+            layout.right_face_width, layout.front_thickness, height,
         )
         handle_opening(model, front)
         base_z = z + thickness
@@ -36,5 +36,5 @@ def build(model):
 
     model.add(
         'upper_fixed_front', layout.right_face_x, layout.front, upper_fixed_z,
-        layout.right_face_width, layout.thickness, layout.top_z - REVEAL - upper_fixed_z,
+        layout.right_face_width, layout.front_thickness, layout.top_z - REVEAL - upper_fixed_z,
     )

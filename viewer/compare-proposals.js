@@ -16,7 +16,10 @@ export function measureCabinet(model) {
   const parts = new Map(model.parts.map(part => [part.name, part]));
   const top = bounds(parts.get('countertop'));
   const sink = bounds(model.parts.find(part => part.kind === 'sink'));
+  const leftSide = bounds(parts.get('left_side'));
+  const rightSide = bounds(parts.get('right_side'));
   const divider = bounds(parts.get('divider'));
+  const door = bounds(parts.get('tank_access_door'));
   const rail = bounds(parts.get('mount_rail_left_high'));
   const fixedFront = bounds(parts.get('upper_fixed_front'));
   const drawer = bounds(parts.get('drawer_2_left'));
@@ -26,11 +29,14 @@ export function measureCabinet(model) {
     depth: model.parameters.sink_cutout_depth_mm,
   };
   const panelVolume = model.parts.reduce((sum, part) => sum + (part.panel ? part.volumeIn3 : 0), 0);
+  const centerOffset = Math.max(0, Number((((divider.y0 + divider.y1) / 2) - ((sink.y0 + sink.y1) / 2)).toFixed(4)));
 
   return {
-    parts, top, sink, cutout, divider, rail, fixedFront, drawer, plywood, width, panelVolume,
+    parts, top, sink, cutout, leftSide, rightSide, divider, door, rail, fixedFront, drawer, plywood, width, panelVolume,
     front: divider.y0,
     back: divider.y1,
+    doorBack: door.y1,
+    centerOffset,
     seat: plywood / 2,
     bearing: top.z0 - plywood,
   };
@@ -53,7 +59,7 @@ export const proposals = {
     controls: [
       { key: 'margin', label: 'Opening gap per side', min: 0.0625, max: 0.375, step: 0.0625, value: 0.125 },
     ],
-    rigidity: 'A continuous sheet can brace the case against racking. The large opening leaves a thin front edge and narrow side strips.',
+    rigidity: 'A continuous sheet can brace the case against racking. The large opening leaves an open front notch or thin front edge and narrow side strips.',
     machining: 'Seat the sheet in two full-depth side rabbets and lower the divider to its underside. Cut the opening around the reserved sink box, separate from the countertop cutout.',
     mounting: 'The sheet gives a broad fastening surface. Check fastener reach through both layers and access to the rear anchors.',
     access: 'The opening tracks the outer 280 × 380 mm rim envelope, not the recessed bowl or clips. A drop-in sink lifts up through the countertop; check 1.25″ stacked thickness against clip travel and underside clamp or faucet-nut access.',
@@ -103,19 +109,38 @@ function area(points) {
   return Math.abs(twiceArea) / 2;
 }
 
+function checkSpan(span, sink) {
+  if (!span) return { gap: null, conflict: null };
+  const [y0, y1] = span;
+  const overlapStart = Math.max(sink.y0, y0);
+  const overlapEnd = Math.min(sink.y1, y1);
+  if (overlapEnd > overlapStart + 1e-9) {
+    return {
+      gap: -(overlapEnd - overlapStart),
+      conflict: rectangle(sink.x0, sink.x1, overlapStart, overlapEnd),
+    };
+  }
+
+  return { gap: Math.max(sink.y0 - y1, y0 - sink.y1), conflict: null };
+}
+
 // Each profile drives both the rendered solid and its finished material volume.
 export function design(cabinet, kind, dimensions, offset) {
-  const { width, plywood, front, back, seat, divider, rail, fixedFront, top, bearing, drawer } = cabinet;
+  const { width, plywood, front, back, seat, leftSide, rightSide, divider, rail, fixedFront, top, bearing, drawer } = cabinet;
   const sink = { ...cabinet.sink, y0: cabinet.sink.y0 + offset, y1: cabinet.sink.y1 + offset };
   const boards = [];
   const seats = [];
   const tabs = [];
   const cuts = [];
-  const left = seat;
-  const right = width - seat;
+  const left = leftSide.x0 + seat;
+  const right = rightSide.x1 - seat;
   let frontEdge;
   let rearEdge;
   let sideGap;
+  let openFront = false;
+  let openRear = false;
+  let frontSpan = null;
+  let rearSpan = null;
   let bottom = top.z0;
   let railGap;
   let removed = 0;
@@ -133,6 +158,8 @@ export function design(cabinet, kind, dimensions, offset) {
     const tabLength = 1.5;
     frontEdge = front + web;
     rearEdge = back - web;
+    frontSpan = [front, frontEdge];
+    rearSpan = [rearEdge, back];
     sideGap = relief;
 
     for (const [edge, direction] of [[front, 1], [back, -1]]) {
@@ -158,12 +185,51 @@ export function design(cabinet, kind, dimensions, offset) {
     frontEdge = sink.y0 - margin;
     rearEdge = sink.y1 + margin;
     sideGap = margin;
-    const opening = rectangle(sink.x0 - margin, sink.x1 + margin, frontEdge, rearEdge);
+    const x0 = sink.x0 - margin;
+    const x1 = sink.x1 + margin;
+    openFront = frontEdge <= front + 1e-6;
+    openRear = rearEdge >= back - 1e-6;
+    const cutY0 = openFront ? front : frontEdge;
+    const cutY1 = openRear ? back : rearEdge;
+    frontSpan = openFront ? null : [front, frontEdge];
+    rearSpan = openRear ? null : [rearEdge, back];
 
-    boards.push({ outline: rectangle(left, right, front, back), holes: [opening] });
+    if (openFront && openRear) {
+      boards.push({ outline: rectangle(left, x0, front, back), holes: [] });
+      boards.push({ outline: rectangle(x1, right, front, back), holes: [] });
+    } else if (openFront) {
+      boards.push({
+        outline: [
+          [left, front], [x0, front], [x0, cutY1], [x1, cutY1],
+          [x1, front], [right, front], [right, back], [left, back],
+        ],
+        holes: [],
+      });
+    } else if (openRear) {
+      boards.push({
+        outline: [
+          [left, front], [right, front], [right, back], [x1, back],
+          [x1, cutY0], [x0, cutY0], [x0, back], [left, back],
+        ],
+        holes: [],
+      });
+    } else {
+      boards.push({
+        outline: rectangle(left, right, front, back),
+        holes: [rectangle(x0, x1, cutY0, cutY1)],
+      });
+    }
+
     seats.push([front, back]);
     cuts.push({ count: 1, size: [right - left, back - front, plywood], label: 'before opening' });
-    cuts.push({ size: [sink.x1 - sink.x0 + 2 * margin, rearEdge - frontEdge], label: 'opening' });
+    const cutLabel = openFront && openRear
+      ? 'through slot'
+      : openFront
+        ? 'front notch'
+        : openRear
+          ? 'rear notch'
+          : 'opening';
+    cuts.push({ size: [x1 - x0, cutY1 - cutY0], label: cutLabel });
   }
 
   if (kind === 'vertical') {
@@ -171,12 +237,14 @@ export function design(cabinet, kind, dimensions, offset) {
     bottom = top.z0 - height;
     frontEdge = front + plywood;
     rearEdge = rail.y0 - plywood;
+    frontSpan = [front, frontEdge];
+    rearSpan = [rearEdge, rail.y0];
     railGap = rail.y0 - (rearEdge + plywood);
 
-    for (const [x0, x1] of [[plywood, divider.x0], [divider.x1, width - plywood]]) {
+    for (const [x0, x1] of [[leftSide.x1, divider.x0], [divider.x1, rightSide.x0]]) {
       boards.push({ outline: rectangle(x0, x1, front, frontEdge), holes: [] });
       boards.push({ outline: rectangle(x0, x1, rearEdge, rail.y0), holes: [] });
-      cuts.push({ count: 2, size: [x1 - x0, plywood, height], label: x0 === plywood ? 'sink bay' : 'drawer bay' });
+      cuts.push({ count: 2, size: [x1 - x0, plywood, height], label: x0 === leftSide.x1 ? 'sink bay' : 'drawer bay' });
     }
   }
 
@@ -197,15 +265,11 @@ export function design(cabinet, kind, dimensions, offset) {
     removed -= area(tab) * plywood;
   }
 
-  const frontGap = boards.length ? sink.y0 - frontEdge : null;
-  const rearGap = boards.length ? rearEdge - sink.y1 : null;
-  const conflicts = [];
-  if (frontGap < 0) {
-    conflicts.push(rectangle(sink.x0, sink.x1, sink.y0, frontEdge));
-  }
-  if (rearGap < 0) {
-    conflicts.push(rectangle(sink.x0, sink.x1, rearEdge, sink.y1));
-  }
+  const frontCheck = checkSpan(frontSpan, sink);
+  const rearCheck = checkSpan(rearSpan, sink);
+  const frontGap = frontCheck.gap;
+  const rearGap = rearCheck.gap;
+  const conflicts = [frontCheck.conflict, rearCheck.conflict].filter(Boolean);
 
   const railHeight = rail.z1 - rail.z0;
   const railMasked = kind === 'vertical'
@@ -216,7 +280,7 @@ export function design(cabinet, kind, dimensions, offset) {
   const overlapsY = (y0, y1) => y1 > drawer.y0 && y0 < drawer.y1;
   const rightBayBoards = boards.filter(board => {
     const xs = board.outline.map(([x]) => x);
-    return Math.max(...xs) > divider.x1 && Math.min(...xs) < width - plywood;
+    return Math.max(...xs) > divider.x1 && Math.min(...xs) < rightSide.x0;
   });
   const drawerOverlapsPlan = kind === 'structural'
     ? overlapsY(top.y0, top.y1)
@@ -234,10 +298,10 @@ export function design(cabinet, kind, dimensions, offset) {
 
   return {
     kind, sink, boards, seats, tabs, cuts, bottom, thickness, stock, removed, conflicts,
-    frontGap, rearGap, sideGap, railGap, railHeight, railMasked, railMaskedShare,
+    frontGap, rearGap, sideGap, openFront, openRear, railGap, railHeight, railMasked, railMaskedShare,
     fixedFaceGap, drawerGap: bottom - drawer.z1, drawerOverlapsPlan, drawerHorizontalGap,
     cutoutMargins: cutoutMargins(sink, cabinet),
-    frontRim: boards.length ? frontEdge - front : null,
-    rearRim: boards.length ? back - rearEdge : null,
+    frontRim: boards.length ? (openFront ? 0 : frontEdge - front) : null,
+    rearRim: boards.length ? (openRear ? 0 : back - rearEdge) : null,
   };
 }

@@ -20,6 +20,50 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const range=(id,value)=>page.locator(`#${id}`).evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));},value);
 const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 
+async function verifyDoor(model) {
+  const closed = await part('tank_access_door');
+  const [width, thickness, height] = closed.size;
+  const right = closed.center[0] + width / 2;
+  const front = closed.center[1] - thickness / 2;
+  const divider = await part('divider');
+  const leftSide = await part('left_side');
+  const fixedFront = await part('upper_fixed_front');
+  const toiletFront = await part('toilet_drawer_front');
+
+  close(closed.center[2] + height / 2, fixedFront.center[2] + fixedFront.size[2] / 2);
+  close(closed.center[2] - height / 2, toiletFront.center[2] - toiletFront.size[2] / 2);
+  for (const panel of [divider, leftSide, await part('right_side')]) {
+    close(panel.center[1] - panel.size[1] / 2 - front - thickness, model.parameters.front_gap);
+  }
+
+  await page.click('[data-view="top"]');
+  await page.uncheck('#top');
+  for (const angle of [45, 90]) {
+    await range('door', angle);
+    const door = await part('tank_access_door');
+    const rad = angle * Math.PI / 180;
+    close(door.center[0], right - (width * Math.cos(rad) + thickness * Math.sin(rad)) / 2);
+    close(door.center[1], front + (thickness * Math.cos(rad) - width * Math.sin(rad)) / 2);
+    assert.deepEqual((await part('divider')).center, divider.center);
+    assert.deepEqual((await part('toilet_drawer_front')).center, toiletFront.center);
+  }
+  const tank = await part('COMET_19L_reserved_envelope');
+  assert.ok(right - thickness > tank.center[0] + tank.size[0] / 2, 'Tank clears the open door preview');
+  await settle();
+  await page.screenshot({ path: path.join(out, 'qa-door-open.png') });
+  await page.click('#inspect-cups');
+  await settle();
+  assert.equal((await part('tank_access_door')).rotation, 0);
+  assert.equal((await part('divider')).visible, false);
+  assert.match(await page.innerText('#part-size'), /35 × 13 mm blind pockets/);
+  await page.screenshot({ path: path.join(out, 'qa-hinge-cups.png') });
+  await page.click('#reset');
+  await range('door', 90);
+  await page.click('#stowed');
+  assert.deepEqual((await part('tank_access_door')).center, closed.center);
+  await page.click('#reset');
+}
+
 async function verifyInspection(model) {
   await page.selectOption('#section-axis', 'x');
   assert.equal((await part('right_side')).visible, false);
@@ -84,7 +128,11 @@ async function verifyComparisons(model) {
   await range('proposal-a-web', 0.75);
   await page.click('#baseline');
   assert.match(await status.innerText(), /front overlap/i);
+  await page.screenshot({ path: path.join(out, 'qa-subtop.png') });
   await page.click('#center');
+  // The shallower case cannot fit two ¾″ webs around the reserved sink.
+  assert.match(await status.innerText(), /overlap/i);
+  await range('proposal-a-web', 0.625);
   assert.doesNotMatch(await status.innerText(), /overlap/i);
   await range('proposal-a-web', 1.5);
   assert.match(await status.innerText(), /overlap/i);
@@ -165,7 +213,6 @@ try{
  assert.equal(await labelLeaders.count(),model.parts.length,'Every part label has a leader line');
  const lowerDrawerLabel=page.locator('.component-label[data-part-label="drawer_1_front"]');
  const lowerDrawerLeader=page.locator('.part-label-leader[data-part-label="drawer_1_front"]');
- const sinkServiceLabel=page.locator('.component-label[data-part-label="sink_service_front"]');
  const greywaterAccessLabel=page.locator('.component-label[data-part-label="tank_access_door"]');
  const sinkEnvelopeLabel=page.locator('.component-label[data-part-label="VA930_sink_reserved_envelope"]');
  const countertopLabel=page.locator('.component-label[data-part-label="countertop"]');
@@ -173,7 +220,6 @@ try{
  assert.equal(await lowerDrawerLabel.textContent(),'Lower drawer');
  assert.equal(await lowerDrawerLabel.isVisible(),false,'Component labels start hidden');
  await page.locator('#labels').check();
- assert.equal(await sinkServiceLabel.isVisible(),true,'Sink service panel label is visible');
  assert.equal(await greywaterAccessLabel.isVisible(),true,'Greywater access label is visible');
  assert.equal(await countertopLabel.isVisible(),true,'Countertop label is visible');
  assert.equal(await dogFrontLabel.textContent(),'Dog platform face');
@@ -195,9 +241,10 @@ try{
  assert.ok(leaderState.x1!==leaderState.x2||leaderState.y1!==leaderState.y2,'Leader line has length');
  const top = await part('countertop');
  const edge = top.center[1] - top.size[1] / 2;
- for (const name of ['tank_access_door', 'sink_service_front', 'upper_fixed_front', 'drawer_1_front',
+ for (const name of ['tank_access_door', 'upper_fixed_front', 'drawer_1_front',
                      'drawer_2_front', 'dog_front', 'toilet_drawer_front']) {
    const face = await part(name);
+   close(face.size[1], model.parameters.front_thickness);
    close(face.center[1] - face.size[1] / 2 - edge, model.parameters.front_overhang);
  }
  const foot=await part('c_pillar_foot_illustrative');
@@ -238,7 +285,6 @@ try{
  close((await part('dog_deck')).position[1]-beforeDog.position[1],-model.parameters.dog_travel);
  close((await part('dog_front')).position[1]-beforeDogFront.position[1],-model.parameters.dog_travel);
  await page.locator('#fronts').uncheck();await page.locator('#top').uncheck();
- assert.equal(await sinkServiceLabel.isVisible(),false,'Front labels hide with front panels');
  assert.equal(await greywaterAccessLabel.isVisible(),false,'Access label hides with front panels');
  assert.equal(await sinkEnvelopeLabel.isVisible(),true,'Interior component label appears with fronts hidden');
  assert.equal(await countertopLabel.isVisible(),false,'Countertop label hides with countertop');
@@ -252,7 +298,8 @@ try{
  await page.locator('#stowed').click();const stowed=await state();assert.equal(stowed.toilet+stowed.dog,0);
  await page.locator('[data-view="top"]').click();await settle();assert.ok((await part('VA930_sink_reserved_envelope')).screen[0]<(await part('toilet_335_reserved_envelope')).screen[0],'Top view keeps sink on left');assert.equal(await page.locator('[data-view="top"]').getAttribute('aria-pressed'),'true');
  await page.locator('#reset').click();
- assert.deepEqual(await state(),{toilet:0,dog:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false,partCount:model.parts.length,selected:null});
+ assert.deepEqual(await state(),{toilet:0,dog:0,door:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false,partCount:model.parts.length,selected:null});
+ await verifyDoor(model);
  await verifyInspection(model);
  await page.setViewportSize({width:390,height:844});await page.locator('.sidebar').evaluate(el=>el.scrollTop=0);await page.locator('[data-view="iso"]').click();await settle();await page.evaluate(()=>window.scrollTo(0,0));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');

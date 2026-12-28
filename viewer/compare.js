@@ -2,7 +2,7 @@ import { cutoutMargins, design, measureCabinet, proposals } from './compare-prop
 import { comparisonViews } from './compare-scene.js';
 
 const byId = id => document.getElementById(id);
-const inch = value => `${Number(value.toFixed(4))}″`;
+const inch = value => `${Number(value.toFixed(4)) || 0}″`;
 const volume = value => `${Number(value.toFixed(2))} in³`;
 const size = values => values.map(inch).join(' × ');
 const views = document.querySelectorAll('[data-view]');
@@ -96,12 +96,14 @@ function makePanel(letter) {
     const net = stock - removed;
     const structural = kind === 'structural';
     const clash = result.conflicts.length > 0;
-    const gap = Math.min(frontGap, rearGap, sideGap ?? Infinity);
+    const gap = Math.min(frontGap ?? Infinity, rearGap ?? Infinity, sideGap ?? Infinity);
+    const frontClash = frontGap !== null && frontGap < 0;
+    const rearClash = rearGap !== null && rearGap < 0;
     summary.classList.toggle('conflict', clash);
     if (structural) {
       summary.textContent = `Sink opening · ${cabinet.cutout.width} × ${cabinet.cutout.depth} mm`;
     } else if (clash) {
-      const location = frontGap < 0 ? 'Front' : 'Rear';
+      const location = frontClash && rearClash ? 'Front & rear' : frontClash ? 'Front' : 'Rear';
       summary.textContent = `${location} overlap · ${inch(-gap)}`;
     } else {
       summary.textContent = `Min. sink to support · ${inch(gap)}`;
@@ -117,7 +119,9 @@ function makePanel(letter) {
       sizes.append(element('p', `${inch(cabinet.seat)} side seats · ${size([cabinet.plywood, 1.5])} through tabs · ${inch(sideGap)} side relief`));
     }
     if (kind === 'subtop') {
-      sizes.append(element('p', `${inch(cabinet.seat)} side seats · ${inch(result.frontRim)} front strip · ${inch(result.rearRim)} rear strip`));
+      const frontText = result.openFront ? 'open front notch' : `${inch(result.frontRim)} front strip`;
+      const rearText = result.openRear ? 'open rear notch' : `${inch(result.rearRim)} rear strip`;
+      sizes.append(element('p', `${inch(cabinet.seat)} side seats · ${frontText} · ${rearText}`));
     }
     if (kind === 'vertical') {
       sizes.append(element('p', 'Front and rear pairs, width × depth × height. No relief at the bowl.'));
@@ -128,9 +132,13 @@ function makePanel(letter) {
 
     measurements.replaceChildren();
     if (!structural) {
-      for (const [location, gap] of [['Front', frontGap], ['Rear', rearGap]]) {
-        const label = gap < 0 ? 'overlap' : 'gap';
-        addRow(measurements, `${location} envelope ${label}`, inch(Math.abs(gap)), gap < 0);
+      for (const [location, gap, open] of [['Front', frontGap, result.openFront], ['Rear', rearGap, result.openRear]]) {
+        if (open) {
+          addRow(measurements, `${location} envelope gap`, `Open (${location.toLowerCase()} notch)`);
+        } else {
+          const label = gap < 0 ? 'overlap' : 'gap';
+          addRow(measurements, `${location} envelope ${label}`, inch(Math.abs(gap)), gap < 0);
+        }
       }
       const direction = kind === 'vertical' ? 'behind' : 'below';
       addRow(measurements, `Mount rail ${direction}`, railGap === 0 ? 'Flush · 0″' : inch(railGap));
@@ -174,7 +182,9 @@ function initialize(model) {
   const scenes = comparisonViews(panels.map(panel => panel.stage), cabinet);
   const offset = byId('offset');
   const explode = byId('explode');
-  const { sink, cutout } = cabinet;
+  const { sink, cutout, centerOffset } = cabinet;
+  offset.max = String(Math.max(1, Number(centerOffset.toFixed(4))));
+  byId('center').textContent = `Try +${inch(centerOffset)}`;
   byId('warning').textContent = `All options use the same ${cutout.width} × ${cutout.depth} mm opening. Below the top, clearance checks reserve the full sink footprint. Confirm the bowl, clips and faucet with the actual hardware.`;
 
   function display() {
@@ -199,12 +209,24 @@ function initialize(model) {
     const shift = offset.valueAsNumber;
     byId('distance').value = inch(shift);
     byId('baseline').setAttribute('aria-pressed', String(shift === 0));
-    byId('center').setAttribute('aria-pressed', String(shift === 0.6053));
+    byId('center').setAttribute('aria-pressed', String(Math.abs(shift - centerOffset) < 1e-6));
     const position = shift === 0 ? 'CAD position' : 'What-if only';
-    const front = sink.y0 + shift - cabinet.front;
+    const doorGap = sink.y0 + shift - cabinet.doorBack;
+    const caseGap = sink.y0 + shift - cabinet.front;
     const rear = cabinet.back - sink.y1 - shift;
     const margins = cutoutMargins({ ...sink, y0: sink.y0 + shift, y1: sink.y1 + shift }, cabinet);
-    byId('sink-note').textContent = `${position}: ${inch(front)} behind the inner front face, ${inch(rear)} before the inner back face. The opening leaves ${inch(margins.rear)} of countertop at the wall.`;
+    const doorPhrase = doorGap < 0
+      ? `${inch(-doorGap)} into the inside of the door`
+      : `${inch(doorGap)} behind the inside of the door`;
+    const casePhrase = caseGap < 0
+      ? `${inch(-caseGap)} ahead of the divider front`
+      : caseGap === 0
+        ? 'flush with the divider front'
+        : `${inch(caseGap)} behind the divider front`;
+    const rearPhrase = rear < 0
+      ? `${inch(-rear)} into the inner back face`
+      : `${inch(rear)} before the inner back face`;
+    byId('sink-note').textContent = `${position}: ${doorPhrase}, ${casePhrase}, ${rearPhrase}. The opening leaves ${inch(margins.rear)} of countertop at the wall.`;
     updatePanel(0);
     updatePanel(1);
     display();
@@ -255,7 +277,7 @@ function initialize(model) {
   }
   offset.addEventListener('input', moveSink);
   byId('center').addEventListener('click', () => {
-    offset.value = 0.6053;
+    offset.value = String(centerOffset);
     moveSink();
   });
   byId('baseline').addEventListener('click', () => {

@@ -70,19 +70,19 @@ function profile(outline, z, height, material, holes = []) {
 }
 
 function addSeats(panel, cabinet, design, name) {
-  const { plywood, bearing, seat, width, divider, front, back, top } = cabinet;
+  const { plywood, bearing, seat, leftSide, rightSide, divider } = cabinet;
   const isDivider = name === 'divider';
-  const x0 = isDivider ? divider.x0 : name === 'left_side' ? 0 : width - plywood;
-  const x1 = x0 + plywood;
-  const end = isDivider ? back : top.y1;
-  let cursor = front;
+  const isLeft = name === 'left_side';
+  const side = isDivider ? divider : isLeft ? leftSide : rightSide;
+  const { x0, x1, y1: end } = side;
+  let cursor = side.y0;
 
   for (const [start, stop] of design.seats) {
     if (start > cursor) {
       panel.add(profile(rectangle(x0, x1, cursor, start), bearing, plywood, wood));
     }
     if (!isDivider) {
-      const outside = name === 'left_side' ? 0 : width - seat;
+      const outside = isLeft ? x0 : x1 - seat;
       panel.add(profile(rectangle(outside, outside + seat, start, stop), bearing, plywood, wood));
     }
     cursor = stop;
@@ -151,7 +151,7 @@ function makeView(host, cabinet) {
   const conflicts = group(boards);
   const joints = group(scene);
   const sidePanels = new Map();
-  const frontNames = new Set(['tank_access_door', 'sink_service_front', 'toe_kick']);
+  const frontNames = new Set(['tank_access_door', 'toe_kick']);
   const { plywood, parts } = cabinet;
 
   for (const part of parts.values()) {

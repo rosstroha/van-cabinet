@@ -6,6 +6,7 @@ import cadquery as cq
 
 from cabinet.assembly import build_cabinet
 from cabinet.drawings import render_drawings
+from cabinet.hardware import export_hinge_cups
 from cabinet.model import COLORS
 from cabinet.parameters import PARAMETERS, ROOT, load_parameters
 from cabinet.validation import clash_failures, validate
@@ -57,6 +58,7 @@ def build(output=OUT, parameter_file=PARAMETERS):
 
     export_steps(model, output)
     export_panels(model, output)
+    export_hinge_cups(report['access_door']['cups'], output / 'door_cups_mm.dxf')
     render_drawings(model, output)
     return model, report
 
@@ -68,7 +70,7 @@ def main():
         'stowed_part_intersections', 'component_intersections',
     )
     print(json.dumps({key: report[key] for key in keys}, indent=2))
-    print('Saved STEP assemblies, review.png, review.svg, panel_list.csv and validation.json to concept/.')
+    print('Saved STEP assemblies, door_cups_mm.dxf, drawings, panel_list.csv and validation.json to concept/.')
 
 
 if __name__ == '__main__':

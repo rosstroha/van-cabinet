@@ -11,11 +11,11 @@ def build(model):
     toe_height = p['toe_kick_height']
     kick_front = layout.kick_front
 
-    left = model.add('left_side', 0, 0, 0, t, layout.front, layout.top_z)
-    right = model.add('right_side', layout.width - t, 0, 0, t, layout.front, layout.top_z)
+    left = model.add('left_side', 0, 0, 0, t, layout.carcass_front, layout.top_z)
+    right = model.add('right_side', layout.width - t, 0, 0, t, layout.carcass_front, layout.top_z)
     back = model.add('back', t, 0, p['back_bottom'], inside_width, t, layout.top_z - p['back_bottom'])
     cut_mounting_slots(model, back)
-    divider = model.add('divider', layout.divider_x, t, 0, t, layout.front - t, layout.top_z)
+    divider = model.add('divider', layout.divider_x, t, 0, t, layout.carcass_front - t, layout.top_z)
 
     for panel in (left, right, divider):
         recess = box(

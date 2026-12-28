@@ -3,6 +3,8 @@ from itertools import combinations
 
 import cadquery as cq
 
+from .hardware import HINGE, NOMINAL_OVERLAY_MM, PLATE_HEIGHT_MM, hinge_cup_layout
+
 
 INCH = 25.4  # Shapes and all internal lengths are in mm. Parameters are in inches.
 EPS = 1e-5  # Geometric noise, not a fabrication allowance.
@@ -166,11 +168,38 @@ def _motion(p, records, shapes, bounds):
 def _plumbing(p, shapes, bounds):
     tank, sink = bounds[TANK], bounds[SINK]
     kick = bounds['toe_kick']
-    service = bounds['sink_service_front']
+    door = bounds['tank_access_door']
+    divider = bounds['divider']
     lift = max(0, kick.zmax - tank.zmin)
-    exit_y = bounds['tank_access_door'].ymax
-    # Minimum upright lift, then straight out until the rear clears the face.
-    # The carrier stays installed. Only the door is assumed completely clear.
+    # In the viewer's 90° preview the door projects one width into the aisle,
+    # with its thickness extending left of the right-front pivot.
+    exit_y = door.ymax + door.xlen
+    hinge_margin = door.xmax - door.ylen - tank.xmax
+    overlay = door.xmax - divider.xmin
+    reveal = bounds['toilet_drawer_front'].xmin - door.xmax
+    cups = hinge_cup_layout(p, door.zlen)
+    lower, upper = cups['y_from_bottom_mm']
+    skin = door.ylen - cups['depth_mm']
+    correction = overlay - NOMINAL_OVERLAY_MM
+    yield _check('hinge-cups', 'CNC hinge pockets · inside face', 'warning',
+                 f'{HINGE}: two Ø{cups["diameter_mm"]} × {cups["depth_mm"]} mm blind pockets. '
+                 f'Centers {cups["x_from_hinge_edge_mm"]:g} mm from the hinge edge, '
+                 f'{lower:g} and {upper:.3f} mm from the bottom. Nominal face remaining: {skin:.2f} mm. '
+                 'Verify the exact hinge and measured stock on a scrap door before machining.',
+                 'tank_access_door')
+
+    yield _check('access-door', 'Right-hand Euro hinges and tank access', 'unknown',
+                 f'Full-height door: {_in(door.ylen)} thick, {_in(overlay)} overlay on the divider, '
+                 f'{_in(door.ymin - divider.ymax)} closed gap and {_in(reveal)} to the next front. '
+                 f'A {PLATE_HEIGHT_MM} mm plate gives {NOMINAL_OVERLAY_MM} mm nominal overlay. '
+                 f'Required lateral correction: {correction:+.2f} mm. '
+                 f'The 90° preview leaves {_in(hinge_margin)} beside the bare tank without hardware. '
+                 'Check the hinge arm against the tank path, plate screws against the opposite slides, '
+                 '110° swing against adjacent fronts and positive latching before drilling.',
+                 'tank_access_door', 'divider', TANK, 'toilet_drawer_front', 'dog_front',
+                 'toilet_slide_left_installation_envelope', 'dog_slide_left_installation_envelope')
+
+    # Test the bare tank through the opening and past the open door. The carrier stays installed.
     vertical = cq.Solid.makeBox(tank.xlen, tank.ylen, tank.zlen + lift,
                                 (tank.xmin, tank.ymin, tank.zmin))
     forward = cq.Solid.makeBox(tank.xlen, exit_y - tank.ymin + tank.ylen, tank.zlen,
@@ -178,16 +207,19 @@ def _plumbing(p, shapes, bounds):
     obstacles = []
     for probe in (vertical, forward):
         obstacles.extend(_obstructions(probe, shapes, bounds, (TANK, 'tank_access_door')))
-    overhead = min(service.zmin, sink.zmin) - tank.zmax - lift
-    side = min(tank.xmin - bounds['left_side'].xmax, bounds['divider'].xmin - tank.xmax)
+    if hinge_margin < -EPS:
+        obstacles.append('tank_access_door')
+    overhead = sink.zmin - tank.zmax - lift
+    side = min(tank.xmin - bounds['left_side'].xmax, divider.xmin - tank.xmax)
     issue = ('Obstructions: ' + ', '.join(dict.fromkeys(obstacles)) + '. ' if obstacles else '')
     yield _check('tank-removal', 'Upright tank removal', 'blocked' if obstacles else 'warning',
-                 f'With the door clear, lift at least {_in(lift)} to reach the {_in(kick.zmax)} toe kick. '
-                 f'Pull {_in(exit_y - tank.ymin)} forward. Side margin {_in(side)}. At minimum lift, '
-                 f'{_in(overhead)} below the service front and {_in(sink.zmin - tank.zmax - lift)} below the bare sink. '
+                 f'Lift at least {_in(lift)} to reach the {_in(kick.zmax)} toe kick. '
+                 f'Pull {_in(door.ymax - tank.ymin)} to clear the cabinet or {_in(exit_y - tank.ymin)} '
+                 f'to pass the 90° door preview. Bay side margin {_in(side)}. At minimum lift, '
+                 f'{_in(overhead)} below the bare sink. '
                  f'{issue}Allow extra lift to avoid rubbing. Check hinges, grip, ports, '
                  'disconnects and aisle space with the carrier fixed.',
-                 TANK, 'tank_carrier', 'toe_kick', 'tank_access_door', 'sink_service_front', *obstacles)
+                 TANK, 'tank_carrier', 'toe_kick', 'tank_access_door', *obstacles)
 
     top = bounds['countertop']
     cx = (sink.xmin + sink.xmax) / 2
@@ -200,19 +232,19 @@ def _plumbing(p, shapes, bounds):
     opening = cq.Solid.makeBox(width, depth, top.zlen, (cx - width / 2, cy - depth / 2, top.zmin))
     obstructed = opening.intersect(shapes['countertop']).Volume() > EPS
     clamp = min(sink.xmin - bounds['left_side'].xmax, bounds['divider'].xmin - sink.xmax,
-                sink.ymin - bounds['mount_rail_left_high'].ymax, service.ymin - sink.ymax)
+                sink.ymin - bounds['mount_rail_left_high'].ymax, door.ymin - sink.ymax)
     yield _check('sink-template', 'Structural countertop and sink mounting',
                  'blocked' if obstructed or min(margins) <= 0 else 'warning',
                  f'{width:g} × {depth:g} mm rectangular opening: {"obstructed" if obstructed else "clear through the top"}. '
                  f'Minimum edge stock {_in(min(margins))}, nominal rim per side {_in(rim)}. '
                  f'Nearest bay clearance {_in(clamp)}. Cutout to divider {_in(bounds["divider"].xmin - cx - width / 2)}, '
                  f'to rear edge {_in(margins[2])}. Verify corner template, clips, faucet clearance and top joints before cutting.',
-                 SINK, 'countertop', 'divider', 'left_side', 'mount_rail_left_high', 'sink_service_front')
+                 SINK, 'countertop', 'divider', 'left_side', 'mount_rail_left_high', 'tank_access_door')
     yield _check('sink-service', 'Drain and tank service', 'unknown',
-                 f'Bare sink to tank gap {_in(sink.zmin - tank.zmax)}. Service front height {_in(service.zlen)}. '
-                 'Locate the drain, trap, vent and DIN61 connection. Verify removal of the front, '
-                 'DIN96 cleanout access and hose disconnects before lifting the tank.',
-                 SINK, TANK, 'sink_service_front', 'tank_access_door')
+                 f'Bare sink to tank gap {_in(sink.zmin - tank.zmax)}. Access through the full-height door. '
+                 'After sink selection, locate the drain, trap, vent and DIN61 connection. '
+                 'Verify DIN96 cleanout access and hose disconnects before lifting the tank.',
+                 SINK, TANK, 'tank_access_door')
 
     start = bounds['divider'].xmin
     radius = p['water_entry_diameter'] * INCH / 2
@@ -280,12 +312,13 @@ def _fabrication(p, parts, shapes, bounds):
 
     pulls = [*vents, 'dog_front', 'drawer_1_front', 'drawer_2_front']
     # The open finger pulls belong to the outer wire, not to innerWires().
-    left = min(bounds[name].xlen for name in pulls) - (p['handle_right_inset'] + p['handle_width']) * INCH
-    right = p['handle_right_inset'] * INCH
+    inset = p['handle_edge_inset'] * INCH
+    opposite = min(bounds[name].xlen for name in pulls) - inset - p['handle_width'] * INCH
     below = min(bounds[name].zlen for name in pulls) - p['handle_height'] * INCH
     yield _check('cnc-pulls', 'Finger pulls and square notches',
-                 'blocked' if min(left, right, below) <= EPS else 'warning',
-                 f'Pull to left/right edges {_in(left)} / {_in(right)} minimum. Gross depth below pull {_in(below)}. '
+                 'blocked' if min(inset, opposite, below) <= EPS else 'warning',
+                 f'Inset {_in(inset)} from the left on the access door and right on pull-outs. '
+                 f'Minimum opposite edge {_in(opposite)}. Gross depth below pull {_in(below)}. '
                  f"Inside radius {_in(p['handle_height'] * INCH / 2)}. Plan cutter relief or hand finishing "
                  'at square toe-kick and pillar notches.', *pulls, 'divider', 'left_side', 'right_side', 'tank_base')
 
@@ -303,7 +336,7 @@ def _fabrication(p, parts, shapes, bounds):
                  f"Divider thickness {_in(bounds['divider'].xlen)} under {_in(bounds['countertop'].zlen)} top. "
                  'Confirm bearing, joints, driver clearance, hinge swing and access to rear fasteners '
                  'before fitting the top, tank, slides and fixed fronts.',
-                 'countertop', 'divider', 'back', 'sink_service_front', 'tank_access_door', 'upper_fixed_front')
+                 'countertop', 'divider', 'back', 'tank_access_door', 'upper_fixed_front')
 
 
 def _vehicle(p, shapes, bounds):

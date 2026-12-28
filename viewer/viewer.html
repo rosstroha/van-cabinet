@@ -52,6 +52,13 @@
                 <span>Dog platform</span><output id="dog-value" for="dog">0″</output>
               </label>
               <input id="dog" type="range" min="0" max="18" step=".25" value="0">
+              <label class="range-label" for="door">
+                <span>Sink &amp; tank door</span><output id="door-value" for="door">0°</output>
+              </label>
+              <input id="door" type="range" min="0" max="90" step="1" value="0">
+              <p class="hint control-note">Right-hinged at divider, left pull. Illustrative right front edge pivot (not Euro hinge hardware). Simultaneous use with pull-outs is unverified.</p>
+              <button id="inspect-cups" type="button" class="action">View CNC hinge pockets</button>
+              <p class="hint control-note">Inside face up, hinge edge on the left. Verify the hinge and plate before cutting.</p>
             </section>
             <section class="control-section">
               <h2>Look inside</h2>
@@ -100,6 +107,7 @@
           </fieldset>
           <div class="download-links">
             <a href="./files/cabinet_stowed.step" download>Download STEP</a>
+            <a href="./files/door_cups_mm.dxf" download>Door cups DXF (mm)</a>
             <a href="./files/parameters.json" download>Parameters</a>
             <a href="./files/COMPONENTS.md">Component notes</a>
           </div>
@@ -161,6 +169,7 @@
         <div class="legend" aria-label="Material legend">
           <span><i class="wood"></i>Plywood</span>
           <span><i class="component"></i>Reserved space</span>
+          <span><i class="pivot"></i>Illustrative pivot</span>
         </div>
       </div>
     </section>

@@ -2,26 +2,22 @@
 import cadquery as cq
 
 from .fronts import handle_opening, vent
+from .hardware import cut_hinge_cups
 from .model import MM, box
 from .parameters import REVEAL
 
 
 def add_fronts(model):
     layout = model.layout
-    t = layout.thickness
     bottom = model.p['toe_kick_height'] + REVEAL
-    service_z = 26
     door = model.add(
         'tank_access_door', REVEAL, layout.front, bottom,
-        layout.left_face_width, t, service_z - 2 * REVEAL - bottom,
+        layout.left_face_width, layout.front_thickness, layout.top_z - REVEAL - bottom,
     )
     vent(model, door, 6.5, 22.8)
     vent(model, door, 6.5, 4)
-    handle_opening(model, door)
-    model.add(
-        'sink_service_front', REVEAL, layout.front, service_z,
-        layout.left_face_width, t, layout.top_z - REVEAL - service_z,
-    )
+    handle_opening(model, door, from_left=True)
+    cut_hinge_cups(model, door)
 
 
 def _cut_sink_opening(model, sink):
@@ -56,7 +52,7 @@ def add_components(model):
         width, 170 / MM, 475 / MM, 'tank',
     )
     sink = model.envelope(
-        'VA930_sink_reserved_envelope', x, 2.125, layout.height - 145 / MM,
+        'VA930_sink_reserved_envelope', x, model.p['sink_from_wall'], layout.height - 145 / MM,
         width, 380 / MM, 145 / MM, 'sink',
     )
     _cut_sink_opening(model, sink)

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMeasurement, createSection } from './inspection.js';
 const $=id=>document.getElementById(id), host=$('canvas-host'), status=$('loading'), controlsField=$('controls'), labelsLayer=$('labels-layer');
-const fields=Object.fromEntries(['toilet','dog','explode','fronts','top','envelopes','dimensions','labels'].map(id=>[id,$(id)]));
-const defaults = { toilet: 0, dog: 0, explode: 0, fronts: true, top: true, envelopes: true, dimensions: false, labels: false };
+const fields=Object.fromEntries(['toilet','dog','door','explode','fronts','top','envelopes','dimensions','labels'].map(id=>[id,$(id)]));
+const defaults = { toilet: 0, dog: 0, door: 0, explode: 0, fronts: true, top: true, envelopes: true, dimensions: false, labels: false };
 const state = { ...defaults };
 const checkColors = { pass: 0x087558, warning: 0xba590d, blocked: 0xc62f1c, unknown: 0x435f9c };
 let section, measurement;
@@ -13,10 +13,10 @@ const svgNamespace='http://www.w3.org/2000/svg';
 const labelLeaders=document.createElementNS(svgNamespace,'svg');
 labelLeaders.classList.add('part-label-leaders');
 labelsLayer.append(labelLeaders);
-const frontNames=new Set(['tank_access_door','sink_service_front','toilet_drawer_front','dog_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick']);
+const doorName = 'Sink & tank access door';
+const frontNames=new Set(['tank_access_door','toilet_drawer_front','dog_front','drawer_1_front','drawer_2_front','upper_fixed_front','toe_kick']);
 const labelNames=new Map([
- ['tank_access_door','Greywater access door'],
- ['sink_service_front','Sink service panel'],
+ ['tank_access_door',doorName],
  ['drawer_1_front','Lower drawer'],
  ['drawer_2_front','Upper drawer'],
  ['upper_fixed_front','Upper fixed panel'],
@@ -32,7 +32,87 @@ const colors={wood:0xcba978,top:0x3d4d49,hardware:0x758078,toilet:0xcbd9d2,tank:
 let scene,renderer,camera,orbit,dimensionsGroup,model,target,selected=null,records=[],frame=0,stopped=false,lastPointer;
 const recordLabelAnchors=new Map();
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-const inch=v=>`${Number(v.toFixed(2))}″`, title=v=>v.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+const inch=v=>`${Number(v.toFixed(2))}″`, deg=v=>`${Number(v.toFixed(1))}°`, title=v=>v.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+const partTitle = name => name === 'tank_access_door' ? doorName : title(name);
+const pivotColor = 0xb04a20;
+
+function createDoorPivotVisuals(width, height) {
+  // Schematic dashed axis line along the right front edge (not Euro hinge hardware).
+  const axisGroup = new THREE.Group();
+  const pivotMaterial = new THREE.MeshBasicMaterial({
+    color: pivotColor,
+    transparent: true,
+    opacity: .92,
+    depthWrite: false,
+  });
+  const dashPitch = 1.6;
+  const dashLength = 0.85;
+  const dashCount = Math.max(2, Math.floor((height - dashLength) / dashPitch) + 1);
+  const span = (dashCount - 1) * dashPitch + dashLength;
+  const startZ = -span / 2 + dashLength / 2;
+  const dashGeo = new THREE.CylinderGeometry(0.045, 0.045, dashLength, 8);
+  dashGeo.rotateX(Math.PI / 2);
+  for (let i = 0; i < dashCount; i++) {
+    const dash = new THREE.Mesh(dashGeo, pivotMaterial);
+    dash.position.set(0, -0.04, startZ + i * dashPitch);
+    dash.castShadow = false;
+    dash.receiveShadow = false;
+    dash.renderOrder = 7;
+    axisGroup.add(dash);
+  }
+
+  // Schematic swing path guide shown in world orientation while the door is open.
+  const arcZ = -height / 2;
+  const guideGroup = new THREE.Group();
+  const arcMaterial = new THREE.LineDashedMaterial({
+    color: pivotColor,
+    dashSize: 0.65,
+    gapSize: 0.4,
+    transparent: true,
+    opacity: .78,
+    depthWrite: false,
+  });
+  const closedRef = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, -0.04, arcZ),
+      new THREE.Vector3(-width, -0.04, arcZ),
+    ]),
+    arcMaterial,
+  );
+  closedRef.computeLineDistances();
+  closedRef.renderOrder = 7;
+  const arcLine = new THREE.Line(new THREE.BufferGeometry(), arcMaterial);
+  arcLine.renderOrder = 7;
+  guideGroup.add(closedRef, arcLine);
+  guideGroup.visible = false;
+
+  return {
+    axisGroup,
+    guideGroup,
+    arcLine,
+    arcZ,
+    width,
+    pivotMaterial,
+    arcMaterial,
+    hingeMaterials: [pivotMaterial, arcMaterial],
+  };
+}
+
+function updateDoorSwingArc(record, angleDeg) {
+  const { hingeGuide, arcLine, arcZ, doorWidth } = record;
+  if (!hingeGuide || !arcLine) return;
+  const angle = THREE.MathUtils.degToRad(angleDeg);
+  const steps = Math.max(4, Math.ceil(angleDeg / 3));
+  const points = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (angle * i) / steps;
+    points.push(new THREE.Vector3(-doorWidth * Math.cos(t), -0.04 - doorWidth * Math.sin(t), arcZ));
+  }
+  const nextGeo = new THREE.BufferGeometry().setFromPoints(points);
+  arcLine.geometry.dispose();
+  arcLine.geometry = nextGeo;
+  arcLine.computeLineDistances();
+}
 function fail(message){status.hidden=false;status.classList.add('error');status.querySelector('strong').textContent='The model could not be displayed';status.querySelector('span:last-child').textContent=message;controlsField.disabled=true;}
 function geometryFor(part){
  if(!Array.isArray(part.positions)||part.positions.length%3||!part.positions.every(Number.isFinite)||!Array.isArray(part.indices)||part.indices.length%3||!part.indices.every(i=>Number.isInteger(i)&&i>=0&&i<part.positions.length/3))throw Error('A model part contains invalid geometry.');
@@ -45,12 +125,44 @@ function addPart(part,index){
  material.clipShadows = true;
  const mesh = new THREE.Mesh(geo, material);
  mesh.receiveShadow = !envelope;
- const group=new THREE.Group(),pivot=new THREE.Vector3();
+ const isDoor = part.name === 'tank_access_door';
+ const group=new THREE.Group();
+ const pivot = isDoor
+  ? new THREE.Vector3(part.center[0] + part.size[0] / 2, part.center[1] - part.size[1] / 2, part.center[2])
+  : new THREE.Vector3();
  geo.translate(-pivot.x,-pivot.y,-pivot.z);group.position.copy(pivot);group.add(mesh);
+ const localBounds = new THREE.Box3(
+  new THREE.Vector3(
+   part.center[0] - part.size[0] / 2 - pivot.x,
+   part.center[1] - part.size[1] / 2 - pivot.y,
+   part.center[2] - part.size[2] / 2 - pivot.z,
+  ),
+  new THREE.Vector3(
+   part.center[0] + part.size[0] / 2 - pivot.x,
+   part.center[1] + part.size[1] / 2 - pivot.y,
+   part.center[2] + part.size[2] / 2 - pivot.z,
+  ),
+ );
  let edgeGeo;
  if(Array.isArray(part.edges)&&part.edges.length&&part.edges.every(Number.isFinite)){edgeGeo=new THREE.BufferGeometry();edgeGeo.setAttribute('position',new THREE.Float32BufferAttribute(part.edges,3));edgeGeo.translate(-pivot.x,-pivot.y,-pivot.z);}else{edgeGeo=new THREE.EdgesGeometry(geo,28);}
  const edges=new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:envelope?0x618d87:0x655c48,transparent:true,opacity:envelope?.6:.25,depthTest:part.kind!=='sink'}));
- if(part.kind==='sink')edges.renderOrder=5;group.add(edges);scene.add(group);
+ if(part.kind==='sink')edges.renderOrder=5;group.add(edges);
+ let hingeExtras = {};
+ if (isDoor) {
+  const visuals = createDoorPivotVisuals(part.size[0], part.size[2]);
+  group.add(visuals.axisGroup);
+  scene.add(visuals.guideGroup);
+  hingeExtras = {
+   hingeGuide: visuals.guideGroup,
+   arcLine: visuals.arcLine,
+   arcZ: visuals.arcZ,
+   doorWidth: visuals.width,
+   pivotMaterial: visuals.pivotMaterial,
+   arcMaterial: visuals.arcMaterial,
+   hingeMaterials: visuals.hingeMaterials,
+  };
+ }
+ scene.add(group);
  const direction=new THREE.Vector3(...part.center).sub(new THREE.Vector3(model.dimensions[0]/2,model.dimensions[1]/2,model.dimensions[2]/2));direction.set(direction.x/Math.max(1,model.dimensions[0]/2),direction.y/Math.max(1,model.dimensions[1]/2),direction.z/Math.max(1,model.dimensions[2]/2));
  const labelName=labelNames.get(part.name)??title(part.name);
  const label=makePartLabel(part,labelName);
@@ -62,8 +174,8 @@ function addPart(part,index){
  leader.dataset.partLabel=part.name;
  labelLeaders.append(leader);
  recordLabelAnchors.set(label,{anchor,width:label.offsetWidth,height:label.offsetHeight});
- const record={part,group,mesh,edges,pivot,direction,envelope,index,label,leader};mesh.userData.record=record;records.push(record);
- const option=document.createElement('option');option.value=String(index);option.textContent=title(part.name);$('part-select').append(option);
+ const record={part,group,mesh,edges,pivot,localBounds,direction,envelope,index,label,leader,isDoor,...hingeExtras};mesh.userData.record=record;records.push(record);
+ const option=document.createElement('option');option.value=String(index);option.textContent=partTitle(part.name);$('part-select').append(option);
 }
 function makePartLabel(part,name){
  const label=document.createElement('span');
@@ -93,8 +205,12 @@ function select(record) {
   } else if (Number.isFinite(part.volumeIn3)) {
     details.push(`${part.volumeIn3.toFixed(2)} in³`);
   }
+  if (part.name === 'tank_access_door') {
+    details.push('Right-hinged at divider · left pull · illustrative front-edge pivot');
+    details.push(model.engineering.find(check => check.id === 'hinge-cups').detail);
+  }
 
-  $('part-name').textContent = title(part.name);
+  $('part-name').textContent = partTitle(part.name);
   $('part-size').textContent = details.join(' · ');
 }
 
@@ -122,6 +238,8 @@ function stylePart(record) {
   edges.material.depthTest = !emphasized && part.kind !== 'sink';
   edges.material.depthWrite = false;
   edges.renderOrder = emphasized ? 6 : part.kind === 'sink' ? 5 : 0;
+  if (record.pivotMaterial) record.pivotMaterial.opacity = context ? .14 : .92;
+  if (record.arcMaterial) record.arcMaterial.opacity = context ? .12 : .78;
 }
 
 function updateFocus() {
@@ -136,7 +254,7 @@ function updateFocus() {
   } else {
     mode.textContent = isolated ? 'ISOLATED PART' : selected ? 'SELECTED PART' : 'INTERACTIVE CAD MODEL';
   }
-  $('focus-title').textContent = activeCheck?.title ?? (selected ? title(selected.part.name) : 'Cabinet concept 01');
+  $('focus-title').textContent = activeCheck?.title ?? (selected ? partTitle(selected.part.name) : 'Cabinet concept 01');
 
   for (const button of $('engineering-list').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.checkId === activeCheck?.id));
@@ -148,10 +266,12 @@ function sync() {
     fields[key].value = state[key];
     $(`${key}-value`).textContent = inch(state[key]);
   }
+  fields.door.value = state.door;
+  $('door-value').textContent = deg(state.door);
   for (const key of ['fronts', 'top', 'envelopes', 'dimensions', 'labels']) {
     fields[key].checked = state[key];
   }
-  const stowed = state.toilet === 0 && state.dog === 0;
+  const stowed = state.toilet === 0 && state.dog === 0 && state.door === 0;
   const deployed = state.toilet === Number(fields.toilet.max) && state.dog === Number(fields.dog.max);
   for (const [id, pressed] of [['stowed', stowed], ['deployed', deployed]]) {
     $(id).classList.toggle('active', pressed);
@@ -162,21 +282,27 @@ function sync() {
     : 'Approximate distance on visible surfaces';
 
   for (const record of records) {
-    const { part, group, pivot, direction, envelope } = record;
+    const { part, group, pivot, direction, envelope, isDoor } = record;
     record.highlighted = activeCheck?.parts.includes(part.name) ?? false;
     const shown = (!frontNames.has(part.name) || state.fronts)
       && (part.kind !== 'top' || state.top)
       && (!envelope || state.envelopes);
     group.visible = isolated ? record === selected : record.highlighted || shown;
     group.position.copy(pivot).addScaledVector(direction, part.kind === 'pillar' ? 0 : state.explode);
+    group.rotation.z = isDoor ? THREE.MathUtils.degToRad(state.door) : 0;
     if (part.moving === 'toilet') group.position.y -= state.toilet;
     if (part.moving === 'dog') group.position.y -= state.dog;
+    if (isDoor && state.door > 0) updateDoorSwingArc(record, state.door);
   }
 
   section.update(records);
   if (selected && !selected.group.visible && !isolated) select(null);
   for (const record of records) {
     stylePart(record);
+    if (record.hingeGuide) {
+      record.hingeGuide.position.copy(record.group.position);
+      record.hingeGuide.visible = record.group.visible && state.door > 0;
+    }
     record.label.hidden = !state.labels || !record.group.visible;
     record.leader.style.display = record.label.hidden ? 'none' : '';
   }
@@ -394,7 +520,7 @@ function wireControls() {
     });
   }
   $('stowed').addEventListener('click', () => {
-    Object.assign(state, { toilet: 0, dog: 0 });
+    Object.assign(state, { toilet: 0, dog: 0, door: 0 });
     updateGeometry();
   });
   $('deployed').addEventListener('click', () => {
@@ -409,6 +535,21 @@ function wireControls() {
     select(null);
     sync();
     setView('iso');
+  });
+  $('inspect-cups').addEventListener('click', () => {
+    const door = records.find(record => record.isDoor);
+    Object.assign(state, { door: 0, fronts: true, explode: 0, labels: false, dimensions: false });
+    section.reset();
+    measurement.reset();
+    activeCheck = null;
+    select(door);
+    isolated = true;
+    sync();
+    setView('rear');
+    orbit.target.set(...door.part.center);
+    camera.position.copy(orbit.target);
+    camera.position.y += door.part.size[2] * 1.85;
+    orbit.update();
   });
   $('part-select').addEventListener('change', event => choosePart(event.target.value));
   $('isolate').addEventListener('click', () => {

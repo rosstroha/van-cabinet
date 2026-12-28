@@ -13,6 +13,10 @@ Open http://127.0.0.1:8765. Drag to orbit, scroll to zoom, and right-drag to pan
 
 Extend the toilet drawer and dog platform independently. The toilet front is attached to the drawer and moves with it. Hide front panels or the countertop to inspect the interior. Toggle part labels to identify every visible cabinet part and reserved component. Leader lines connect each label to its part. Click a part, or select it from the list, to see its dimensions. The separation slider spreads parts for inspection. Reset restores the initial view.
 
+Use the door slider to preview the full-height left door opening toward the aisle from its right edge. The pivot illustrates the swing direction. Select **Engineering** to review the divider overlay and remaining space beside the tank. Confirm these with the chosen Euro hinges before drilling.
+
+Choose **View CNC hinge pockets** to isolate the inside face of the door. The hinge edge appears on the left in this view. Download **Door cups DXF (mm)** for the two blind-pocket boundaries. Set pocket depth in CAM and verify the exact hinge before machining.
+
 Choose Rear to see the C-pillar foot and left corner notch. Verify the foot's shape and fit in the van. The component envelopes control also hides the foot.
 
 The selected structural countertop includes a rectangular sink opening. Hide component envelopes and select **Top** to inspect it. The comparison moves the opening with the sink for previews only. Confirm the VA930 template, mounting hardware and top joints before cutting.

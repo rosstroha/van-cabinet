@@ -13,7 +13,7 @@ def build(model):
     )
     front = model.add(
         'dog_front', layout.right_face_x, layout.front, z - REVEAL,
-        layout.right_face_width, layout.thickness, 3.125, moving='dog',
+        layout.right_face_width, layout.front_thickness, 3.125, moving='dog',
     )
     handle_opening(model, front)
     add_slide_envelopes(model, 'dog', z)

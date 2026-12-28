@@ -13,6 +13,27 @@ export function createSection(dimensions, onChange) {
   const flip = $('section-flip');
   const plane = new THREE.Plane();
   const planes = [plane];
+  const worldBox = new THREE.Box3();
+
+  function partWorldBounds(record) {
+    const { part, group, pivot, localBounds } = record;
+    group.updateWorldMatrix(true, false);
+    if (localBounds) {
+      return worldBox.copy(localBounds).applyMatrix4(group.matrixWorld);
+    }
+    const base = pivot ?? new THREE.Vector3();
+    worldBox.min.set(
+      part.center[0] - part.size[0] / 2 - base.x,
+      part.center[1] - part.size[1] / 2 - base.y,
+      part.center[2] - part.size[2] / 2 - base.z,
+    );
+    worldBox.max.set(
+      part.center[0] + part.size[0] / 2 - base.x,
+      part.center[1] + part.size[1] / 2 - base.y,
+      part.center[2] + part.size[2] / 2 - base.z,
+    );
+    return worldBox.applyMatrix4(group.matrixWorld);
+  }
 
   function reset() {
     axis.value = 'off';
@@ -25,14 +46,13 @@ export function createSection(dimensions, onChange) {
     $('section-controls').hidden = !cut;
 
     if (cut) {
-      // Include the pull-outs in front of the origin and separated parts outside the case.
+      // Include the pull-outs in front of the origin, swung door, and separated parts outside the case.
       let min = 0;
       let max = dimensions[cut.index];
-      for (const { part, group } of records) {
-        const center = part.center[cut.index] + group.position[key];
-        const half = part.size[cut.index] / 2;
-        min = Math.min(min, center - half);
-        max = Math.max(max, center + half);
+      for (const record of records) {
+        const bounds = partWorldBounds(record);
+        min = Math.min(min, bounds.min[key]);
+        max = Math.max(max, bounds.max[key]);
       }
 
       slider.min = Math.floor(min * 16) / 16;
@@ -45,14 +65,21 @@ export function createSection(dimensions, onChange) {
       $('section-value').textContent = `${position}″`;
     }
 
-    for (const { mesh, edges, part, group } of records) {
-      mesh.material.clippingPlanes = cut ? planes : null;
-      edges.material.clippingPlanes = cut ? planes : null;
+    for (const record of records) {
+      const { mesh, edges, group, hingeMaterials } = record;
+      const clipping = cut ? planes : null;
+      mesh.material.clippingPlanes = clipping;
+      edges.material.clippingPlanes = clipping;
+      if (hingeMaterials) {
+        for (const material of hingeMaterials) {
+          material.clippingPlanes = clipping;
+        }
+      }
       if (!cut || !group.visible) continue;
 
-      const center = part.center[cut.index] + group.position[key];
-      const distance = plane.normal[key] * center + plane.constant;
-      group.visible = distance + part.size[cut.index] / 2 >= 0;
+      const bounds = partWorldBounds(record);
+      const extreme = plane.normal[key] >= 0 ? bounds.max[key] : bounds.min[key];
+      group.visible = plane.normal[key] * extreme + plane.constant >= 0;
     }
   }
 
