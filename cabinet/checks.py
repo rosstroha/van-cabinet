@@ -253,13 +253,16 @@ def _plumbing(p, shapes, bounds):
     # Test the entire bore diameter through both actual cuts, not just their centers.
     route = cq.Solid.makeCylinder(radius, bounds['right_side'].xmax - start, (start, y, z), (1, 0, 0))
     conflicts = _obstructions(route, shapes, bounds)
-    drawer_gap = min(box.ymin for name, box in bounds.items() if name.startswith('drawer_')) - y - radius
+    drawer_gap = min(bounds[f'drawer_{i}_back'].ymin for i in (1, 2)) - y - radius
+    hardware = [name for name in shapes if name.startswith('drawer_') and name.endswith('_installation_envelope')]
+    margin, nearest = min((route.distance(shapes[name]), name) for name in hardware)
     issue = 'Blocked by ' + ', '.join(conflicts) + '. ' if conflicts else ''
     yield _check('water-passage', 'Bed-side water passage', 'blocked' if conflicts else 'warning',
                  f'{_in(2 * radius)} straight bore through right side and divider, '
-                 f'{_in(drawer_gap)} behind drawer boxes. {issue}Measure bed structure, hose OD, '
+                 f'{_in(drawer_gap)} behind drawer boxes. Nearest drawer hardware space: {margin:.1f} mm away. '
+                 f'{issue}Measure bed structure, hose OD, '
                  'grommets, chafe protection and bends. No bed hole or route to the faucet is modeled.',
-                 'right_side', 'divider', 'drawer_1_back', 'drawer_2_back', *conflicts)
+                 'right_side', 'divider', 'drawer_1_back', 'drawer_2_back', nearest, *conflicts)
 
 
 def _cut_geometry(shape, axis):
@@ -334,15 +337,34 @@ def _fabrication(p, parts, shapes, bounds):
             left.xmax - bottom.xmin, bottom.xmax - right.xmin,
         )
         depth = p['drawer_joint_depth'] * INCH
+        opening = bounds['right_side'].xmin - bounds['divider'].xmax
+        inside = right.xmin - left.xmax
+        length = front.ymin - back.ymin
+        recess = bottom.zmin - left.zmin
+        lower = left.zmin - front.zmin
+        upper = front.zmax - left.zmax
         fits = (all(abs(value - depth) < EPS for value in engagements)
-                and all(abs(value - p['drawer_side_space'] * INCH) < EPS for value in sides))
-        yield _check(f'drawer-{i}', f'Drawer {i} joints and slide space',
+                and abs(inside - (opening - 42)) < EPS and abs(sides[0] - sides[1]) < EPS
+                and abs(length - 305) < EPS and abs(recess - 13) < EPS
+                and lower >= 14 - EPS and upper >= 7 - EPS)
+        runners = [prefix + f'tandem_{side}_installation_envelope' for side in ('left', 'right')]
+        # Blum's standard clip datum is 11.5 mm behind the runner nose.
+        # A single structural face does not supply the assumed sub-front.
+        clip_offset = front.ymin - bounds[runners[0]].ymax + 11.5
+        yield _check(f'drawer-{i}', f'Drawer {i} · Blum TANDEM 563H3050B',
                      'warning' if fits else 'blocked',
-                     f'Minimum engagement {_in(min(engagements))} across front dados, rear rabbets and bottom grooves. '
-                     f'Slide space left {_in(sides[0])}, right {_in(sides[1])}. '
-                     'Select hold-in detent slides. Check glue fit, fastener depth, extension and removal. '
-                     'A detent resists opening but does not lock. Verify retention with the drawer loaded.',
-                     *(prefix + suffix for suffix in ('front', 'back', 'bottom', 'left', 'right')))
+                     f'Inside width {inside:.1f} mm, box length {length:g} mm, recess {recess:g} mm. '
+                     f'Side gaps {sides[0]:.1f} / {sides[1]:.1f} mm. Minimum joint engagement {_in(min(engagements))}. '
+                     f'Clip mount unresolved: estimated T51.1901 mounting plane {clip_offset:.1f} mm behind the '
+                     'inside face. No sub-front or spacer modeled. Trial-fit the runner, clips and hooks before drilling.',
+                     *runners, *(prefix + suffix for suffix in ('front', 'back', 'bottom', 'left', 'right')))
+        catch = prefix + 'southco_installation_envelope'
+        support = prefix + 'catch_support_installation_envelope'
+        yield _check(f'catch-{i}', f'Drawer {i} · Southco C3-805', 'unknown',
+                     'Rear catch and support spaces only. Confirm support strength, screw purchase and keeper alignment. '
+                     'Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. '
+                     'The runner clips secure the box to the slides, not the drawer closed.',
+                     catch, support, prefix + 'back', 'back')
     yield _check('assembly', 'Carcass assembly and access', 'unknown',
                  f"Divider thickness {_in(bounds['divider'].xlen)} under {_in(bounds['countertop'].zlen)} top. "
                  'Confirm bearing, joints, driver clearance, hinge swing and access to rear fasteners '

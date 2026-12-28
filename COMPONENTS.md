@@ -19,6 +19,19 @@ The COMET has a DIN96 side cleanout, DIN61 top connection and a supplied 1 m hos
 
 Account for wall contours with rigid mounting spacers where needed. Locate van structure and concealed services before selecting either rivet nuts with 1/4-20 bolts and washers, or stainless self-drilling pan-head screws with washers. Anchor locations, plywood joints, hinges, slide fasteners, latches and platform structure remain unfinished.
 
+## Upper storage drawers
+
+For each drawer, use one pair of **Blum TANDEM plus BLUMOTION 563H3050B** runners and one **T51.1901 L/R** clip pair. The clips connect the drawer to the runners. The frameless installation needs no rear sockets.
+
+- Measure the finished opening and subtract 42 mm for the inside box width. The 16″ bay gives 364.4 mm inside and 389.8 mm outside with ½″ sides.
+- Measure 305 mm from the back of the overlay front to the outside of the drawer back. The side blanks include an extra 3/16″ for the stopped dados.
+- Recess the underside of the bottom 13 mm above the side edges. Notch the back 35 × 13 mm at each inside corner. Locate Ø6 × 10 mm hook bores 7 mm inward from each inside wall and 24 mm up from the lower edge. Bore after assembly because the holes reach the captured bottom.
+- Verify the 319 mm runners, 3 mm cabinet setback, slide and hinge screw clearance, locking device template and removal path before drilling. The model reserves static installation space, not exact clip or rail profiles.
+
+**Clip mount unresolved.** Blum’s standard setback drawing assumes an inner front. Applying its 11.5 mm offset to the 3 mm setback and 1/16″ reveal puts the clip mounting plane about 16.1 mm behind our single front’s inside face. Confirm that dimension with a runner and clip before deciding how to mount them. The CAD omits spacers and pilot holes.
+
+Allow one **Southco C3-805** catch and keeper behind each drawer. The concept reserves 72 × 45 × 14 mm for the closed assembly and a 3″ wide support between back slots. Confirm support stiffness, mounting access, keeper alignment and clearance to the water line. The 25 N pull-up specification does not establish closing force or travel retention. Test whether BLUMOTION fully engages the catch without a push. Check retention with loaded drawers before driving.
+
 ## Sink and tank door hinges
 
 The CNC layout assumes two **Blum CLIP top 110° screw-on straight-arm hinges (71T3550)**. Blum specifies Ø35 mm cups, 13 mm deep. A 3 mm edge setback gives a 20.5 mm center distance. The proposed 120 mm lower and 180 mm upper offsets put the cups above the toilet slides and below the sink. Confirm the finished door weight and the actual arm and plate clearances.
@@ -26,6 +39,9 @@ The CNC layout assumes two **Blum CLIP top 110° screw-on straight-arm hinges (7
 For the shared divider, a 9 mm plate (candidate 175H7190) gives 5 mm nominal overlay. Reduce the overlay by about 0.24 mm to reach 3/16″. A standard 0 mm plate gives 14 mm here and would push the door into the adjacent fronts. Check screw penetration in the ½″ divider and interference with opposite slide screws. Verify the lower hinge clears the tank during removal. Leave the divider and fixing holes undrilled until a trial assembly confirms fit.
 
 ## Manufacturer sources
+
+- [Blum TANDEM, pp. 11, 14–15, 18–19 and 28: preparation, sizing, setbacks and clips](https://d2.blum.com/services/BEC003/tdmbmn_ep_dok_bus_%24sen-us_%24aof_%24v15.pdf)
+- [Southco C3-805 and keeper installation drawing](https://media.southco.com/media/static/JDrawing/J-C3-8.pdf)
 
 - [Blum Concealed Hinges, pp. 2, 24 and 50: cup, overlay table and wing plates](https://d2.blum.com/services/BEC003/concealedhinges_ep_dok_bus_%24sen-us_%24aof_%24v18.pdf)
 

@@ -184,6 +184,46 @@
       "solids": 1
     },
     {
+      "name": "drawer_1_tandem_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_1_tandem_right_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_1_southco_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_1_catch_support_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_2_tandem_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_2_tandem_right_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_2_southco_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_2_catch_support_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
       "name": "toilet_slide_left_installation_envelope",
       "valid": true,
       "solids": 1
@@ -287,6 +327,17 @@
     "fully_extended_length_inches": 32.0,
     "modeled_as_installation_clearance_not_hardware": true
   },
+  "storage_drawers": {
+    "runner": "Blum TANDEM plus BLUMOTION 563H3050B",
+    "locking_devices": [
+      "T51.1901 L",
+      "T51.1901 R"
+    ],
+    "catch": "Southco C3-805",
+    "hardware_clearance_only": true,
+    "clip_mount_confirmed": false,
+    "fastener_drilling_confirmed": false
+  },
   "component_intersections": [],
   "caveats": [
     "KV 8908-16 envelopes show installation clearance only; rail members and their telescoping geometry are not modeled",
@@ -295,7 +346,8 @@
     "No travel lock, anchoring, door attachment fastener or structural load path is modeled",
     "No full motion/hinge/plumbing verification",
     "Structural countertop has a provisional rectangular opening. Confirm the corner template, rim support and joints.",
-    "Slide envelopes and mounting rails are provisional",
+    "Upper drawer runners, latched catches and supports are static clearance spaces. Verify operating travel and retention.",
+    "The integral drawer front lacks the assumed sub-front. Resolve T51.1901 clip placement with a sample before drilling.",
     "Clearance envelopes omit fittings and moving lids",
     "Depth 18 inches is provisional; confirm against actual finished van",
     "C-pillar foot check assumes projection from the wall plane at finished-floor height"
@@ -446,12 +498,13 @@
       "id": "water-passage",
       "title": "Bed-side water passage",
       "status": "warning",
-      "detail": "1.5 in straight bore through right side and divider, 0.75 in behind drawer boxes. Measure bed structure, hose OD, grommets, chafe protection and bends. No bed hole or route to the faucet is modeled.",
+      "detail": "1.5 in straight bore through right side and divider, 1.2421 in behind drawer boxes. Nearest drawer hardware space: 2.6 mm away. Measure bed structure, hose OD, grommets, chafe protection and bends. No bed hole or route to the faucet is modeled.",
       "parts": [
         "right_side",
         "divider",
         "drawer_1_back",
-        "drawer_2_back"
+        "drawer_2_back",
+        "drawer_1_southco_installation_envelope"
       ]
     },
     {
@@ -512,10 +565,12 @@
     },
     {
       "id": "drawer-1",
-      "title": "Drawer 1 joints and slide space",
+      "title": "Drawer 1 \u00b7 Blum TANDEM 563H3050B",
       "status": "warning",
-      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Select hold-in detent slides. Check glue fit, fastener depth, extension and removal. A detent resists opening but does not lock. Verify retention with the drawer loaded.",
+      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Clip mount unresolved: estimated T51.1901 mounting plane 16.1 mm behind the inside face. No sub-front or spacer modeled. Trial-fit the runner, clips and hooks before drilling.",
       "parts": [
+        "drawer_1_tandem_left_installation_envelope",
+        "drawer_1_tandem_right_installation_envelope",
         "drawer_1_front",
         "drawer_1_back",
         "drawer_1_bottom",
@@ -524,16 +579,42 @@
       ]
     },
     {
-      "id": "drawer-2",
-      "title": "Drawer 2 joints and slide space",
-      "status": "warning",
-      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Select hold-in detent slides. Check glue fit, fastener depth, extension and removal. A detent resists opening but does not lock. Verify retention with the drawer loaded.",
+      "id": "catch-1",
+      "title": "Drawer 1 \u00b7 Southco C3-805",
+      "status": "unknown",
+      "detail": "Rear catch and support spaces only. Confirm support strength, screw purchase and keeper alignment. Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. The runner clips secure the box to the slides, not the drawer closed.",
       "parts": [
+        "drawer_1_southco_installation_envelope",
+        "drawer_1_catch_support_installation_envelope",
+        "drawer_1_back",
+        "back"
+      ]
+    },
+    {
+      "id": "drawer-2",
+      "title": "Drawer 2 \u00b7 Blum TANDEM 563H3050B",
+      "status": "warning",
+      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Clip mount unresolved: estimated T51.1901 mounting plane 16.1 mm behind the inside face. No sub-front or spacer modeled. Trial-fit the runner, clips and hooks before drilling.",
+      "parts": [
+        "drawer_2_tandem_left_installation_envelope",
+        "drawer_2_tandem_right_installation_envelope",
         "drawer_2_front",
         "drawer_2_back",
         "drawer_2_bottom",
         "drawer_2_left",
         "drawer_2_right"
+      ]
+    },
+    {
+      "id": "catch-2",
+      "title": "Drawer 2 \u00b7 Southco C3-805",
+      "status": "unknown",
+      "detail": "Rear catch and support spaces only. Confirm support strength, screw purchase and keeper alignment. Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. The runner clips secure the box to the slides, not the drawer closed.",
+      "parts": [
+        "drawer_2_southco_installation_envelope",
+        "drawer_2_catch_support_installation_envelope",
+        "drawer_2_back",
+        "back"
       ]
     },
     {

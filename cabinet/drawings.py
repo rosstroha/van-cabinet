@@ -148,7 +148,7 @@ def _front_svg(model, output):
         f'Right clear bay: {layout.right_clear:g} in',
         f'Dog platform: {layout.deck_width:g} W x {layout.deck_depth:g} D in',
         'Dog platform face covers slide clearance',
-        'Drawer fronts have equal height',
+        'Storage: TANDEM 563H3050B + Southco C3-805',
         'Toilet drawer front travels with sled',
         f'{SLIDE_CANDIDATE} envelopes: {p["slide_side_clearance"]:g} in sides, {p["slide_length"]:g} in length',
         travel,
@@ -159,7 +159,7 @@ def _front_svg(model, output):
         f'{depth:g} in depth includes {p["front_overhang"]:g} in front overhang',
         f'Case: {layout.thickness:g} in; faces: {layout.front_thickness:g} in; top: {p["top_thickness"]:g} in',
         f'Inside door: 2 cups, dia {CUP_DIAMETER_MM} x {CUP_DEPTH_MM} mm deep',
-        'No production cutouts / joinery yet',
+        'Verify joints and hardware before cutting',
     ]
     for index, line in enumerate(notes):
         svg.append(f'<text x="555" y="{100 + index * 28}" font-size="17">{line}</text>')
@@ -181,6 +181,10 @@ def _interior_labels(ax, model):
     for part in model.env:
         x, _, z = part['origin']
         width, _, height = part['dims']
+        if part['name'].startswith('drawer_'):
+            if '_tandem_' in part['name']:
+                ax.add_patch(Rectangle((x, z), width, 14 / MM, facecolor='#6aa8b2', edgecolor='#2d6773'))
+            continue
         ax.add_patch(Rectangle((x, z), width, height, facecolor='#6aa8b2', edgecolor='#2d6773', alpha=.5))
         if part['kind'] == 'hardware':
             mechanism = part['moving'] or part['name'].split('_')[0]
@@ -194,7 +198,9 @@ def _interior_labels(ax, model):
         layout.right_center, model.p['dog_deck_z'] + 1.5,
         f'{layout.deck_width:g} x {layout.deck_depth:g} in dog deck', ha='center', fontsize=10,
     )
-    ax.text(layout.right_center, 26, 'Storage drawers', ha='center', fontsize=11)
+    for index in (1, 2):
+        side = model.part(f'drawer_{index}_left')
+        ax.text(layout.right_center, side['origin'][2] + 1, 'TANDEM undermounts', ha='center', fontsize=9)
 
 
 def _front_details(ax, model):

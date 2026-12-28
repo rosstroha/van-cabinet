@@ -34,7 +34,8 @@ def export_panels(model, output):
         writer.writerow(['part', 'length_in', 'width_in', 'thickness_in', 'status'])
         for panel in model.panels:
             dimensions = sorted(panel['dims'], reverse=True)
-            writer.writerow([panel['name'], *dimensions, 'concept_only_no_joinery'])
+            status = 'blank_only_see_STEP_for_joinery' if panel['name'].startswith('drawer_') else 'concept_only_no_joinery'
+            writer.writerow([panel['name'], *dimensions, status])
 
 
 def build(output=OUT, parameter_file=PARAMETERS):

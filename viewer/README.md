@@ -23,6 +23,8 @@ The selected structural countertop includes a rectangular sink opening. Hide com
 
 ## Compare and inspect
 
+Select **Engineering** and choose a storage drawer to highlight its TANDEM runner spaces. Choose the corresponding Southco entry and **Top** to see the rear catch and support. The closed drawer model shows the clearances, not the latch motion or screw locations.
+
 Open **Compare upper supports** for a side-by-side study of construction options. The previews change only the comparison page. The downloadable STEP files, materials estimate and engineering checks describe the current cabinet.
 
 In the main viewer, isolate a selected part, move a section plane through the cabinet, or measure between two surface points. Use the assembled position for clearance measurements. Inspect the highlighted parts for each engineering finding. A check only covers the geometry it describes.

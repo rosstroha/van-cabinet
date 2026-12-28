@@ -18,6 +18,14 @@
 <rect x="419.125" y="134.0" width="42.0" height="7.0" fill="#293537"/>
 <rect x="259.0" y="246.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="472.5" y="246.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="259.0" y="218.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="452.13385826771656" y="218.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="351.1574803149606" y="215.4984645669291" width="39.68503937007874" height="7.716535433070867" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="350.0" y="223.21499999999997" width="42" height="5.25" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="259.0" y="162.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="452.13385826771656" y="162.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="351.1574803149606" y="159.4984645669291" width="39.68503937007874" height="7.716535433070867" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="350.0" y="167.21499999999997" width="42" height="5.25" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="259.0" y="456.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="472.5" y="456.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="276.78" y="298.5" width="188.44" height="189.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
@@ -28,7 +36,7 @@
 <text x="555" y="156" font-size="17">Right clear bay: 16 in</text>
 <text x="555" y="184" font-size="17">Dog platform: 14.5 W x 15.5 D in</text>
 <text x="555" y="212" font-size="17">Dog platform face covers slide clearance</text>
-<text x="555" y="240" font-size="17">Drawer fronts have equal height</text>
+<text x="555" y="240" font-size="17">Storage: TANDEM 563H3050B + Southco C3-805</text>
 <text x="555" y="268" font-size="17">Toilet drawer front travels with sled</text>
 <text x="555" y="296" font-size="17">KV 8908-16 envelopes: 0.75 in sides, 16 in length</text>
 <text x="555" y="324" font-size="17">Both pull-outs: 16 in modeled travel</text>
@@ -39,7 +47,7 @@
 <text x="555" y="464" font-size="17">18 in depth includes 0.25 in front overhang</text>
 <text x="555" y="492" font-size="17">Case: 0.5 in; faces: 0.75 in; top: 0.75 in</text>
 <text x="555" y="520" font-size="17">Inside door: 2 cups, dia 35 x 13 mm deep</text>
-<text x="555" y="548" font-size="17">No production cutouts / joinery yet</text>
+<text x="555" y="548" font-size="17">Verify joints and hardware before cutting</text>
 <text x="65" y="602" font-size="16">Dashed outlines reserve component space. Load targets: dog 45 lb; seated person 200 lb.</text>
 <text x="65" y="630" font-size="16">Geometry checks do not establish physical fit, safe load capacity or mounting strength.</text>
 </g></svg>

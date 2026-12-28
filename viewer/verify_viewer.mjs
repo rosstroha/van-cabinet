@@ -311,6 +311,19 @@ try{
    assert.match(await page.innerText('#part-size'), /stopped dados/);
    await page.screenshot({ path: path.join(out, `qa-drawer-${index}.png`) });
    await page.click('#reset');
+   await page.uncheck('#envelopes');
+   const runner = `drawer_${index}_tandem_left_installation_envelope`;
+   assert.equal((await part(runner)).visible, false);
+   await page.click(`[data-check-id="drawer-${index}"]`);
+   assert.ok((await part(runner)).highlighted);
+   await page.click(`[data-check-id="catch-${index}"]`);
+   const catchSpace = await part(`drawer_${index}_southco_installation_envelope`);
+   assert.ok(catchSpace.visible && catchSpace.highlighted);
+   assert.equal((await part(runner)).highlighted, false);
+   await page.click('[data-view="top"]');
+   await settle();
+   await page.screenshot({ path: path.join(out, `qa-catch-${index}.png`) });
+   await page.click('#reset');
  }
  await verifyInspection(model);
  await page.setViewportSize({width:390,height:844});await page.locator('.sidebar').evaluate(el=>el.scrollTop=0);await page.locator('[data-view="iso"]').click();await settle();await page.evaluate(()=>window.scrollTo(0,0));

@@ -33,7 +33,14 @@ let scene,renderer,camera,orbit,dimensionsGroup,model,target,selected=null,recor
 const recordLabelAnchors=new Map();
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const inch=v=>`${Number(v.toFixed(2))}″`, deg=v=>`${Number(v.toFixed(1))}°`, title=v=>v.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
-const partTitle = name => name === 'tank_access_door' ? doorName : title(name);
+function partTitle(name) {
+  if (name === 'tank_access_door') return doorName;
+  if (name.startsWith('drawer_') && name.endsWith('_installation_envelope')) {
+    return title(name.replace('_installation_envelope', ' clearance'))
+      .replace('Tandem', 'TANDEM').replace('Southco', 'Southco catch');
+  }
+  return title(name);
+}
 const pivotColor = 0xb04a20;
 
 function createDoorPivotVisuals(width, height) {
@@ -213,6 +220,16 @@ function select(record) {
   if (part.name === 'drawer_1_front' || part.name === 'drawer_2_front') {
     const depth = inch(model.parameters.drawer_joint_depth);
     details.push(`Structural front · ${depth} deep stopped dados and bottom groove. Isolate and choose Rear to see the joints.`);
+  }
+
+  if (/^drawer_[12]_back$/.test(part.name)) {
+    details.push('Blum TANDEM · 35 × 13 mm rear notches · Ø6 × 10 mm hook bores through the assembled joint.');
+  }
+  if (part.name.includes('_tandem_')) {
+    details.push('Blum TANDEM 563H3050B · 319 mm runner · T51.1901 clip mount unresolved. Trial-fit before drilling.');
+  }
+  if (part.name.includes('_southco_')) {
+    details.push('Southco C3-805 · combined catch and keeper space. Verify soft-close engagement with a loaded drawer.');
   }
 
   $('part-name').textContent = partTitle(part.name);
@@ -458,7 +475,7 @@ function buildChecks() {
     if (names.length) {
       const parts = document.createElement('span');
       parts.className = 'check-parts';
-      parts.textContent = names.map(name => labelNames.get(name) ?? title(name)).join(' · ');
+      parts.textContent = names.map(name => labelNames.get(name) ?? partTitle(name)).join(' · ');
       card.append(parts);
       card.type = 'button';
       card.addEventListener('click', () => {
