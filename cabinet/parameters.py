@@ -19,7 +19,8 @@ REQUIRED = (
     'toe_kick_height', 'toe_kick_recess', 'back_bottom',
     'water_entry_height', 'water_entry_from_wall', 'water_entry_diameter',
     'dog_depth', 'dog_deck_z', 'slide_length', 'slide_side_clearance', 'slide_height',
-    'drawer_side_space', 'toilet_travel', 'dog_travel', 'dog_weight_lb', 'person_weight_lb',
+    'drawer_side_space', 'drawer_joint_depth', 'drawer_cutter_diameter',
+    'toilet_travel', 'dog_travel', 'dog_weight_lb', 'person_weight_lb',
 )
 
 

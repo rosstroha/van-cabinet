@@ -323,15 +323,26 @@ def _fabrication(p, parts, shapes, bounds):
                  'at square toe-kick and pillar notches.', *pulls, 'divider', 'left_side', 'right_side', 'tank_base')
 
     for i in (1, 2):
-        front = f'drawer_{i}_front'
-        bottom = f'drawer_{i}_bottom'
-        gap = bounds[front].ymin - bounds[bottom].ymax
-        side = min(bounds[bottom].xmin - bounds['divider'].xmax, bounds['right_side'].xmin - bounds[bottom].xmax)
-        yield _check(f'drawer-{i}', f'Drawer {i} attachment and service',
-                     'blocked' if abs(gap) > EPS else 'unknown',
-                     f'Box-to-front gap {_in(gap)}, minimum side space {_in(side)}. '
-                     'Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.',
-                     front, bottom, f'drawer_{i}_left', f'drawer_{i}_right')
+        prefix = f'drawer_{i}_'
+        front, back, left, right, bottom = [
+            bounds[prefix + suffix] for suffix in ('front', 'back', 'left', 'right', 'bottom')
+        ]
+        sides = (left.xmin - bounds['divider'].xmax, bounds['right_side'].xmin - right.xmax)
+        engagements = (
+            left.ymax - front.ymin, right.ymax - front.ymin, bottom.ymax - front.ymin,
+            left.xmax - back.xmin, back.xmax - right.xmin, back.ymax - bottom.ymin,
+            left.xmax - bottom.xmin, bottom.xmax - right.xmin,
+        )
+        depth = p['drawer_joint_depth'] * INCH
+        fits = (all(abs(value - depth) < EPS for value in engagements)
+                and all(abs(value - p['drawer_side_space'] * INCH) < EPS for value in sides))
+        yield _check(f'drawer-{i}', f'Drawer {i} joints and slide space',
+                     'warning' if fits else 'blocked',
+                     f'Minimum engagement {_in(min(engagements))} across front dados, rear rabbets and bottom grooves. '
+                     f'Slide space left {_in(sides[0])}, right {_in(sides[1])}. '
+                     'Check glue fit on scrap. Specify positive lock-in slides and verify release access, '
+                     'fastener depth, travel and removal before cutting.',
+                     *(prefix + suffix for suffix in ('front', 'back', 'bottom', 'left', 'right')))
     yield _check('assembly', 'Carcass assembly and access', 'unknown',
                  f"Divider thickness {_in(bounds['divider'].xlen)} under {_in(bounds['countertop'].zlen)} top. "
                  'Confirm bearing, joints, driver clearance, hinge swing and access to rear fasteners '

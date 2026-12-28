@@ -31,6 +31,11 @@
   },
   {
     "status": "Decision",
+    "title": "Storage drawer construction",
+    "detail": "Use the ¾″ overlay faces as structural fronts. Glue the ½″ sides into stopped dados, seat the backs in rabbets and capture the bottoms on four edges. Reserve ⅞″ per side for positive lock-in slides. Hardware selection remains open."
+  },
+  {
+    "status": "Decision",
     "title": "CNC hinge cups",
     "detail": "Pocket the inside of the left door for Blum CLIP 110° full-overlay hinges. The layout assumes screw-on 71T3550 hinges. Confirm mounting plates, screws and tank access before machining."
   },

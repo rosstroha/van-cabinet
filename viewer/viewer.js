@@ -210,6 +210,11 @@ function select(record) {
     details.push(model.engineering.find(check => check.id === 'hinge-cups').detail);
   }
 
+  if (part.name === 'drawer_1_front' || part.name === 'drawer_2_front') {
+    const depth = inch(model.parameters.drawer_joint_depth);
+    details.push(`Structural front · ${depth} deep stopped dados and bottom groove. Isolate and choose Rear to see the joints.`);
+  }
+
   $('part-name').textContent = partTitle(part.name);
   $('part-size').textContent = details.join(' · ');
 }

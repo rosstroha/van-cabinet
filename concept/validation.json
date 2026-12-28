@@ -119,17 +119,17 @@
       "solids": 1
     },
     {
+      "name": "drawer_1_back",
+      "valid": true,
+      "solids": 1
+    },
+    {
       "name": "drawer_1_left",
       "valid": true,
       "solids": 1
     },
     {
       "name": "drawer_1_right",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "drawer_1_back",
       "valid": true,
       "solids": 1
     },
@@ -144,17 +144,17 @@
       "solids": 1
     },
     {
+      "name": "drawer_2_back",
+      "valid": true,
+      "solids": 1
+    },
+    {
       "name": "drawer_2_left",
       "valid": true,
       "solids": 1
     },
     {
       "name": "drawer_2_right",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "drawer_2_back",
       "valid": true,
       "solids": 1
     },
@@ -512,11 +512,12 @@
     },
     {
       "id": "drawer-1",
-      "title": "Drawer 1 attachment and service",
-      "status": "blocked",
-      "detail": "Box-to-front gap 0.5 in, minimum side space 0.875 in. Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.",
+      "title": "Drawer 1 joints and slide space",
+      "status": "warning",
+      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Check glue fit on scrap. Specify positive lock-in slides and verify release access, fastener depth, travel and removal before cutting.",
       "parts": [
         "drawer_1_front",
+        "drawer_1_back",
         "drawer_1_bottom",
         "drawer_1_left",
         "drawer_1_right"
@@ -524,11 +525,12 @@
     },
     {
       "id": "drawer-2",
-      "title": "Drawer 2 attachment and service",
-      "status": "blocked",
-      "detail": "Box-to-front gap 0.5 in, minimum side space 0.875 in. Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.",
+      "title": "Drawer 2 joints and slide space",
+      "status": "warning",
+      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Check glue fit on scrap. Specify positive lock-in slides and verify release access, fastener depth, travel and removal before cutting.",
       "parts": [
         "drawer_2_front",
+        "drawer_2_back",
         "drawer_2_bottom",
         "drawer_2_left",
         "drawer_2_right"

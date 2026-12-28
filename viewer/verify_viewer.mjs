@@ -300,6 +300,18 @@ try{
  await page.locator('#reset').click();
  assert.deepEqual(await state(),{toilet:0,dog:0,door:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false,partCount:model.parts.length,selected:null});
  await verifyDoor(model);
+ for (const index of [1, 2]) {
+   const name = `drawer_${index}_front`;
+   await page.selectOption('#part-select', String(model.parts.findIndex(entry => entry.name === name)));
+   await page.click('#isolate');
+   await page.click('[data-view="rear"]');
+   await settle();
+   assert.ok((await part(name)).visible);
+   assert.equal((await part(`drawer_${index}_bottom`)).visible, false);
+   assert.match(await page.innerText('#part-size'), /stopped dados/);
+   await page.screenshot({ path: path.join(out, `qa-drawer-${index}.png`) });
+   await page.click('#reset');
+ }
  await verifyInspection(model);
  await page.setViewportSize({width:390,height:844});await page.locator('.sidebar').evaluate(el=>el.scrollTop=0);await page.locator('[data-view="iso"]').click();await settle();await page.evaluate(()=>window.scrollTo(0,0));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');
