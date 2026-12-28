@@ -19,6 +19,135 @@ const part=name=>page.evaluate(name=>window.__cabinetViewer.getPart(name),name);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const range=(id,value)=>page.locator(`#${id}`).evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));},value);
 const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+
+async function verifyInspection(model) {
+  await page.selectOption('#section-axis', 'x');
+  assert.equal((await part('right_side')).visible, false);
+  await page.check('#section-flip');
+  assert.equal((await part('left_side')).visible, false);
+  assert.equal((await part('right_side')).visible, true);
+  await page.selectOption('#section-axis', 'y');
+  await page.click('#deployed');
+  const deployedEdge = model.parameters.front_overhang - model.parameters.toilet_travel;
+  assert.ok(Number(await page.getAttribute('#section-position', 'min')) <= deployedEdge);
+
+  await page.uncheck('#top');
+  await page.uncheck('#envelopes');
+  await page.selectOption('#section-axis', 'z');
+  await page.click('[data-check-id="sink-template"]');
+  for (const name of ['countertop', 'VA930_sink_reserved_envelope']) {
+    const entry = await part(name);
+    assert.ok(entry.visible && entry.highlighted, `Reveal hidden part: ${name}`);
+  }
+  await page.screenshot({ path: path.join(out, 'qa-engineering.png') });
+
+  await page.click('#reset');
+  await page.click('[data-view="front"]');
+  const index = model.parts.findIndex(entry => entry.name === 'tank_access_door');
+  await page.selectOption('#part-select', String(index));
+  await page.click('#isolate');
+  assert.equal((await part('divider')).visible, false);
+  await page.click('#measure');
+  await settle();
+  const canvas = await page.locator('#canvas-host canvas').boundingBox();
+  const [x, y] = (await part('tank_access_door')).screen;
+  for (const delta of [-25, 25]) {
+    await page.mouse.click(canvas.x + (1 + x) * canvas.width / 2 + delta, canvas.y + (1 - y) * canvas.height / 2);
+  }
+  const result = await page.innerText('#measure-result');
+  const [inches, mm] = result.match(/[0-9.]+/g).map(Number);
+  assert.ok(inches > 0 && Math.abs(inches * 25.4 - mm) < 0.07, result);
+  await page.click('#reset');
+  assert.equal((await part('divider')).visible, true);
+  assert.equal(await page.isVisible('#measure-overlay'), false);
+}
+
+async function verifyComparisons(model) {
+  await page.setViewportSize({ width: 1280, height: 960 });
+  await page.goto(`${base}/compare.html`);
+  await page.waitForSelector('#workbench:enabled');
+  const status = page.locator('#comparison .summary strong').first();
+  const { sink_cutout_width_mm: width, sink_cutout_depth_mm: depth } = model.parameters;
+  const top = model.parts.find(entry => entry.name === 'countertop');
+  const [w, d, t] = top.size;
+  close(top.volumeIn3, (w * d - width * depth / 25.4 ** 2) * t);
+  assert.equal(await page.inputValue('#proposal-a'), 'structural');
+  assert.ok((await status.innerText()).includes(`${width} × ${depth} mm`));
+  await page.uncheck('#sink');
+  await page.click('[data-view="top"]');
+  await page.click('#center');
+  await settle();
+  await page.screenshot({ path: path.join(out, 'qa-shifted-cutout.png') });
+  await page.click('#reset');
+  await page.selectOption('#proposal-b', 'subtop');
+  await page.selectOption('#proposal-a', 'flat');
+  await range('proposal-a-web', 0.75);
+  await page.click('#baseline');
+  assert.match(await status.innerText(), /front overlap/i);
+  await page.click('#center');
+  assert.doesNotMatch(await status.innerText(), /overlap/i);
+  await range('proposal-a-web', 1.5);
+  assert.match(await status.innerText(), /overlap/i);
+  await page.click('#reset');
+  await settle();
+  await page.screenshot({ path: path.join(out, 'qa-comparison.png'), fullPage: true });
+
+  await page.selectOption('#proposal-a', 'vertical');
+  await page.selectOption('#proposal-b', 'structural');
+  await page.click('[data-view="divider"]');
+  await page.click('#center');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settle();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobile comparison');
+  await page.screenshot({ path: path.join(out, 'qa-comparison-mobile.png'), fullPage: true });
+}
+
+async function verifyMaterials(model) {
+  await page.goto(`${base}/review.html`);
+  await page.locator('#content').waitFor();
+  const panels = model.parts.filter(part => part.panel);
+  const volume = panels.reduce((sum, panel) => sum + panel.volumeIn3, 0);
+  assert.ok(volume > 0);
+
+  await page.fill('#density', '');
+  assert.doesNotMatch(await page.innerText('#weight'), /NaN|lb/);
+  await page.fill('#density', '37.5');
+  assert.equal(await page.innerText('#weight'), `${(volume * 37.5 / 1728).toFixed(1)} lb`);
+
+  for (const length of [96, 48]) {
+    await page.selectOption('#stock', String(length));
+    const layouts = await page.locator('#layouts svg').evaluateAll(sheets => sheets.map(sheet =>
+      Array.from(sheet.querySelectorAll('rect'), rect => ({
+        name: rect.querySelector('title').textContent.split(':')[0],
+        x: Number(rect.getAttribute('x')),
+        y: Number(rect.getAttribute('y')),
+        w: Number(rect.getAttribute('width')),
+        h: Number(rect.getAttribute('height')),
+      }))
+    ));
+    assert.deepEqual(
+      layouts.flat().map(piece => piece.name).sort(),
+      panels.map(panel => panel.name.replaceAll('_', ' ')).sort(),
+      'Every panel has exactly one blank'
+    );
+
+    for (const sheet of layouts) {
+      for (const [index, a] of sheet.entries()) {
+        assert.ok(a.x >= 0.25 && a.y >= 0.25 && a.x + a.w <= length - 0.25 && a.y + a.h <= 47.75, a.name);
+        for (const b of sheet.slice(index + 1)) {
+          assert.ok(
+            a.x + a.w + 0.25 <= b.x || b.x + b.w + 0.25 <= a.x ||
+            a.y + a.h + 0.25 <= b.y || b.y + b.h + 0.25 <= a.y,
+            `Blank spacing: ${a.name}, ${b.name}`
+          );
+        }
+      }
+    }
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobile stock layout');
+  await page.screenshot({ path: path.join(out, 'qa-materials.png') });
+}
+
 try{
  await mkdir(out,{recursive:true});
  await page.goto(base,{waitUntil:'networkidle'});
@@ -64,6 +193,13 @@ try{
  }));
  assert.notEqual(leaderState.display,'none','Part label toggle restores leader lines');
  assert.ok(leaderState.x1!==leaderState.x2||leaderState.y1!==leaderState.y2,'Leader line has length');
+ const top = await part('countertop');
+ const edge = top.center[1] - top.size[1] / 2;
+ for (const name of ['tank_access_door', 'sink_service_front', 'upper_fixed_front', 'drawer_1_front',
+                     'drawer_2_front', 'dog_front', 'toilet_drawer_front']) {
+   const face = await part(name);
+   close(face.center[1] - face.size[1] / 2 - edge, model.parameters.front_overhang);
+ }
  const foot=await part('c_pillar_foot_illustrative');
  assert.deepEqual(foot.size,[model.parameters.c_pillar_foot_width,model.parameters.c_pillar_foot_depth,model.parameters.c_pillar_foot_height]);
  close(foot.center[0],model.parameters.c_pillar_foot_width/2);
@@ -117,10 +253,13 @@ try{
  await page.locator('[data-view="top"]').click();await settle();assert.ok((await part('VA930_sink_reserved_envelope')).screen[0]<(await part('toilet_335_reserved_envelope')).screen[0],'Top view keeps sink on left');assert.equal(await page.locator('[data-view="top"]').getAttribute('aria-pressed'),'true');
  await page.locator('#reset').click();
  assert.deepEqual(await state(),{toilet:0,dog:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false,partCount:model.parts.length,selected:null});
+ await verifyInspection(model);
  await page.setViewportSize({width:390,height:844});await page.locator('.sidebar').evaluate(el=>el.scrollTop=0);await page.locator('[data-view="iso"]').click();await settle();await page.evaluate(()=>window.scrollTo(0,0));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');
  const mobileCanvas=await page.locator('#canvas-host canvas').boundingBox();assert.ok(mobileCanvas.width>300&&mobileCanvas.height>=250);
  await page.screenshot({path:path.join(out,'qa-mobile.png')});
+ await verifyMaterials(model);
+ await verifyComparisons(model);
  assert.deepEqual(errors,[],'Browser errors');assert.deepEqual(external,[],'External requests');
- console.log(`PASS: ${model.parts.length} parts, orientation, selection, motion, visibility, views, reset, mobile, and local assets.`);
+ console.log(`PASS: ${model.parts.length} parts, orientation, selection, motion, visibility, views, reset, inspection, materials, proposals, mobile and local assets.`);
 }finally{await browser.close();}

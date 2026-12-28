@@ -1,0 +1,37 @@
+[
+  {
+    "status": "Requirement",
+    "title": "Vehicle envelope",
+    "detail": "Keep the complete cabinet within 30⅛″ wide and 18″ deep, including the closed fronts and any countertop overhang. The confirmed height is 33″. Check the finished van before cutting."
+  },
+  {
+    "status": "Requirement",
+    "title": "Layout and access",
+    "detail": "Keep the sink and removable greywater on the left. The bed adjoins the right side. The dog platform extends independently above the toilet. Use full-overlay fronts and a CNC bed no wider than 48″."
+  },
+  {
+    "status": "Decision",
+    "title": "Toilet support concept",
+    "detail": "Continue design review with KV 8908-16 slides and no added floor support. The manufacturer prohibits supporting a person on these slides. This choice does not validate the 200 lb seated load, attachment or travel restraint."
+  },
+  {
+    "status": "Provisional",
+    "title": "Component envelopes",
+    "detail": "Thetford 335, COMET 19 L and Dometic VA930 reserve space only. Confirm actual parts, lid travel, ports, clips, plumbing and disconnect access before ordering or cutting."
+  },
+  {
+    "status": "Decision",
+    "title": "Front overhang",
+    "detail": "Keep the 30 × 18″ top flush at the sides. Recess the closed fronts and both pull-outs ¼″. Keep the toe kick, sink, plumbing and mounting rails fixed."
+  },
+  {
+    "status": "Decision",
+    "title": "Structural countertop",
+    "detail": "Use the ¾″ countertop as the upper brace, without separate stretchers or a subtop. Keep the sink in its current position. The 272 × 372 mm rectangular opening is for design review. Verify the template, faucet, clips, top material and panel joints before cutting."
+  },
+  {
+    "status": "Open",
+    "title": "Fabrication and retention",
+    "detail": "Confirm wall and floor measurements, mounting points, joinery, actual plywood thickness, travel locks and load paths. Prove tank removal and both pull-outs on a physical mock-up."
+  }
+]

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materials &amp; decisions | Van Cabinet</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./review.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Van Cabinet<span class="brand-sub">Sprinter 170 / Design review</span></span>
+    </a>
+    <a href="./">Back to model</a>
+  </header>
+  <main>
+    <p class="eyebrow">Current concept · <span id="revision"></span></p>
+    <h1>Materials &amp; decisions</h1>
+    <nav>
+      <a href="#decisions">Design decisions</a>
+      <a href="./compare.html">Compare upper supports</a>
+      <a href="./files/validation.json" download>Validation JSON</a>
+      <a href="./files/panel_list.csv" download>Panel CSV</a>
+    </nav>
+    <p id="loading-review" role="status">Loading panel geometry…</p>
+    <div id="content" hidden>
+      <section aria-label="Sheet estimates">
+        <div class="settings">
+          <label>Sheet size
+            <select id="stock">
+              <option value="96">48 × 96″</option>
+              <option value="48">48 × 48″</option>
+            </select>
+          </label>
+          <label>Assumed density (lb/ft³)
+            <input id="density" type="number" min="1" step="any" required value="42">
+          </label>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div><span>Panel blanks</span><strong id="count"></strong></div>
+          <div><span>Panel weight</span><strong id="weight"></strong></div>
+          <div><span>Sheets in layout</span><strong id="sheets"></strong></div>
+        </div>
+        <p>Weight uses the finished panel volumes after the sink cutout. The sheet layout uses the full countertop blank. Weight excludes hardware, fixtures and water. Adjust the density to match your stock.</p>
+        <h2>Stock layout</h2>
+        <p>Each group uses the same thickness and finish. Long edges follow sheet length, so veneer grain may differ across fronts. Allow ¼″ between blanks and around each sheet. This estimate omits joinery allowances, workholding and toolpaths.</p>
+        <div id="layouts"></div>
+      </section>
+      <section id="decisions">
+        <h2>Design decisions</h2>
+        <p>Proposal previews leave this record and the CAD unchanged. <a href="./files/decisions.json" download>Download record</a></p>
+        <dl></dl>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./review.js"></script>
+</body>
+</html>

@@ -8,13 +8,15 @@ The five movable fronts use 3-inch-wide by 1/2-inch-high openings at their top e
 
 The back starts 18.94 inches above the floor, matching the height shown on sheet 3 of the bed drawing. Its staggered horizontal mounting slots approximate the drawing; their dimensions and placement are not specified there. Confirm the slots against van structure, washers, wall spacers and accessible fastener locations before fabrication. The upper and lower mounting rails remain provisional.
 
-The cabinet rests on its plywood sides, divider and recessed plinth, with no cabinet feet. One 3-inch toe-kick panel spans both bays and sits 2 inches behind the closed fronts. The divider has a matching lower-front notch so the panel fits across it.
+The countertop projects ¼″ beyond the closed fronts and sits flush with both sides. The fronts sit 17¾″ from the wall. The fixed 3″ toe kick spans both bays, 2″ behind the countertop edge and 1¾″ behind the closed fronts. The sides and notched divider rest on the floor.
 
 The tank base rests on the floor and stops behind the toe kick. The tank carrier and reserved tank sit on the base. Tank removal must clear the 3-inch toe kick and the access opening; the removal path and tank connections remain unverified.
 
 The lower right toilet drawer has an attached full-width front and provisional KV 8908-16 slide-clearance envelopes. Both pull-outs model 16 inches of travel, 0.75 inches of side clearance, and 3 inches of slide height. Each moving part is 14.5 inches wide by 15.5 inches deep; modeled extended length is 32 inches. The envelopes show installation clearance, not rail-member geometry. The manufacturer prohibits using these slides as a pull-out platform supporting a person, so they do not validate seated toilet use. Floor rollers have been removed. The dog platform matches the toilet drawer footprint. Slide fit, dog-use capacity, attachment, travel restraint, and platform support remain unverified. A 3 1/8 inch face travels with the platform and covers its slide clearance. The upper drawer boxes retain their prior width and position. Two equal-height drawer fronts fill the space above the platform. The 200 lb seated and 45 lb dog figures are design targets, not validated load ratings.
 
-[COMPONENTS.md](COMPONENTS.md) records RV component candidates and manufacturer sources. The model reserves a Thetford 335 toilet, COMET 19 L wastewater canister and Dometic VA930 sink. Components are unapproved bounding boxes. Sink overlap with the solid countertop is intentional: no sink cutout has been approved. Final sink, faucet, drain trap, vent, tank port orientation and disconnects require measurement.
+The ¾″ structural countertop ties the sides, back and divider together without separate upper boards. Its provisional 272 × 372 mm rectangular opening follows the published VA930 cutout dimensions at the existing sink position. This leaves about 1.07″ in front and 2.28″ behind the opening. Confirm the corner template, rim support, top material and panel joints before cutting. Removing the top also removes the upper brace.
+
+[COMPONENTS.md](COMPONENTS.md) records the component candidates. The model reserves a Thetford 335 toilet, COMET 19 L wastewater canister and Dometic VA930 sink. The sink envelope uses the opening through the countertop and reserves the full outer footprint below it. Confirm the actual bowl, clips, faucet, trap, vent, tank ports and disconnects before fabrication.
 
 The bed adjoins the RIGHT side when viewed from the front. That side and the center divider include aligned provisional 1.5 inch water-line openings, 3 inches from the wall and 24 inches above the floor. The left exterior side has no water-entry hole. The route passes behind the drawers and above the tank. Its position needs checking against bed structure and concealed services. No matching bed hole is specified. Rear mounting rails reserve attachment areas for either permitted mounting method. Measure the van structure and account for wall contours at each attachment. No attachment drilling pattern is released.
 
@@ -23,6 +25,15 @@ Import `concept/cabinet_stowed.step` or `concept/cabinet_deployed.step` into Fus
 Dependencies are listed in [requirements-cad.txt](requirements-cad.txt). For a new environment, create a virtual environment and install those dependencies. All source scripts live in this directory; generated files live in `concept/`.
 
 The panel list and BRep checks establish preliminary geometry and stock-size feasibility only. All panel bounding rectangles fit within a 48 inch CNC width. This is not a nested toolpath or a production cut list: joinery, tool radii, hinge/slide mounting, plywood thickness measurement, crash retention, motion clearances and load validation remain unfinished.
+
+## Review a design change
+
+Start with [requirements, decisions and open questions](decisions.json). Check the finished van, fittings and hardware against the proposed layout. Treat the component boxes as reserved space, not purchase approvals.
+
+1. Open **Compare upper supports** in the viewer. Compare flat boards, a plywood subtop, vertical boards and a structural countertop. Test the current sink position first. Preview controls leave the cabinet and STEP files unchanged.
+2. Inspect the affected parts in the main model. Check the engineering findings in [validation.json](concept/validation.json). An unknown result needs a measurement or a physical check. A geometry pass does not establish structural strength.
+3. Open **Materials & decisions** to estimate panel weight and stock. Confirm related panel, component and dimension changes before updating the design. Record approved choices in `decisions.json`.
+4. Regenerate with `npm --prefix viewer run rebuild`. Review the drawings, CAD, engineering findings and browser controls before accepting the change.
 
 ## Browser viewer
 

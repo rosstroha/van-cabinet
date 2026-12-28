@@ -6,7 +6,7 @@ Review the cabinet layout and approve components before buying or cutting. Curre
 | --- | --- | --- |
 | Thetford Porta Potti 335 | 13.46 W x 15.03 D in; published height differs between regional pages | Model reserves 13.5 in height. 2.6 gal waste and flush tanks. Confirm actual height, hold-down and operating clearances. |
 | COMET S8351.82.31-19 | 475 x 280 x 170 mm; 19 L | Model uses 11.024 W x 6.693 D x 18.701 H in. Confirm upright use and port orientation before purchase. |
-| Dometic VA930 | 280 W x 380 D x 145 H mm | Left-side sink candidate. Published cutout 272 x 372 mm; obtain exact template. Faucet and drain layout pending. |
+| Dometic VA930 | 280 W x 380 D x 145 H mm | CAD uses the published 272 x 372 mm opening. Verify corner radii, rim support, clips and faucet clearance against the actual template. Drain layout pending. |
 | Dometic 972 / 976 | 13.125 W x 15.25 D in; heights 12.5 / 15.25 in, tolerance +/-0.375 in | Alternate toilets with 2.6 / 5 gal waste capacity. 976 needs separate height review. |
 | Fiamma Roll-Tank 23W | 500 x 330 x 250 mm; 22.5 L | Manufacturer prohibits travel full and upright. Flat orientation conflicts with current bay. |
 | Class A Customs T-0500 | 17.5 x 7 x 9.5 in +/-0.25, excluding fittings; 5 gal | Rotatable RV greywater tank. Needs vent, carrier and accessible disconnects. |

@@ -1,0 +1,439 @@
+:root {
+  --muted: #526557;
+  --paper: #faf9f5;
+  --line: #d4d6ca;
+  --alert: #9c3623;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.header {
+  height: 72px;
+  padding-inline: max(4%, (100% - 1480px) / 2);
+}
+
+.back {
+  font-size: 13px;
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+
+main {
+  width: min(92%, 1480px);
+  margin: 0 auto 40px;
+}
+
+p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.intro-row,
+.toolbar,
+.key,
+.trial,
+.chooser,
+.summary,
+.analysis h2,
+.switches,
+.switches label,
+.positions,
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.intro-row,
+.toolbar,
+.trial,
+.summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.intro-row {
+  margin: 26px 0 20px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+
+h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin-bottom: 6px;
+}
+
+button,
+.chooser select {
+  font-size: 13px;
+  font-weight: 550;
+  background: var(--paper);
+  border: 1px solid #c6cdbf;
+  color: var(--accent);
+  padding: 8px 12px;
+  border-radius: 7px;
+  min-height: 38px;
+}
+
+button:hover,
+.chooser select:hover {
+  background: #e4ebe1;
+}
+
+button[aria-pressed=true],
+.letter {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.toolbar,
+.trial,
+.preview,
+.analysis {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.toolbar,
+.trial {
+  padding: 14px 18px;
+  gap: 14px 22px;
+}
+
+.presets,
+.positions {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.presets button:not([aria-pressed=true]) {
+  border-color: transparent;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+}
+
+.toolbar .slider,
+.trial .slider {
+  flex: 1 1 190px;
+  max-width: 330px;
+}
+
+.switches {
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.switches label {
+  gap: 6px;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+input[type=checkbox] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.key {
+  flex-wrap: wrap;
+  color: #48594c;
+  font-size: 12px;
+  margin: 12px 2px;
+  gap: 6px 16px;
+}
+
+.key i {
+  display: inline-block;
+  margin-right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.board { background: #398163; }
+.tab { background: #e48822; }
+.reserve { background: #5c9dae; }
+.hit { background: #d53e27; }
+.help { margin-left: auto; }
+
+#comparison,
+#details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.preview {
+  overflow: hidden;
+}
+
+.chooser,
+.summary {
+  padding: 12px 16px;
+}
+
+.letter {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chooser select {
+  min-width: 0;
+  font-size: 16px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.stage {
+  position: relative;
+  height: clamp(255px, 28vw, 490px);
+  background: radial-gradient(ellipse at center, #fffcf6, #ebe9df);
+  border-block: 1px solid #e4e3d9;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+.summary {
+  font-size: 13px;
+  gap: 4px 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.volume {
+  color: var(--muted);
+}
+
+.conflict,
+#status {
+  color: var(--alert);
+}
+
+.trial {
+  margin-top: 16px;
+}
+
+.trial p {
+  flex: 1 1 280px;
+  font-size: 13px;
+}
+
+.warning {
+  padding: 12px 16px;
+  margin: 12px 0 20px;
+  background: #f7e9d7;
+  border-left: 3px solid #b16831;
+  color: #70421f;
+  font-size: 13px;
+}
+
+.analysis {
+  padding: 20px;
+  min-width: 0;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.4px;
+}
+
+.dimensions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px 12px;
+  min-height: 56px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sizes {
+  margin-block: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sizes strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+dl {
+  margin: 0;
+  font-size: 13px;
+}
+
+.measurements {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  background: #f0f1e9;
+  border-radius: 7px;
+  padding: 10px 14px;
+  gap: 8px 12px;
+  color: #465849;
+}
+
+dd {
+  margin: 0;
+}
+
+.measurements dd {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.notes dt {
+  font-weight: 650;
+  margin: 14px 0 3px;
+}
+
+.notes dd,
+.limits {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.limits {
+  margin-top: 28px;
+  font-size: 13px;
+  columns: 3 260px;
+  column-gap: 30px;
+}
+
+.limits h2 {
+  column-span: all;
+  margin-bottom: 10px;
+}
+
+.limits p {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 970px) {
+  .toolbar,
+  .trial {
+    gap: 10px;
+  }
+
+  .switches {
+    width: 100%;
+  }
+
+  .chooser,
+  .summary,
+  .analysis {
+    padding: 12px;
+  }
+
+  .help {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    height: 62px;
+    padding: 0 12px;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .back,
+  .intro-row p,
+  .switches,
+  .key,
+  .presets button {
+    font-size: 12px;
+  }
+
+  .intro-row {
+    margin: 18px 0 12px;
+  }
+
+  #comparison,
+  #details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .stage {
+    height: clamp(190px, 57vw, 340px);
+  }
+
+  .chooser,
+  .summary {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .toolbar,
+  .trial {
+    padding: 10px;
+  }
+
+  .toolbar .slider,
+  .trial .slider {
+    max-width: none;
+  }
+
+  .presets {
+    gap: 2px;
+  }
+
+  .presets button {
+    padding-inline: 6px;
+  }
+
+  .switches,
+  .key {
+    gap: 3px 10px;
+  }
+}

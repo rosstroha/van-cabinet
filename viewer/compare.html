@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeeae2">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>Compare upper supports | Van Cabinet</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./compare.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="./" aria-label="Van Cabinet home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Van Cabinet<span class="brand-sub">Sprinter 170 / Design review</span></span>
+    </a>
+    <a class="back" href="./">← Cabinet viewer</a>
+  </header>
+  <main>
+    <div class="intro-row">
+      <div>
+        <p class="eyebrow">Selected design / Structural countertop</p>
+        <h1>Compare upper supports</h1>
+        <p>Choose any two proposals. The views move together. Changes stay in this page.</p>
+      </div>
+      <button id="reset" type="button" disabled>Reset comparison</button>
+    </div>
+    <p id="status" role="status">Loading cabinet geometry…</p>
+    <fieldset id="workbench" disabled>
+      <legend class="sr-only">Compare cabinet support designs</legend>
+      <div class="toolbar">
+        <div class="presets" role="group" aria-label="Camera views">
+          <button type="button" data-view="upper" aria-pressed="true">Upper</button>
+          <button type="button" data-view="top" aria-pressed="false">Top</button>
+          <button type="button" data-view="divider" aria-pressed="false">Divider</button>
+          <button type="button" data-view="seat" aria-pressed="false">Side seat</button>
+          <button type="button" data-view="whole" aria-pressed="false">Whole cabinet</button>
+        </div>
+        <label class="slider" for="explode">
+          Separate parts <output id="separation" for="explode">0″</output>
+          <input id="explode" type="range" min="0" max="4" step="0.1" value="0">
+        </label>
+        <div class="switches">
+          <label><input id="sink" type="checkbox" checked>Sink envelope</label>
+          <label><input id="top" type="checkbox">CAD top</label>
+          <label><input id="fronts" type="checkbox">Fronts</label>
+        </div>
+      </div>
+      <div class="key">
+        <span><i class="board"></i>Support</span>
+        <span><i class="tab"></i>Divider tab</span>
+        <span><i class="reserve"></i>Sink</span>
+        <span><i class="hit"></i>Overlap</span>
+        <span>Hide the sink envelope to inspect the opening.</span>
+        <span class="help">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+      </div>
+      <div id="comparison"></div>
+      <div class="trial">
+        <label class="slider" for="offset">
+          Sink shift toward wall <output id="distance" for="offset">0″</output>
+          <input id="offset" type="range" min="0" max="1" step="0.0001" value="0">
+        </label>
+        <div class="positions">
+          <button id="baseline" type="button" aria-pressed="true">CAD position</button>
+          <button id="center" type="button" aria-pressed="false">Try +0.6053″</button>
+        </div>
+        <p id="sink-note"></p>
+      </div>
+      <p class="warning" id="warning"></p>
+      <div id="details"></div>
+    </fieldset>
+    <section class="limits" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">What still needs checking</h2>
+      <p>The rectangular opening uses the published VA930 dimensions. Verify the corner template, rim support, top joints and faucet clearance before cutting.</p>
+      <p>Measurements use assembled positions, even when you separate parts or hide layers. Gaps exclude manufacturing tolerances, fittings and moving hardware. Panel volumes subtract the sink cutout.</p>
+      <p>All four studies retain the rear mounting rails. Verify anchor locations, washer and tool access, joint strength and travel restraints in the van. These views establish neither load ratings nor crash safety.</p>
+    </section>
+  </main>
+  <template id="preview">
+    <section class="preview">
+      <div class="chooser">
+        <label class="letter"></label>
+        <select></select>
+      </div>
+      <div class="stage"></div>
+      <div class="summary">
+        <strong role="status"></strong>
+        <span class="volume"></span>
+      </div>
+      <div class="dimensions"></div>
+    </section>
+  </template>
+  <template id="analysis">
+    <section class="analysis">
+      <h2><span class="letter"></span><span class="name"></span></h2>
+      <div class="sizes"></div>
+      <dl class="measurements"></dl>
+      <dl class="notes"></dl>
+    </section>
+  </template>
+  <script type="module" src="./compare.js"></script>
+</body>
+</html>

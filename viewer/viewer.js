@@ -1,8 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createMeasurement, createSection } from './inspection.js';
 const $=id=>document.getElementById(id), host=$('canvas-host'), status=$('loading'), controlsField=$('controls'), labelsLayer=$('labels-layer');
 const fields=Object.fromEntries(['toilet','dog','explode','fronts','top','envelopes','dimensions','labels'].map(id=>[id,$(id)]));
-const state={toilet:0,dog:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false};
+const defaults = { toilet: 0, dog: 0, explode: 0, fronts: true, top: true, envelopes: true, dimensions: false, labels: false };
+const state = { ...defaults };
+const checkColors = { pass: 0x087558, warning: 0xba590d, blocked: 0xc62f1c, unknown: 0x435f9c };
+let section, measurement;
+let isolated = false;
+let activeCheck = null;
 const svgNamespace='http://www.w3.org/2000/svg';
 const labelLeaders=document.createElementNS(svgNamespace,'svg');
 labelLeaders.classList.add('part-label-leaders');
@@ -33,10 +39,12 @@ function geometryFor(part){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(part.positions,3));geo.setIndex(part.indices);geo.computeVertexNormals();return geo;
 }
 function addPart(part,index){
- const envelope=['toilet','tank','sink','pillar'].includes(part.kind);
+ const envelope = ['toilet', 'tank', 'sink', 'pillar'].includes(part.kind) || part.name.endsWith('_installation_envelope');
  const geo=geometryFor(part);
  const material=new THREE.MeshStandardMaterial({color:colors[part.kind]??colors.wood,roughness:part.kind==='top'?.62:.84,metalness:part.kind==='hardware'?.3:0,transparent:envelope,opacity:envelope?.22:1,depthWrite:!envelope,side:THREE.DoubleSide,flatShading:true});
- const mesh=new THREE.Mesh(geo,material);mesh.castShadow=!envelope;mesh.receiveShadow=!envelope;
+ material.clipShadows = true;
+ const mesh = new THREE.Mesh(geo, material);
+ mesh.receiveShadow = !envelope;
  const group=new THREE.Group(),pivot=new THREE.Vector3();
  geo.translate(-pivot.x,-pivot.y,-pivot.z);group.position.copy(pivot);group.add(mesh);
  let edgeGeo;
@@ -64,40 +72,121 @@ function makePartLabel(part,name){
  label.dataset.partLabel=part.name;
  return label;
 }
-function select(record){
- if(selected){selected.edges.material.color.setHex(selected.envelope?0x618d87:0x655c48);selected.edges.material.opacity=selected.envelope?.6:.25;selected.mesh.material.emissive.setHex(0);selected.edges.material.depthTest=selected.part.kind!=='sink';selected.edges.renderOrder=selected.part.kind==='sink'?5:0;}
- selected=record;$('part-select').value=record?String(record.index):'';
- if(!record){$('part-name').textContent='Select a part';$('part-size').textContent='Click the cabinet to see part dimensions.';return;}
- record.edges.material.color.setHex(0xb87828);record.edges.material.opacity=1;record.edges.material.depthTest=false;record.edges.renderOrder=6;record.mesh.material.emissive.setHex(0x211607);
- $('part-name').textContent=title(record.part.name);
- let description='';
- if(record.part.kind==='pillar'){
-  description=' · Illustrative position';
- }else if(record.envelope){
-  description=' · Reserved component space';
- }
- $('part-size').textContent=`${record.part.size.map(inch).join(' × ')} (W × D × H)${description}`;
-}
-function sync(){
- for(const key of ['toilet','dog','explode']){fields[key].value=state[key];$(`${key}-value`).textContent=inch(state[key]);}
- for(const key of ['fronts','top','envelopes','dimensions','labels'])fields[key].checked=state[key];
- const stowed=state.toilet===0&&state.dog===0,deployed=state.toilet===Number(fields.toilet.max)&&state.dog===Number(fields.dog.max);
- $('stowed').classList.toggle('active',stowed);$('deployed').classList.toggle('active',deployed);$('stowed').setAttribute('aria-pressed',String(stowed));$('deployed').setAttribute('aria-pressed',String(deployed));
- for(const record of records){
-  const {part,group,pivot,direction,envelope}=record;
-  group.visible=(!frontNames.has(part.name)||state.fronts)&&(part.kind!=='top'||state.top)&&(!envelope||state.envelopes);
-  group.position.copy(pivot).addScaledVector(direction,part.kind==='pillar'?0:state.explode);
-  group.rotation.z=0;
-  if(part.moving==='toilet')group.position.y-=state.toilet;
-  if(part.moving==='dog')group.position.y-=state.dog;
-  if(record.label){
-   record.label.hidden=!state.labels||!group.visible;
-   record.leader.style.display=record.label.hidden?'none':'';
+function select(record) {
+  selected = record;
+  $('part-select').value = record ? String(record.index) : '';
+  $('isolate').disabled = !record;
+
+  if (!record) {
+    isolated = false;
+    $('part-name').textContent = 'Select a part';
+    $('part-size').textContent = 'Click the cabinet to see part dimensions.';
+    return;
   }
- }
- dimensionsGroup.visible=state.dimensions;if(selected&&!selected.group.visible)select(null);
+
+  const { part, envelope } = record;
+  const details = [`${part.size.map(inch).join(' × ')} (W × D × H)`];
+  if (part.kind === 'pillar') {
+    details.push('Illustrative position');
+  } else if (envelope) {
+    details.push('Reserved component space');
+  } else if (Number.isFinite(part.volumeIn3)) {
+    details.push(`${part.volumeIn3.toFixed(2)} in³`);
+  }
+
+  $('part-name').textContent = title(part.name);
+  $('part-size').textContent = details.join(' · ');
 }
+
+function stylePart(record) {
+  const { mesh, edges, envelope, part, highlighted } = record;
+  const context = activeCheck && !highlighted;
+  const picked = record === selected;
+  const emphasized = highlighted || picked;
+  const tint = highlighted ? checkColors[activeCheck.status] : 0xb87828;
+
+  // Ghost the assembly, but keep the checked edges visible through opaque parts.
+  const transparent = Boolean(context || envelope);
+  if (mesh.material.transparent !== transparent) {
+    mesh.material.transparent = transparent;
+    mesh.material.needsUpdate = true;
+  }
+  mesh.material.opacity = context ? .09 : envelope ? .22 : 1;
+  mesh.material.depthWrite = !mesh.material.transparent;
+  mesh.castShadow = mesh.material.depthWrite;
+  mesh.material.emissive.setHex(emphasized ? tint : 0);
+  mesh.material.emissiveIntensity = highlighted ? .46 : .16;
+
+  edges.material.color.setHex(emphasized ? tint : envelope ? 0x618d87 : 0x655c48);
+  edges.material.opacity = emphasized ? 1 : context ? .08 : envelope ? .6 : .25;
+  edges.material.depthTest = !emphasized && part.kind !== 'sink';
+  edges.material.depthWrite = false;
+  edges.renderOrder = emphasized ? 6 : part.kind === 'sink' ? 5 : 0;
+}
+
+function updateFocus() {
+  $('isolate').setAttribute('aria-pressed', String(isolated));
+  $('isolate').textContent = isolated ? 'Exit isolation' : 'Isolate selected part';
+  $('clear-focus').hidden = !isolated && !activeCheck && !selected;
+
+  const mode = $('focus-mode');
+  mode.dataset.status = activeCheck?.status ?? '';
+  if (activeCheck) {
+    mode.textContent = `ENGINEERING / ${activeCheck.status.toUpperCase()}`;
+  } else {
+    mode.textContent = isolated ? 'ISOLATED PART' : selected ? 'SELECTED PART' : 'INTERACTIVE CAD MODEL';
+  }
+  $('focus-title').textContent = activeCheck?.title ?? (selected ? title(selected.part.name) : 'Cabinet concept 01');
+
+  for (const button of $('engineering-list').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.checkId === activeCheck?.id));
+  }
+}
+
+function sync() {
+  for (const key of ['toilet', 'dog', 'explode']) {
+    fields[key].value = state[key];
+    $(`${key}-value`).textContent = inch(state[key]);
+  }
+  for (const key of ['fronts', 'top', 'envelopes', 'dimensions', 'labels']) {
+    fields[key].checked = state[key];
+  }
+  const stowed = state.toilet === 0 && state.dog === 0;
+  const deployed = state.toilet === Number(fields.toilet.max) && state.dog === Number(fields.dog.max);
+  for (const [id, pressed] of [['stowed', stowed], ['deployed', deployed]]) {
+    $(id).classList.toggle('active', pressed);
+    $(id).setAttribute('aria-pressed', String(pressed));
+  }
+  $('measure-hint').textContent = state.explode
+    ? 'Approximate distance with parts separated'
+    : 'Approximate distance on visible surfaces';
+
+  for (const record of records) {
+    const { part, group, pivot, direction, envelope } = record;
+    record.highlighted = activeCheck?.parts.includes(part.name) ?? false;
+    const shown = (!frontNames.has(part.name) || state.fronts)
+      && (part.kind !== 'top' || state.top)
+      && (!envelope || state.envelopes);
+    group.visible = isolated ? record === selected : record.highlighted || shown;
+    group.position.copy(pivot).addScaledVector(direction, part.kind === 'pillar' ? 0 : state.explode);
+    if (part.moving === 'toilet') group.position.y -= state.toilet;
+    if (part.moving === 'dog') group.position.y -= state.dog;
+  }
+
+  section.update(records);
+  if (selected && !selected.group.visible && !isolated) select(null);
+  for (const record of records) {
+    stylePart(record);
+    record.label.hidden = !state.labels || !record.group.visible;
+    record.leader.style.display = record.label.hidden ? 'none' : '';
+  }
+
+  dimensionsGroup.visible = state.dimensions;
+  updateFocus();
+}
+
 function updatePartLabels(){
+ if (!state.labels) return;
  scene.updateMatrixWorld();
  camera.updateMatrixWorld();
  const bounds=host.getBoundingClientRect();
@@ -111,6 +200,7 @@ function updatePartLabels(){
   }
   const {anchor,width,height}=recordLabelAnchors.get(record.label);
   const point=record.group.localToWorld(anchor.clone());
+  section.clampLabel(point);
   point.project(camera);
   const visible=point.z>=-1&&point.z<=1&&Math.abs(point.x)<=1.15&&Math.abs(point.y)<=1.15;
   record.label.hidden=true;
@@ -203,22 +293,157 @@ function setView(view){
   button.setAttribute('aria-pressed',String(button.dataset.view===view));
  }
 }
-function wireControls(){
- for(const [key,field] of Object.entries(fields))field.addEventListener('input',()=>{state[key]=field.type==='checkbox'?field.checked:Number(field.value);sync();});
- $('stowed').addEventListener('click',()=>{Object.assign(state,{toilet:0,dog:0});sync();});$('deployed').addEventListener('click',()=>{Object.assign(state,{toilet:Number(fields.toilet.max),dog:Number(fields.dog.max)});sync();});
- $('reset').addEventListener('click',()=>{Object.assign(state,{toilet:0,dog:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false});select(null);sync();setView('iso');});
- $('part-select').addEventListener('change',event=>{const record=event.target.value===''?null:records[Number(event.target.value)];if(record&&!record.group.visible){if(frontNames.has(record.part.name))state.fronts=true;if(record.part.kind==='top')state.top=true;if(record.envelope)state.envelopes=true;sync();}select(record);});
- for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>setView(b.dataset.view));
- renderer.domElement.addEventListener('pointerdown',e=>{lastPointer={x:e.clientX,y:e.clientY,button:e.button};});
- renderer.domElement.addEventListener('pointerup',e=>{if(!lastPointer||lastPointer.button!==0||Math.hypot(e.clientX-lastPointer.x,e.clientY-lastPointer.y)>5)return;const box=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-box.left)/box.width*2-1,-(e.clientY-box.top)/box.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(records.filter(r=>r.group.visible).map(r=>r.mesh),false)[0];select(hit?.object.userData.record??null);});
- renderer.domElement.addEventListener('pointercancel',()=>{lastPointer=null;});
+function updateGeometry() {
+  measurement.clear();
+  sync();
 }
+
+function buildChecks() {
+  const list = $('engineering-list');
+  const checks = model.engineering ?? [];
+  $('check-count').textContent = checks.length || '';
+  if (!checks.length) {
+    list.textContent = 'No engineering checks in this export.';
+    return;
+  }
+
+  for (const check of checks) {
+    const names = check.parts.filter(name => records.some(record => record.part.name === name));
+    const card = document.createElement(names.length ? 'button' : 'div');
+    card.className = 'check';
+    card.dataset.status = check.status;
+    card.dataset.checkId = check.id;
+
+    const badge = document.createElement('span');
+    badge.className = 'check-status';
+    badge.textContent = check.status;
+    const heading = document.createElement('strong');
+    heading.textContent = check.title;
+    const detail = document.createElement('span');
+    detail.className = 'check-detail';
+    detail.textContent = check.detail;
+    card.append(badge, heading, detail);
+
+    if (names.length) {
+      const parts = document.createElement('span');
+      parts.className = 'check-parts';
+      parts.textContent = names.map(name => labelNames.get(name) ?? title(name)).join(' · ');
+      card.append(parts);
+      card.type = 'button';
+      card.addEventListener('click', () => {
+        select(null);
+        activeCheck = activeCheck === check ? null : check;
+        if (activeCheck) section.reset();
+        updateGeometry();
+      });
+    }
+    list.append(card);
+  }
+}
+
+function choosePart(value) {
+  const record = value === '' ? null : records[Number(value)];
+  if (record && !isolated) {
+    activeCheck = null;
+    if (frontNames.has(record.part.name)) state.fronts = true;
+    if (record.part.kind === 'top') state.top = true;
+    if (record.envelope) state.envelopes = true;
+  }
+  select(record);
+  if (record && !record.group.visible) section.reset();
+  updateGeometry();
+}
+
+function pick(event) {
+  const start = lastPointer;
+  lastPointer = null;
+  if (!start || start.id !== event.pointerId || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5) return;
+
+  const box = renderer.domElement.getBoundingClientRect();
+  pointer.set((event.clientX - box.left) / box.width * 2 - 1, -(event.clientY - box.top) / box.height * 2 + 1);
+  scene.updateMatrixWorld();
+  camera.updateMatrixWorld();
+  raycaster.setFromCamera(pointer, camera);
+  const meshes = records.filter(record => record.group.visible && (!activeCheck || record.highlighted))
+    .map(record => record.mesh);
+  const hit = raycaster.intersectObjects(meshes, false).find(hit => section.includes(hit.point));
+
+  if (measurement.active) {
+    if (hit) measurement.add(hit.point);
+    return;
+  }
+  if (!hit && isolated) return;
+  select(hit?.object.userData.record ?? null);
+  sync();
+}
+
+function wireControls() {
+  measurement = createMeasurement(host, camera);
+  section = createSection(model.dimensions, updateGeometry);
+  buildChecks();
+
+  for (const [key, field] of Object.entries(fields)) {
+    field.addEventListener('input', () => {
+      state[key] = field.type === 'checkbox' ? field.checked : Number(field.value);
+      if (['fronts', 'top', 'envelopes'].includes(key)) {
+        isolated = false;
+        activeCheck = null;
+      }
+      if (key === 'labels' || key === 'dimensions') sync();
+      else updateGeometry();
+    });
+  }
+  $('stowed').addEventListener('click', () => {
+    Object.assign(state, { toilet: 0, dog: 0 });
+    updateGeometry();
+  });
+  $('deployed').addEventListener('click', () => {
+    Object.assign(state, { toilet: Number(fields.toilet.max), dog: Number(fields.dog.max) });
+    updateGeometry();
+  });
+  $('reset').addEventListener('click', () => {
+    Object.assign(state, defaults);
+    activeCheck = null;
+    section.reset();
+    measurement.reset();
+    select(null);
+    sync();
+    setView('iso');
+  });
+  $('part-select').addEventListener('change', event => choosePart(event.target.value));
+  $('isolate').addEventListener('click', () => {
+    isolated = !isolated;
+    activeCheck = null;
+    updateGeometry();
+  });
+  $('clear-focus').addEventListener('click', () => {
+    activeCheck = null;
+    select(null);
+    updateGeometry();
+  });
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.addEventListener('click', () => setView(button.dataset.view));
+  }
+
+  renderer.domElement.addEventListener('pointerdown', event => {
+    lastPointer = event.isPrimary && event.button === 0
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+      : null;
+  });
+  renderer.domElement.addEventListener('pointerup', pick);
+  renderer.domElement.addEventListener('pointercancel', () => {
+    lastPointer = null;
+  });
+  $('measure').disabled = false;
+}
+
 function resize(){const {width,height}=host.getBoundingClientRect();if(!width||!height)return;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}
 async function init(){try{
  const response=await fetch('./model.json',{credentials:'same-origin'});if(!response.ok)throw Error('Model data is unavailable. Rebuild the viewer and reload this page.');model=await response.json();
  if(!Array.isArray(model.parts)||!model.parts.length||!Array.isArray(model.dimensions)||model.dimensions.length!==3||!model.dimensions.every(n=>Number.isFinite(n)&&n>0))throw Error('The model data is incomplete. Rebuild the viewer and reload this page.');
  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{throw Error('This browser could not start WebGL. Enable hardware acceleration or open the viewer in another browser.');}
  renderer.setClearColor(0xeeeae2);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.localClippingEnabled = true;
  renderer.domElement.setAttribute('aria-label','Cabinet model. Drag to orbit and scroll to zoom. Use camera buttons and part selector for keyboard controls.');renderer.domElement.setAttribute('role','img');host.append(renderer.domElement);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;cancelAnimationFrame(frame);fail('The graphics connection was interrupted. Reload this page to restore the model.');});
  scene=new THREE.Scene();scene.fog=new THREE.Fog(0xeeeae2,160,300);scene.add(new THREE.HemisphereLight(0xfffcf4,0x90977b,2.4));
@@ -230,7 +455,42 @@ async function init(){try{
  model.parts.forEach(addPart);makeDimensions();const [w,d,h]=model.dimensions;$('width-value').textContent=inch(w);$('depth-value').textContent=inch(d);$('height-value').textContent=inch(h);
  if(Number.isFinite(model.parameters?.toilet_travel))fields.toilet.max=String(model.parameters.toilet_travel);if(Number.isFinite(model.parameters?.dog_travel))fields.dog.max=String(model.parameters.dog_travel);
  wireControls();sync();setView('iso');const observer=new ResizeObserver(resize);observer.observe(host);resize();window.addEventListener('resize',resize);controlsField.disabled=false;status.hidden=true;
- window.__cabinetViewer=Object.freeze({getState:()=>({...state,partCount:records.length,selected:selected?.part.name??null}),getPart:name=>{const r=records.find(r=>r.part.name===name);if(!r)return null;scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const center=new THREE.Vector3(...r.part.center).sub(r.pivot).applyMatrix4(r.group.matrixWorld);const projected=center.clone().project(camera);return {name,visible:r.group.visible,position:r.group.position.toArray(),rotation:r.group.rotation.z,center:center.toArray(),screen:projected.toArray(),size:[...r.part.size]};},setView});
- function render(){if(stopped)return;orbit.update();updatePartLabels();renderer.render(scene,camera);frame=requestAnimationFrame(render);}render();
+ window.__cabinetViewer = Object.freeze({
+   getState: () => ({ ...state, partCount: records.length, selected: selected?.part.name ?? null }),
+   getInspection: () => ({
+     ...section.snapshot(),
+     ...measurement.snapshot(),
+     isolated,
+     checkId: activeCheck?.id ?? null,
+     highlighted: records.filter(record => record.highlighted).map(record => record.part.name),
+   }),
+   getPart(name) {
+     const record = records.find(record => record.part.name === name);
+     if (!record) return null;
+     scene.updateMatrixWorld(true);
+     camera.updateMatrixWorld(true);
+     const center = new THREE.Vector3(...record.part.center).sub(record.pivot).applyMatrix4(record.group.matrixWorld);
+     return {
+       name,
+       visible: record.group.visible,
+       highlighted: record.highlighted,
+       position: record.group.position.toArray(),
+       rotation: record.group.rotation.z,
+       center: center.toArray(),
+       screen: center.clone().project(camera).toArray(),
+       size: [...record.part.size],
+     };
+   },
+   setView,
+ });
+ function render() {
+   if (stopped) return;
+   orbit.update();
+   updatePartLabels();
+   measurement.draw();
+   renderer.render(scene, camera);
+   frame = requestAnimationFrame(render);
+ }
+ render();
  }catch(error){fail(error instanceof Error?error.message:'Reload the page to try again.');}}
 init();

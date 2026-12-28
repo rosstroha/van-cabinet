@@ -1,0 +1,33 @@
+body { overflow: auto; height: auto; }
+main { max-width: 1080px; margin: 0 auto; padding: clamp(18px, 4vw, 52px); }
+main h1 { margin: 8px 0 16px; font-size: clamp(28px, 5vw, 42px); }
+main h2 { font-size: 23px; margin: 36px 0 10px; letter-spacing: -.6px; text-transform: none; }
+main h3 { font-size: 17px; margin: 0 0 14px; }
+a:not(.brand) { color: var(--accent); font-size: 14px; font-weight: 600; text-underline-offset: 4px; }
+nav, .settings { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+main section { margin-top: 28px; }
+main p, dd { line-height: 1.55; color: #536156; max-width: 76ch; font-size: 15px; }
+.settings label { font-size: 14px; font-weight: 600; display: grid; gap: 7px; }
+.settings :is(input, select) { width: 100%; margin: 0; padding: 9px 12px; height: 40px; border: 1px solid #acb6a9; border-radius: 6px; background: #fff; color: inherit; }
+.metrics, #layouts, dl { display: grid; gap: 14px; margin-top: 20px; }
+.metrics { grid-template-columns: repeat(3, 1fr); }
+.metrics div, article, dl div { padding: clamp(14px, 2vw, 24px); border: 1px solid var(--border); background: #faf9f5; border-radius: 12px; }
+.metrics span, dt span { font-size: 13px; color: #526755; font-weight: 600; }
+.metrics strong { display: block; font-size: clamp(21px, 4vw, 32px); margin-top: 8px; }
+#layouts, dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); align-items: start; }
+article svg { display: block; width: 100%; margin-bottom: 12px; background: #e7e6df; border: 1px solid #9dada2; }
+article ol { font-size: 13px; line-height: 1.8; padding-left: 24px; margin-bottom: 0; }
+li span { float: right; margin-left: 10px; font-variant-numeric: tabular-nums; }
+li::after { content: ''; display: block; clear: both; }
+dt { font-size: 17px; font-weight: 650; }
+dt span { display: block; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 1px; }
+dd { margin: 9px 0 0; }
+@media (max-width: 540px) {
+  .metrics { gap: 5px; }
+  .metrics div { padding: 11px; }
+  .metrics span { display: block; min-height: 32px; }
+  .metrics strong { font-size: 18px; }
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  .settings label { min-width: 0; }
+  .header a:not(.brand) { font-size: 12px; }
+}

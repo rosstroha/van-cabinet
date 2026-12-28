@@ -1,0 +1,84 @@
+"""Read the design inputs and derive the shared cabinet datums in inches."""
+import json
+import math
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PARAMETERS = ROOT / 'parameters.json'
+MAX_WIDTH = 30.125
+REVEAL = .0625
+DECK_THICKNESS = .75
+TOILET_SIZE = (13.46, 15.03, 13.5)
+REQUIRED = (
+    'width', 'depth', 'height', 'plywood', 'top_thickness', 'left_clear',
+    'sink_cutout_width_mm', 'sink_cutout_depth_mm',
+    'handle_width', 'handle_height', 'handle_right_inset',
+    'c_pillar_foot_depth', 'c_pillar_foot_height', 'c_pillar_foot_width', 'c_pillar_foot_clearance',
+    'toe_kick_height', 'toe_kick_recess', 'back_bottom',
+    'water_entry_height', 'water_entry_from_wall', 'water_entry_diameter',
+    'dog_depth', 'dog_deck_z', 'slide_length', 'slide_side_clearance', 'slide_height',
+    'drawer_side_space', 'toilet_travel', 'dog_travel', 'dog_weight_lb', 'person_weight_lb',
+)
+
+
+def load_parameters(path=PARAMETERS):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+class Layout:
+    """Coordinates before export: the rear wall is y=0, the floor is z=0."""
+
+    def __init__(self, p):
+        for key in REQUIRED:
+            value = p[key]
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f'Invalid positive numeric parameter: {key}')
+
+        self.width = p['width']
+        self.depth = p['depth']
+        self.height = p['height']
+        self.thickness = t = p['plywood']
+        assert self.width <= MAX_WIDTH, 'Width exceeds side step limit'
+        assert self.height >= 30 and self.depth >= 17.75, (
+            'Rework vertical/operating clearances before shrinking further'
+        )
+        assert p['c_pillar_foot_width'] <= self.width, 'C-pillar foot wider than cabinet'
+
+        self.divider_x = t + p['left_clear']
+        self.right_x = self.divider_x + t
+        self.right_clear = self.width - t - self.right_x
+        self.right_center = self.right_x + self.right_clear / 2
+        assert p['left_clear'] >= 12.5 and self.right_clear >= 15.5
+
+        overhang = p['front_overhang']
+        if not 0 <= overhang < self.depth - t:
+            raise ValueError('Front overhang must leave room for the cabinet fronts.')
+
+        self.front = self.depth - overhang - t
+        self.top_z = self.height - p['top_thickness']
+        self.kick_front = self.depth - p['toe_kick_recess']
+        assert 0 < self.kick_front < self.front and p['toe_kick_height'] >= 3
+        assert p['back_bottom'] < self.top_z - 10, 'Back panel is too short for the mounting slots'
+
+        seam_x = self.divider_x + t / 2
+        self.left_face_width = seam_x - 2 * REVEAL
+        self.right_face_x = seam_x + REVEAL
+        self.right_face_width = self.width - REVEAL - self.right_face_x
+
+        self.deck_x = self.right_x + p['slide_side_clearance']
+        self.deck_width = self.right_clear - 2 * p['slide_side_clearance']
+        self.deck_depth = p['dog_depth']
+        self.deck_y = self.front - self.deck_depth
+        assert self.deck_width > 0, 'Slides leave no room for the dog platform or toilet drawer'
+        assert p['toe_kick_height'] + DECK_THICKNESS + TOILET_SIZE[2] < p['dog_deck_z'], (
+            'Toilet must clear dog platform'
+        )
+
+        self.foot = tuple(p[f'c_pillar_foot_{axis}'] for axis in ('width', 'depth', 'height'))
+        self.notch = tuple(size + p['c_pillar_foot_clearance'] for size in self.foot)
+        assert all(size < limit for size, limit in zip(self.notch, self.outer))
+
+    @property
+    def outer(self):
+        return self.width, self.depth, self.height

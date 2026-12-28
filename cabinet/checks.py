@@ -1,0 +1,359 @@
+"""Engineering screens on the stowed, wall-to-front (+Y) concept, before STEP export."""
+from itertools import combinations
+
+import cadquery as cq
+
+
+INCH = 25.4  # Shapes and all internal lengths are in mm. Parameters are in inches.
+EPS = 1e-5  # Geometric noise, not a fabrication allowance.
+TANK = 'COMET_19L_reserved_envelope'
+SINK = 'VA930_sink_reserved_envelope'
+TOILET = 'toilet_335_reserved_envelope'
+
+
+def _in(mm):
+    value = 0 if abs(mm) < EPS else mm / INCH
+    return f'{value:.4f}'.rstrip('0').rstrip('.') + ' in'
+
+
+def _check(key, title, status, detail, *names):
+    return dict(id=key, title=title, status=status, detail=detail, parts=list(dict.fromkeys(names)))
+
+
+def _overlap(a, b, travel_a=0, travel_b=0):
+    # Abutting faces, including the deck/toilet interface, have no shared volume.
+    return (min(a.xmax, b.xmax) > max(a.xmin, b.xmin) + EPS
+            and min(a.ymax + travel_a, b.ymax + travel_b) > max(a.ymin, b.ymin) + EPS
+            and min(a.zmax, b.zmax) > max(a.zmin, b.zmin) + EPS)
+
+
+def _obstructions(probe, shapes, bounds, exclude=()):
+    box = probe.BoundingBox()
+    return [name for name, shape in shapes.items()
+            if name not in exclude and _overlap(box, bounds[name])
+            and probe.intersect(shape).Volume() > EPS]
+
+
+def _sweep(shape, box, travel):
+    """Extrude the full rear profile, including holes, for an exact +Y prism sweep."""
+    if not travel:
+        return shape
+
+    caps = [face for face in shape.Faces() if face.BoundingBox().ymax <= box.ymin + EPS]
+    if len(caps) != 1:
+        return None
+
+    cap = caps[0]
+    outer = cap.outerWire()
+    holes = cap.innerWires()
+    original = cq.Solid.extrudeLinear(outer, holes, (0, box.ylen, 0))
+    if abs(original.Volume() - shape.Volume()) > EPS or original.cut(shape).Volume() > EPS:
+        return None
+
+    return cq.Solid.extrudeLinear(outer, holes, (0, box.ylen + travel, 0))
+
+
+def _motion(p, records, shapes, bounds):
+    groups = {q['name']: q['moving'] for q in records}
+    travel = {group: p[group + '_travel'] * INCH for group in ('toilet', 'dog')}
+    movers = [name for name, group in groups.items() if group in travel]
+    swept = {}
+    collisions = []
+    unresolved = []
+
+    for a, b in combinations(shapes, 2):
+        ga, gb = groups[a], groups[b]
+
+        # Rigidly linked parts never move relative to each other. Independent
+        # slides can occupy ANY pair of positions, not only equal extensions.
+        da = travel.get(ga, 0) if ga != gb else 0
+        db = travel.get(gb, 0) if ga != gb else 0
+        if not _overlap(bounds[a], bounds[b], da, db):
+            continue
+
+        # Build exact solids only for broad-phase candidates. Keep stationary
+        # installation envelopes in the comparison, even against other hardware.
+        pair = []
+        for name, distance in ((a, da), (b, db)):
+            if not distance:
+                pair.append(shapes[name])
+            else:
+                if name not in swept:
+                    swept[name] = _sweep(shapes[name], bounds[name], distance)
+                pair.append(swept[name])
+
+        if any(shape is None for shape in pair):
+            unresolved.append((a, b))
+        elif pair[0].intersect(pair[1]).Volume() > EPS:
+            collisions.append((a, b))
+
+    detail = (f"Toilet 0 to {_in(travel['toilet'])}, dog 0 to {_in(travel['dog'])}, independently. "
+              'Includes fixed parts, hardware spaces and component boxes. Face contact is allowed. ')
+    if collisions:
+        detail += 'Resolve solid overlaps: ' + '; '.join(f'{a} / {b}' for a, b in collisions) + '. '
+    if unresolved:
+        detail += 'Check non-prismatic paths: ' + '; '.join(f'{a} / {b}' for a, b in unresolved) + '.'
+    if not collisions and not unresolved:
+        detail += 'No positive-volume overlap. Telescoping members, lids and hinge arcs are absent.'
+
+    affected = [name for pair in collisions + unresolved for name in pair]
+    yield _check('motion', 'Continuous pull-out paths and fixed fit',
+                 'blocked' if collisions else 'unknown' if unresolved else 'pass',
+                 detail, *(affected or movers))
+
+    kick_gap = bounds['toilet_sled'].zmin - bounds['toe_kick'].zmax
+    headroom = bounds['dog_deck'].zmin - bounds[TOILET].zmax
+    dog_front = bounds['dog_front']
+    toilet_front = bounds['toilet_drawer_front']
+    seam = dog_front.zmin - toilet_front.zmax
+    lip = dog_front.zmax - bounds['dog_deck'].zmax
+    front_rise = toilet_front.zmax - bounds[TOILET].zmax
+    rear_clearance = bounds[TOILET].ymin + travel['toilet'] - toilet_front.ymax
+    yield _check('running-clearance', 'Pull-out running clearance',
+                 'blocked' if min(kick_gap, headroom, seam) < -EPS else 'warning',
+                 f'Sled above toe kick: {_in(kick_gap)}. Toilet below dog deck: {_in(headroom)}. '
+                 f'Seam between moving fronts: {_in(seam)}. Dog front lip above deck: {_in(lip)}. '
+                 f'Toilet front above reserved toilet: {_in(front_rise)}. '
+                 f'Deployed toilet rear clearance past the closed-front plane: {_in(rear_clearance)}. '
+                 'Check step access, lid swing, finish, slide play and deflection before use.',
+                 'toe_kick', 'toilet_sled', TOILET, 'dog_deck', 'dog_front', 'toilet_drawer_front')
+
+    for group, platform, front in [('toilet', 'toilet_sled', 'toilet_drawer_front'),
+                                   ('dog', 'dog_deck', 'dog_front')]:
+        sides = [f'{group}_slide_{side}_installation_envelope' for side in ('left', 'right')]
+        deck = bounds[platform]
+        left, right = (bounds[name] for name in sides)
+        gaps = (deck.xmin - bounds['divider'].xmax, bounds['right_side'].xmin - deck.xmax)
+        side = min(*gaps, left.xlen, right.xlen)
+        length = min(left.ylen, right.ylen)
+        height = min(left.zlen, right.zlen)
+        rear_stock = 'mount_rail_right_low' if group == 'toilet' else 'back'
+        rear = min(left.ymin, right.ymin) - bounds[rear_stock].ymax
+        coverage = min(min(rail.ymax, deck.ymax) - max(rail.ymin, deck.ymin) for rail in (left, right))
+        fits = (side >= .75 * INCH - EPS and length >= 16 * INCH - EPS
+                and height >= 3 * INCH - EPS and travel[group] <= 16 * INCH + EPS)
+        # The whole hardware rectangle is a conservative proxy for moving
+        # members. The attached front advances with the rail, never through it.
+        obstructions = []
+        for name in sides:
+            rail = bounds[name]
+            corridor = cq.Solid.makeBox(rail.xlen, rail.ylen + travel[group], rail.zlen,
+                                        (rail.xmin, rail.ymin, rail.zmin))
+            obstructions.extend(_obstructions(corridor, shapes, bounds, (name, front)))
+        issue = ''
+        if obstructions:
+            issue = 'Review projected rail path at ' + ', '.join(dict.fromkeys(obstructions)) + '. '
+        yield _check(f'{group}-slides', f'{group.title()} slide installation',
+                     'warning' if fits else 'blocked',
+                     f'KV 8908-16 concept needs 0.75 × 16 × 3 in per side, 16 in nominal travel. '
+                     f'Minimum reserved width {_in(side)}, length {_in(length)}, height {_in(height)}. '
+                     f'Clearance to rear stock {_in(rear)}. '
+                     f'Deck edge offers {_in(coverage)} length × {_in(deck.zlen)} height. '
+                     f'{issue}Verify hole pattern, mounting faces, fastener access and moving rail sections.',
+                     *sides, platform, front, rear_stock, 'divider', 'right_side', *obstructions)
+
+    yield _check('seated-load', 'Seated toilet use restriction', 'warning',
+                 'KV 8908-16 remains accepted for concept comparison. KV prohibits supporting a person on these slides. '
+                 f"Do not sit on the pull-out. The {p['person_weight_lb']:g} lb target requires independent, verified support.",
+                 'toilet_sled', TOILET, 'toilet_slide_left_installation_envelope',
+                 'toilet_slide_right_installation_envelope')
+    yield _check('dog-load', 'Dog platform support', 'unknown',
+                 f"Verify the {p['dog_weight_lb']:g} lb target plus jumping loads, deck joints, "
+                 'slide attachments and positive open lock before use.',
+                 'dog_deck', 'dog_slide_left_installation_envelope', 'dog_slide_right_installation_envelope')
+
+
+def _plumbing(p, shapes, bounds):
+    tank, sink = bounds[TANK], bounds[SINK]
+    kick = bounds['toe_kick']
+    service = bounds['sink_service_front']
+    lift = max(0, kick.zmax - tank.zmin)
+    exit_y = bounds['tank_access_door'].ymax
+    # Minimum upright lift, then straight out until the rear clears the face.
+    # The carrier stays installed. Only the door is assumed completely clear.
+    vertical = cq.Solid.makeBox(tank.xlen, tank.ylen, tank.zlen + lift,
+                                (tank.xmin, tank.ymin, tank.zmin))
+    forward = cq.Solid.makeBox(tank.xlen, exit_y - tank.ymin + tank.ylen, tank.zlen,
+                               (tank.xmin, tank.ymin, tank.zmin + lift))
+    obstacles = []
+    for probe in (vertical, forward):
+        obstacles.extend(_obstructions(probe, shapes, bounds, (TANK, 'tank_access_door')))
+    overhead = min(service.zmin, sink.zmin) - tank.zmax - lift
+    side = min(tank.xmin - bounds['left_side'].xmax, bounds['divider'].xmin - tank.xmax)
+    issue = ('Obstructions: ' + ', '.join(dict.fromkeys(obstacles)) + '. ' if obstacles else '')
+    yield _check('tank-removal', 'Upright tank removal', 'blocked' if obstacles else 'warning',
+                 f'With the door clear, lift at least {_in(lift)} to reach the {_in(kick.zmax)} toe kick. '
+                 f'Pull {_in(exit_y - tank.ymin)} forward. Side margin {_in(side)}. At minimum lift, '
+                 f'{_in(overhead)} below the service front and {_in(sink.zmin - tank.zmax - lift)} below the bare sink. '
+                 f'{issue}Allow extra lift to avoid rubbing. Check hinges, grip, ports, '
+                 'disconnects and aisle space with the carrier fixed.',
+                 TANK, 'tank_carrier', 'toe_kick', 'tank_access_door', 'sink_service_front', *obstacles)
+
+    top = bounds['countertop']
+    cx = (sink.xmin + sink.xmax) / 2
+    cy = (sink.ymin + sink.ymax) / 2
+    width = p['sink_cutout_width_mm']
+    depth = p['sink_cutout_depth_mm']
+    margins = (cx - width / 2 - top.xmin, top.xmax - cx - width / 2,
+               cy - depth / 2 - top.ymin, top.ymax - cy - depth / 2)
+    rim = min((sink.xlen - width) / 2, (sink.ylen - depth) / 2)
+    opening = cq.Solid.makeBox(width, depth, top.zlen, (cx - width / 2, cy - depth / 2, top.zmin))
+    obstructed = opening.intersect(shapes['countertop']).Volume() > EPS
+    clamp = min(sink.xmin - bounds['left_side'].xmax, bounds['divider'].xmin - sink.xmax,
+                sink.ymin - bounds['mount_rail_left_high'].ymax, service.ymin - sink.ymax)
+    yield _check('sink-template', 'Structural countertop and sink mounting',
+                 'blocked' if obstructed or min(margins) <= 0 else 'warning',
+                 f'{width:g} × {depth:g} mm rectangular opening: {"obstructed" if obstructed else "clear through the top"}. '
+                 f'Minimum edge stock {_in(min(margins))}, nominal rim per side {_in(rim)}. '
+                 f'Nearest bay clearance {_in(clamp)}. Cutout to divider {_in(bounds["divider"].xmin - cx - width / 2)}, '
+                 f'to rear edge {_in(margins[2])}. Verify corner template, clips, faucet clearance and top joints before cutting.',
+                 SINK, 'countertop', 'divider', 'left_side', 'mount_rail_left_high', 'sink_service_front')
+    yield _check('sink-service', 'Drain and tank service', 'unknown',
+                 f'Bare sink to tank gap {_in(sink.zmin - tank.zmax)}. Service front height {_in(service.zlen)}. '
+                 'Locate the drain, trap, vent and DIN61 connection. Verify removal of the front, '
+                 'DIN96 cleanout access and hose disconnects before lifting the tank.',
+                 SINK, TANK, 'sink_service_front', 'tank_access_door')
+
+    start = bounds['divider'].xmin
+    radius = p['water_entry_diameter'] * INCH / 2
+    y = p['water_entry_from_wall'] * INCH
+    z = p['water_entry_height'] * INCH
+    # Test the entire bore diameter through both actual cuts, not just their centers.
+    route = cq.Solid.makeCylinder(radius, bounds['right_side'].xmax - start, (start, y, z), (1, 0, 0))
+    conflicts = _obstructions(route, shapes, bounds)
+    drawer_gap = min(box.ymin for name, box in bounds.items() if name.startswith('drawer_')) - y - radius
+    issue = 'Blocked by ' + ', '.join(conflicts) + '. ' if conflicts else ''
+    yield _check('water-passage', 'Bed-side water passage', 'blocked' if conflicts else 'warning',
+                 f'{_in(2 * radius)} straight bore through right side and divider, '
+                 f'{_in(drawer_gap)} behind drawer boxes. {issue}Measure bed structure, hose OD, '
+                 'grommets, chafe protection and bends. No bed hole or route to the faucet is modeled.',
+                 'right_side', 'divider', 'drawer_1_back', 'drawer_2_back', *conflicts)
+
+
+def _cut_geometry(shape, axis):
+    """Measure closed through-cuts against each other and the actual notched perimeter."""
+    face = max((f for f in shape.Faces() if abs(f.normalAt().toTuple()[axis]) > 1 - EPS),
+               key=lambda f: f.Area())
+    holes = face.innerWires()
+    if not holes:
+        return None
+
+    outline = face.outerWire()
+    edge = min(wire.distance(outline) for wire in holes)
+    web = float('inf')
+    boxes = [wire.BoundingBox() for wire in holes]
+    for i, j in combinations(range(len(holes)), 2):
+        a, b = boxes[i], boxes[j]
+        if max(a.xmin - b.xmax, b.xmin - a.xmax, a.zmin - b.zmax, b.zmin - a.zmax) < web:
+            web = min(web, holes[i].distance(holes[j]))
+    diameter = min(2 * e.radius() for e in face.Edges() if e.geomType() == 'CIRCLE')
+    return edge, web, diameter
+
+
+def _fabrication(p, parts, shapes, bounds):
+    stock = {q['name']: sorted(q['dims']) for q in parts if q['panel']}
+    widest = max(stock, key=lambda name: stock[name][1])
+    longest = max(stock, key=lambda name: stock[name][2])
+    width = stock[widest][1]
+    yield _check('cnc-stock', 'CNC blank width', 'pass' if width <= 48 else 'blocked',
+                 f'Rotating individual blanks needs {width:g} in across a 48 in bed. '
+                 f'Longest blank {stock[longest][2]:g} in. Confirm usable travel, hold-down and cutter margins before nesting.',
+                 widest, longest)
+
+    vents = ['tank_access_door', 'toilet_drawer_front']
+    bores = ['right_side', 'divider']
+    for key, label, names, axis in [('vents', 'Vent slots', vents, 1), ('back', 'Back slots', ['back'], 1),
+                                    ('bores', 'Water holes', bores, 0)]:
+        cuts = [_cut_geometry(shapes[name], axis) for name in names]
+        if None in cuts:
+            yield _check('cnc-' + key, label + ': remaining stock', 'blocked',
+                         'Missing closed cut profile. Check for breakout at the panel edge before machining.',
+                         *names)
+            continue
+
+        edge, web, diameter = map(min, zip(*cuts))
+        spacing = '' if web == float('inf') else f'Minimum web {_in(web)}. '
+        yield _check('cnc-' + key, label + ': remaining stock', 'warning',
+                     f'{spacing}Minimum cut-to-outline {_in(edge)}. Smallest rounded diameter {_in(diameter)}. '
+                     f'Confirm cutter diameter, reach through {_in(stock[names[0]][0] * INCH)} stock and tear-out on a coupon.',
+                     *names)
+
+    pulls = [*vents, 'dog_front', 'drawer_1_front', 'drawer_2_front']
+    # The open finger pulls belong to the outer wire, not to innerWires().
+    left = min(bounds[name].xlen for name in pulls) - (p['handle_right_inset'] + p['handle_width']) * INCH
+    right = p['handle_right_inset'] * INCH
+    below = min(bounds[name].zlen for name in pulls) - p['handle_height'] * INCH
+    yield _check('cnc-pulls', 'Finger pulls and square notches',
+                 'blocked' if min(left, right, below) <= EPS else 'warning',
+                 f'Pull to left/right edges {_in(left)} / {_in(right)} minimum. Gross depth below pull {_in(below)}. '
+                 f"Inside radius {_in(p['handle_height'] * INCH / 2)}. Plan cutter relief or hand finishing "
+                 'at square toe-kick and pillar notches.', *pulls, 'divider', 'left_side', 'right_side', 'tank_base')
+
+    for i in (1, 2):
+        front = f'drawer_{i}_front'
+        bottom = f'drawer_{i}_bottom'
+        gap = bounds[front].ymin - bounds[bottom].ymax
+        side = min(bounds[bottom].xmin - bounds['divider'].xmax, bounds['right_side'].xmin - bounds[bottom].xmax)
+        yield _check(f'drawer-{i}', f'Drawer {i} attachment and service',
+                     'blocked' if abs(gap) > EPS else 'unknown',
+                     f'Box-to-front gap {_in(gap)}, minimum side space {_in(side)}. '
+                     'Detail the attachment, slide hardware, stops, removal sequence and travel before cutting.',
+                     front, bottom, f'drawer_{i}_left', f'drawer_{i}_right')
+    yield _check('assembly', 'Carcass assembly and access', 'unknown',
+                 f"Divider thickness {_in(bounds['divider'].xlen)} under {_in(bounds['countertop'].zlen)} top. "
+                 'Confirm bearing, joints, driver clearance, hinge swing and access to rear fasteners '
+                 'before fitting the top, tank, slides and fixed fronts.',
+                 'countertop', 'divider', 'back', 'sink_service_front', 'tank_access_door', 'upper_fixed_front')
+
+
+def _vehicle(p, shapes, bounds):
+    width = max(b.xmax for b in bounds.values()) - min(b.xmin for b in bounds.values())
+    depth = max(b.ymax for b in bounds.values()) - min(b.ymin for b in bounds.values())
+    height = max(b.zmax for b in bounds.values()) - min(b.zmin for b in bounds.values())
+    fits = width <= 30.125 * INCH + EPS and depth <= 18 * INCH + EPS
+    yield _check('vehicle-limits', 'Closed cabinet and side step',
+                 'blocked' if not fits else 'warning' if abs(height - 33 * INCH) > EPS else 'pass',
+                 f'Width {_in(width)} / 30.125 in, depth {_in(depth)} / 18 in, height {_in(height)} / 33 in target. '
+                 'Include finish and projecting hardware in the final van measurement.',
+                 'countertop', 'left_side', 'right_side', 'tank_access_door', 'toilet_drawer_front')
+
+    foot = [p['c_pillar_foot_' + key] * INCH for key in ('width', 'depth', 'height')]
+    clearance = p['c_pillar_foot_clearance'] * INCH
+    blocked = _obstructions(cq.Solid.makeBox(*foot), shapes, bounds)
+    tight = _obstructions(cq.Solid.makeBox(*(d + clearance for d in foot)), shapes, bounds)
+    issue = 'Check interference at ' + ', '.join(tight) + '. ' if tight else ''
+    yield _check('pillar', 'Left rear C-pillar relief', 'blocked' if blocked else 'warning' if tight else 'pass',
+                 f'Foot {" × ".join(map(_in, foot))}, plus {_in(clearance)} on each positive axis. '
+                 f'{issue}Verify the floor, wall plane, trim and foot location in the van.',
+                 'left_side', 'tank_base', 'mount_rail_left_low', *tight)
+
+    rails = [name for name in shapes if name.startswith('mount_rail_')]
+    left = bounds['mount_rail_left_low']
+    right = bounds['mount_rail_right_low']
+    # Clip the cut rail to the notch footprint in X/Z, extending through its full depth.
+    footprint = cq.Solid.makeBox(foot[0] + clearance, left.ymax, foot[2] + clearance)
+    remnant = shapes['mount_rail_left_low'].intersect(footprint)
+    notch_detail = 'No left lower rail stock spans the pillar notch. '
+    if remnant.Solids():
+        notch_detail = f'Minimum left lower rail thickness at the pillar notch: {_in(remnant.BoundingBox().ylen)}. '
+    yield _check('anchors', 'Vehicle attachment and load path', 'unknown',
+                 f"Back starts {_in(bounds['back'].zmin)} above floor. Slots and {len(rails)} rails do not establish anchors. "
+                 f'Lower rail offsets from the modeled wall: left {_in(left.ymin)}, right {_in(right.ymin)}. '
+                 f'{notch_detail}'
+                 'Locate structural metal, spacers, washer seats and concealed services. Verify bolt or screw loads '
+                 'and joint strength before drilling.', 'back', *rails)
+    extension = max(p['dog_travel'], p['toilet_travel']) * INCH
+    yield _check('restraint', 'Aisle and travel restraint', 'unknown',
+                 f'Allow {_in(extension)} beyond closed fronts plus operating space. Measure the bed, aisle and sliding door. '
+                 'Verify positive latches, anti-lift stops, toilet hold-down and retention of the 19 L tank under braking.',
+                 'dog_front', 'toilet_drawer_front', 'tank_access_door', 'drawer_1_front', 'drawer_2_front',
+                 TANK, 'tank_carrier', TOILET)
+
+
+def evaluate(p, parts, env):
+    """Return JSON-ready findings without changing any geometry or placement."""
+    records = parts + env
+    shapes = {q['name']: q['shape'] for q in records}
+    bounds = {name: shape.BoundingBox() for name, shape in shapes.items()}
+    return [*_motion(p, records, shapes, bounds), *_plumbing(p, shapes, bounds),
+            *_fabrication(p, parts, shapes, bounds), *_vehicle(p, shapes, bounds)]

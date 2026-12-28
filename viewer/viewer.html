@@ -1,30 +1,170 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#eeeae2">
-<title>Van Cabinet | Design Review</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeeae2">
+  <title>Van Cabinet | Design Review</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="header"><a class="brand" href="./" aria-label="Van Cabinet home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Van Cabinet<span class="brand-sub">Sprinter 170 / Design review</span></span></a><span class="badge">CONCEPT 01</span></header>
-<main class="workspace">
-<aside class="sidebar" aria-label="Cabinet controls"><details open class="controls-details"><summary>Explore the cabinet</summary><div class="sidebar-content">
-<p class="eyebrow">2023 MERCEDES-BENZ SPRINTER</p><h1>Cabinet review</h1><p class="intro">Orbit the model, slide out the toilet, and extend the dog platform.</p>
-<div class="specs" aria-label="Overall cabinet dimensions"><div><strong id="width-value">30″</strong><span>width</span></div><div><strong id="depth-value">18″</strong><span>depth*</span></div><div><strong id="height-value">33″</strong><span>height</span></div></div>
-<fieldset id="controls" disabled><legend class="sr-only">Model controls</legend>
-<section class="control-section"><h2>Configuration</h2><div class="segmented"><button id="stowed" type="button">Stowed</button><button id="deployed" type="button">Extended</button></div>
-<label class="range-label" for="toilet"><span>Toilet extension</span><output id="toilet-value" for="toilet">0″</output></label><input id="toilet" type="range" min="0" max="18" step=".25" value="0">
-<label class="range-label" for="dog"><span>Dog platform</span><output id="dog-value" for="dog">0″</output></label><input id="dog" type="range" min="0" max="18" step=".25" value="0">
-</section>
-<section class="control-section"><h2>Look inside</h2><label class="toggle"><span>Front panels</span><input id="fronts" type="checkbox" checked></label><label class="toggle"><span>Countertop</span><input id="top" type="checkbox" checked></label><label class="toggle"><span>Component envelopes</span><input id="envelopes" type="checkbox" checked></label><label class="toggle"><span>Dimensions</span><input id="dimensions" type="checkbox"></label><label class="toggle"><span>Part labels</span><input id="labels" type="checkbox"></label><label class="range-label" for="explode"><span>Separate parts</span><output id="explode-value" for="explode">0″</output></label><input id="explode" type="range" min="0" max="5" step=".1" value="0"></section>
-<section class="control-section"><h2>Inspect a part</h2><label class="sr-only" for="part-select">Select a cabinet part</label><select id="part-select"><option value="">Select a part in the model</option></select><div class="part-card" aria-live="polite"><strong id="part-name">Select a part</strong><p id="part-size">Click the cabinet to see part dimensions.</p></div></section>
-<button id="reset" class="reset-button" type="button">Reset view and controls</button>
-</fieldset>
-<div class="download-links"><a href="./files/cabinet_stowed.step" download>Download STEP</a><a href="./files/parameters.json" download>Parameters</a><a href="./files/COMPONENTS.md">Component notes</a></div>
-<div class="review-note"><strong>For design review</strong><p>*18″ depth remains provisional. Components are reserved envelopes. The sink cutout and hardware are unfinished.</p><p>The rear view shows the foot and left corner notch. Verify the foot's shape and fit in the van.</p><p>Geometry does not establish load capacity or fabrication readiness.</p></div>
-</div></details></aside>
-<section id="viewport" class="viewport" aria-label="Interactive three-dimensional cabinet model">
-<div class="viewport-heading"><div><p class="eyebrow">INTERACTIVE CAD MODEL</p><p class="view-title">Cabinet concept 01</p></div><span class="live-tag"><span></span>Interactive model</span></div>
-<nav class="view-buttons" aria-label="Camera views"><button type="button" data-view="iso" aria-pressed="true">Perspective</button><button type="button" data-view="front" aria-pressed="false">Front</button><button type="button" data-view="rear" aria-pressed="false">Rear</button><button type="button" data-view="top" aria-pressed="false">Top</button></nav>
-<div id="canvas-host"><div id="labels-layer" aria-hidden="true"></div></div><div id="loading" class="loading" role="status"><span class="loading-ring" aria-hidden="true"></span><strong>Preparing your cabinet</strong><span>Loading the CAD geometry.</span></div>
-<div class="viewport-footer"><p>Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Right-drag to pan</p><div class="legend" aria-label="Material legend"><span><i class="wood"></i>Plywood</span><span><i class="component"></i>Reserved space</span></div></div>
-</section></main><script type="module" src="./app.js"></script></body></html>
+  <header class="header">
+    <a class="brand" href="./" aria-label="Van Cabinet home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Van Cabinet<span class="brand-sub">Sprinter 170 / Design review</span></span>
+    </a>
+    <nav class="review-links" aria-label="Design review">
+      <a href="./compare.html">Compare upper supports</a>
+      <a href="./review.html">Materials &amp; decisions</a>
+    </nav>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Cabinet controls">
+      <details open class="controls-details">
+        <summary>Explore the cabinet</summary>
+        <div class="sidebar-content">
+          <p class="eyebrow">2023 MERCEDES-BENZ SPRINTER</p>
+          <h1>Cabinet review</h1>
+          <div class="specs" aria-label="Overall cabinet dimensions">
+            <div><strong id="width-value">30″</strong><span>width</span></div>
+            <div><strong id="depth-value">18″</strong><span>depth*</span></div>
+            <div><strong id="height-value">33″</strong><span>height</span></div>
+          </div>
+          <nav class="section-links" aria-label="Jump to controls">
+            <a href="#explore">Explore</a>
+            <a href="#inspect">Inspect</a>
+            <a href="#engineering">Engineering <span id="check-count"></span></a>
+          </nav>
+          <fieldset id="controls" disabled>
+            <legend class="sr-only">Model controls</legend>
+            <section id="explore" class="control-section">
+              <h2>Configuration</h2>
+              <div class="segmented">
+                <button id="stowed" type="button">Stowed</button>
+                <button id="deployed" type="button">Extended</button>
+              </div>
+              <label class="range-label" for="toilet">
+                <span>Toilet extension</span><output id="toilet-value" for="toilet">0″</output>
+              </label>
+              <input id="toilet" type="range" min="0" max="18" step=".25" value="0">
+              <label class="range-label" for="dog">
+                <span>Dog platform</span><output id="dog-value" for="dog">0″</output>
+              </label>
+              <input id="dog" type="range" min="0" max="18" step=".25" value="0">
+            </section>
+            <section class="control-section">
+              <h2>Look inside</h2>
+              <label class="toggle"><span>Front panels</span><input id="fronts" type="checkbox" checked></label>
+              <label class="toggle"><span>Countertop</span><input id="top" type="checkbox" checked></label>
+              <label class="toggle"><span>Component envelopes</span><input id="envelopes" type="checkbox" checked></label>
+              <label class="toggle"><span>Dimensions</span><input id="dimensions" type="checkbox"></label>
+              <label class="toggle"><span>Part labels</span><input id="labels" type="checkbox"></label>
+              <label class="range-label" for="explode">
+                <span>Separate parts</span><output id="explode-value" for="explode">0″</output>
+              </label>
+              <input id="explode" type="range" min="0" max="5" step=".1" value="0">
+            </section>
+            <section id="inspect" class="control-section">
+              <h2><label for="section-axis">Section cut</label></h2>
+              <select id="section-axis">
+                <option value="off">Off · Full model</option>
+                <option value="x">X · Width</option>
+                <option value="y">Y · Depth</option>
+                <option value="z">Z · Height</option>
+              </select>
+              <div id="section-controls" hidden>
+                <label class="range-label" for="section-position">
+                  <span id="section-origin"></span><output id="section-value" for="section-position"></output>
+                </label>
+                <input id="section-position" type="range" step="0.0625">
+                <label class="toggle"><span>Reverse cut</span><input id="section-flip" type="checkbox"></label>
+              </div>
+            </section>
+            <section class="control-section">
+              <h2>Inspect a part</h2>
+              <label class="sr-only" for="part-select">Select a cabinet part</label>
+              <select id="part-select"><option value="">Select a part in the model</option></select>
+              <div class="part-card" aria-live="polite">
+                <strong id="part-name">Select a part</strong>
+                <p id="part-size">Click the cabinet to see part dimensions.</p>
+              </div>
+              <button id="isolate" class="action" type="button" aria-pressed="false" disabled>Isolate selected part</button>
+            </section>
+            <section id="engineering" class="control-section">
+              <h2>Engineering review</h2>
+              <p class="hint">Choose a check to highlight its parts through the cabinet. Results refer to the exported design, not the current view.</p>
+              <div id="engineering-list"></div>
+            </section>
+            <button id="reset" class="action reset-button" type="button">Reset view and controls</button>
+          </fieldset>
+          <div class="download-links">
+            <a href="./files/cabinet_stowed.step" download>Download STEP</a>
+            <a href="./files/parameters.json" download>Parameters</a>
+            <a href="./files/COMPONENTS.md">Component notes</a>
+          </div>
+          <div class="review-note">
+            <strong>For design review</strong>
+            <p>*18″ depth includes the ¼″ front overhang. The sides are flush. Confirm the sink template, clip clearance and countertop joints before cutting.</p>
+            <p>The rear view shows the foot and left corner notch. Verify the foot's shape and fit in the van.</p>
+            <p>Geometry does not establish load capacity or fabrication readiness.</p>
+          </div>
+        </div>
+      </details>
+    </aside>
+    <section id="viewport" class="viewport" aria-label="Interactive three-dimensional cabinet model">
+      <div class="viewport-heading">
+        <div>
+          <p class="eyebrow" id="focus-mode">INTERACTIVE CAD MODEL</p>
+          <p class="view-title" id="focus-title" aria-live="polite">Cabinet concept 01</p>
+        </div>
+        <button type="button" id="clear-focus" hidden>Clear focus</button>
+      </div>
+      <div class="toolbar">
+        <nav class="view-buttons" aria-label="Camera views">
+          <button type="button" data-view="iso" aria-pressed="true">Perspective</button>
+          <button type="button" data-view="front" aria-pressed="false">Front</button>
+          <button type="button" data-view="rear" aria-pressed="false">Rear</button>
+          <button type="button" data-view="top" aria-pressed="false">Top</button>
+        </nav>
+        <button id="measure" type="button" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M2 15 15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3"/>
+          </svg>
+          Measure
+        </button>
+      </div>
+      <div id="canvas-host">
+        <div id="labels-layer" aria-hidden="true"></div>
+        <div id="measure-overlay" aria-hidden="true" hidden>
+          <svg width="100%" height="100%">
+            <line id="measure-line"/>
+            <circle id="measure-a" r="5"/>
+            <circle id="measure-b" r="5"/>
+          </svg>
+        </div>
+      </div>
+      <div id="loading" class="loading" role="status">
+        <span class="loading-ring" aria-hidden="true"></span>
+        <strong>Preparing your cabinet</strong>
+        <span>Loading the CAD geometry.</span>
+      </div>
+      <div id="measure-bar" hidden>
+        <div>
+          <output id="measure-result" aria-live="polite"></output>
+          <span id="measure-hint">Approximate distance on visible surfaces</span>
+        </div>
+        <button type="button" id="measure-clear">Clear</button>
+      </div>
+      <div class="viewport-footer">
+        <p>Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Right-drag to pan</p>
+        <div class="legend" aria-label="Material legend">
+          <span><i class="wood"></i>Plywood</span>
+          <span><i class="component"></i>Reserved space</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

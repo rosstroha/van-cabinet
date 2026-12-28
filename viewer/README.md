@@ -15,7 +15,17 @@ Extend the toilet drawer and dog platform independently. The toilet front is att
 
 Choose Rear to see the C-pillar foot and left corner notch. Verify the foot's shape and fit in the van. The component envelopes control also hides the foot.
 
-The CAD countertop remains uncut. The sink outline marks reserved component space and can be seen through the top. Component dimensions, 18 inch depth, hardware and safe loads remain provisional.
+The selected structural countertop includes a rectangular sink opening. Hide component envelopes and select **Top** to inspect it. The comparison moves the opening with the sink for previews only. Confirm the VA930 template, mounting hardware and top joints before cutting.
+
+## Compare and inspect
+
+Open **Compare upper supports** for a side-by-side study of construction options. The previews change only the comparison page. The downloadable STEP files, materials estimate and engineering checks describe the current cabinet.
+
+In the main viewer, isolate a selected part, move a section plane through the cabinet, or measure between two surface points. Use the assembled position for clearance measurements. Inspect the highlighted parts for each engineering finding. A check only covers the geometry it describes.
+
+**Materials & decisions** groups panel blanks by thickness and finish. Change the sheet size to compare 48 × 48″ and 48 × 96″ stock. The layout packs rectangles in rows, with the long edges parallel to the sheet length. It estimates stock rather than generating CNC toolpaths. Enter the density of your material to estimate panel weight from CAD volume. The 42 lb/ft³ starting value is an assumption for all panels.
+
+The decision record separates requirements, owner decisions, provisional parts and open questions. Change `decisions.json` only after approval and rebuild the website to publish the record.
 
 ## Update the model
 
