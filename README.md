@@ -18,7 +18,7 @@ The countertop projects ¼″ beyond the closed fronts and sits flush with both 
 
 Each upper drawer uses its ¾″ face as the front wall. Glue the ½″ sides into stopped dados and seat the back in the rear rabbets. Capture the bottom in grooves on all four edges during assembly. The joints engage 3/16″. The front dados include T-bone relief for a ¼″ cutter. Test-fit scrap using the measured plywood thickness before machining either drawer.
 
-Reserve ⅞″ on each side for slides that mechanically lock closed. Verify release access and screw penetration above the bottom groove with the selected hardware. The viewer shows these drawers closed. Select a drawer front, isolate it and choose **Rear** to inspect the joinery.
+Reserve ⅞″ per side until you select hold-in detent slides for the upper drawers. A firm pull overcomes the detent without a release lever. Check mounting clearance, screw penetration above the bottom groove and loaded retention during travel. The viewer shows these drawers closed. Select a drawer front, isolate it and choose **Rear** to inspect the joinery.
 
 The tank base rests on the floor and stops behind the toe kick. The tank carrier and reserved tank sit on the base. Tank removal must clear the 3-inch toe kick and the access opening; the removal path and tank connections remain unverified.
 

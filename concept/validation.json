@@ -514,7 +514,7 @@
       "id": "drawer-1",
       "title": "Drawer 1 joints and slide space",
       "status": "warning",
-      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Check glue fit on scrap. Specify positive lock-in slides and verify release access, fastener depth, travel and removal before cutting.",
+      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Select hold-in detent slides. Check glue fit, fastener depth, extension and removal. A detent resists opening but does not lock. Verify retention with the drawer loaded.",
       "parts": [
         "drawer_1_front",
         "drawer_1_back",
@@ -527,7 +527,7 @@
       "id": "drawer-2",
       "title": "Drawer 2 joints and slide space",
       "status": "warning",
-      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Check glue fit on scrap. Specify positive lock-in slides and verify release access, fastener depth, travel and removal before cutting.",
+      "detail": "Minimum engagement 0.1875 in across front dados, rear rabbets and bottom grooves. Slide space left 0.875 in, right 0.875 in. Select hold-in detent slides. Check glue fit, fastener depth, extension and removal. A detent resists opening but does not lock. Verify retention with the drawer loaded.",
       "parts": [
         "drawer_2_front",
         "drawer_2_back",

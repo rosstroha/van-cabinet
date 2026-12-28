@@ -340,8 +340,8 @@ def _fabrication(p, parts, shapes, bounds):
                      'warning' if fits else 'blocked',
                      f'Minimum engagement {_in(min(engagements))} across front dados, rear rabbets and bottom grooves. '
                      f'Slide space left {_in(sides[0])}, right {_in(sides[1])}. '
-                     'Check glue fit on scrap. Specify positive lock-in slides and verify release access, '
-                     'fastener depth, travel and removal before cutting.',
+                     'Select hold-in detent slides. Check glue fit, fastener depth, extension and removal. '
+                     'A detent resists opening but does not lock. Verify retention with the drawer loaded.',
                      *(prefix + suffix for suffix in ('front', 'back', 'bottom', 'left', 'right')))
     yield _check('assembly', 'Carcass assembly and access', 'unknown',
                  f"Divider thickness {_in(bounds['divider'].xlen)} under {_in(bounds['countertop'].zlen)} top. "
