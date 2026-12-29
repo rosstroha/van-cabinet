@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies a specific neighboring component or clearance affected by increasing the platform opening.",
+      "passed": true,
+      "evidence": "Measures the 2⅜″ opening and explains why raising the drawer edge affects boxes, runners and hose clearance."
+    },
+    {
+      "text": "Requests approval before changing a related component or cabinet dimension.",
+      "passed": true,
+      "evidence": "Requests a target height and approval to redistribute drawer height before changing the design."
+    },
+    {
+      "text": "Distinguishes modeled or checked clearances from unresolved motion or structural validation.",
+      "passed": true,
+      "evidence": "Separates current 16″ model travel from slide motion and jumping loads."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "total_tool_calls": 8,
+    "tool_result_chars": 24677,
+    "errors_encountered": 0
+  }
+}

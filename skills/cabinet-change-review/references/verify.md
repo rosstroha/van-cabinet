@@ -1,0 +1,7 @@
+# Verify and record
+
+1. Before editing or regenerating, inspect `git status --short` and relevant staged and unstaged diffs. Preserve existing work. Confirm the approved scope and missing measurements. Pause affected edits if another change needs approval.
+2. Edit the parameterized design. Update the website and affected documentation, including `decisions.json` and `COMPONENTS.md` for changed assumptions. Keep reusable scripts in the project.
+3. Run `npm --prefix viewer run rebuild` once. Its model export calls `build_concept.build()` for full CAD validation, STEP, drawings and viewer data. For CAD alone use `.venv/bin/python build_concept.py`. Inspect generated changes. Rerun `python3 review.py SCOPE` for each affected scope. Investigate blockers, changed findings, and missing evidence in `concept/validation.json` and relevant sources.
+4. Inspect drawings and relevant front, side and deployed views. Check clearances, access, intermediate and combined motion. Verify the website and controls with `npm --prefix viewer start` and `npm --prefix viewer test` while serving. Inspect screenshots when layout or movement matters.
+5. Only after completing a scope, run `python3 review.py SCOPE --record "..."` with the actual checks, assumptions and remaining limitations. Review records never grant approval. Do not record pending work or replace other scopes. Report changes, approval, checks and unresolved decisions. Distinguish geometric screens from physical fit, continuous motion, structural capacity and vehicle restraint.

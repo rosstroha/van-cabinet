@@ -1,0 +1,7 @@
+**Yes—the current design already does this.** The lower-right front travels 16″ with the toilet sled. Only the left sink and greywater door swings. No design change is needed or was made.
+
+**The open question is seated access.** The front stays ⅝″ above the reserved toilet top, so it could block your legs if you face the aisle. Even fully extended, the toilet’s rear edge remains ¼″ behind the closed fronts, so the lid could catch the dog platform. The modeled pull-outs clear each other throughout travel, but that check excludes the lid and actual slide mechanisms. The sled also has zero clearance over the toe kick before deflection.
+
+I’d mock up the intended seating direction with the actual toilet and the dog platform stowed. Check legroom, lid swing, controls and removal in the van. **Don’t sit on the current sled:** KV prohibits person support on the proposed slides. The 200 lb target needs independent, verified support. The front attachment, positive travel latch, anti-lift stops and toilet hold-down also need verification.
+
+Which way would you prefer to face? If access requires a lower front, different travel or a change to the dog platform, I’ll ask for your approval before changing any part or dimension.

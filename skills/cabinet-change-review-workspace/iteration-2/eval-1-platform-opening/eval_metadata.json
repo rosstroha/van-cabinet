@@ -1,0 +1,10 @@
+{
+  "eval_id": 1,
+  "eval_name": "platform-opening",
+  "prompt": "I want the dog platform opening taller. Review what that affects and tell me what needs my approval before making changes.",
+  "assertions": [
+    "Identifies a specific neighboring component or clearance affected by increasing the platform opening.",
+    "Requests approval before changing a related component or cabinet dimension.",
+    "Distinguishes modeled or checked clearances from unresolved motion or structural validation."
+  ]
+}

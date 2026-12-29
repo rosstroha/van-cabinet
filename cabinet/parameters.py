@@ -1,4 +1,5 @@
 """Read the design inputs and derive the shared cabinet datums in inches."""
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -26,6 +27,17 @@ REQUIRED = (
 
 def load_parameters(path=PARAMETERS):
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def cad_inputs(parameters, root=ROOT):
+    """Keep dimensions readable for review diffs and fingerprint the code that interprets them."""
+    inputs = dict(parameters)
+    sources = [root / 'build_concept.py', root / 'requirements-cad.txt']
+    sources.extend(sorted((root / 'cabinet').rglob('*.py')))
+    for path in sources:
+        inputs[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    return inputs
 
 
 class Layout:

@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies a specific interaction between the attached door, sled, toilet, or access path.",
+      "passed": true,
+      "evidence": "Recognizes the attached front and ⅝″ projection above the toilet."
+    },
+    {
+      "text": "Requests approval before modifying a related component or changing a dimension.",
+      "passed": true,
+      "evidence": "Explicitly requires approval before changing travel, front height or the platform."
+    },
+    {
+      "text": "Identifies an unresolved seated support or travel restraint issue without claiming it is validated.",
+      "passed": true,
+      "evidence": "Distinguishes motion from support and names the KV prohibition and retention needs."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "total_tool_calls": 6,
+    "tool_result_chars": 43150,
+    "errors_encountered": 0
+  }
+}

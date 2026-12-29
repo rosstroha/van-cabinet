@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies a specific neighboring component or clearance affected by increasing the platform opening.",
+      "passed": true,
+      "evidence": "Identifies the 1/16″ seam and the tradeoff between drawer height and toilet clearance."
+    },
+    {
+      "text": "Requests approval before changing a related component or cabinet dimension.",
+      "passed": true,
+      "evidence": "Requests the intended height and approval to alter neighboring fronts, drawers or slides."
+    },
+    {
+      "text": "Distinguishes modeled or checked clearances from unresolved motion or structural validation.",
+      "passed": true,
+      "evidence": "Limits the CAD result to current motion and identifies unverified jumping loads and locks."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "total_tool_calls": 24,
+    "tool_result_chars": 72314,
+    "errors_encountered": 0
+  }
+}

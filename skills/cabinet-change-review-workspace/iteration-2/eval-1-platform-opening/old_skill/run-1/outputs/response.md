@@ -1,0 +1,8 @@
+**Do you want more clear space above the deck, a taller front, or a higher step?** What finished height do you want, measured from where? The deck surface is 18¾″ above the floor. Its 3⅛″ moving front already rises 2⁵⁄₁₆″ above the deck. Making that front taller alone would give the dogs a higher lip to cross, not more clearance.
+
+For more clear space, I’d keep the deck and the 30″ W × 18″ D × 33″ H cabinet unchanged and take space from above. **I need your approval for how to redistribute that space:**
+
+- **Above:** The lower storage drawer starts at 21⅛″, just 1⁄16″ above the platform front. Moving it up means shortening one or both drawers, or raising both and shortening the fixed top front. The drawers have only about 1.49″ of usable height each. Recheck the Blum runners, pulls and Southco catches; the lower catch has just 2.6 mm clearance to the water passage.
+- **Below:** Lowering the deck instead consumes the ¾″ gap above the provisional toilet. The front has only a 1⁄16″ seam below it, so this would also require approval to change the vented toilet front and relocate the platform slides. Raising the step would change the reach to the bed without making the opening taller by itself.
+
+The current CAD shows no overlap through both independent 16″ strokes, but allows contact and omits actual telescoping rails, toilet lid and hinge swing. The revised path, dog access, 45 lb plus jumping loads, slide attachments, open lock and travel restraints still need verification. No changes made.

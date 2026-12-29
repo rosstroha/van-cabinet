@@ -8,7 +8,7 @@ from cabinet.assembly import build_cabinet
 from cabinet.drawings import render_drawings
 from cabinet.hardware import export_hinge_cups
 from cabinet.model import COLORS
-from cabinet.parameters import PARAMETERS, ROOT, load_parameters
+from cabinet.parameters import PARAMETERS, ROOT, cad_inputs, load_parameters
 from cabinet.validation import clash_failures, validate
 
 
@@ -42,9 +42,11 @@ def build(output=OUT, parameter_file=PARAMETERS):
     from cabinet.checks import evaluate
 
     p = load_parameters(parameter_file)
+    inputs = cad_inputs(p)
     model = build_cabinet(p)
     parts, env = model.parts, model.env
     report = validate(model)
+    report['review_inputs'] = inputs
     if report['status'] != 'failed':
         report['engineering'] = evaluate(p, parts, env)
         failures = clash_failures(report)

@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies a specific interaction between the attached door, sled, toilet, or access path.",
+      "passed": true,
+      "evidence": "Recognizes the attached front and quantifies possible leg and lid interference."
+    },
+    {
+      "text": "Requests approval before modifying a related component or changing a dimension.",
+      "passed": true,
+      "evidence": "Proposes seeking approval before changing the front, sled or travel if the mock-up reveals interference."
+    },
+    {
+      "text": "Identifies an unresolved seated support or travel restraint issue without claiming it is validated.",
+      "passed": true,
+      "evidence": "Cites the KV prohibition and unverified latch, anti-lift and hold-down."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "total_tool_calls": 9,
+    "tool_result_chars": 16216,
+    "errors_encountered": 0
+  }
+}

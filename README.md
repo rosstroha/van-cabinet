@@ -40,12 +40,22 @@ The panel list and BRep checks establish preliminary geometry and stock-size fea
 
 ## Review a design change
 
-Start with [requirements, decisions and open questions](decisions.json). Check the finished van, fittings and hardware against the proposed layout. Treat the component boxes as reserved space, not purchase approvals.
+Run `python3 review.py` for changed inputs, review status, clearances and unresolved checks.
+Use `python3 review.py pullouts` for the toilet and dog platform. Other scopes: `structure`, `door`, `plumbing`, `drawers`.
+Follow shared interfaces into adjacent scopes. A stale or missing report needs a rebuild before you rely on its measurements.
 
-1. Open **Compare upper supports** in the viewer. Compare flat boards, a plywood subtop, vertical boards and a structural countertop. Test the current sink position first. Preview controls leave the cabinet and STEP files unchanged.
+Check [requirements, decisions and open questions](decisions.json) and verify the finished van, fittings and hardware.
+Treat component boxes as reserved space, not purchase approvals.
+
+1. For upper bracing, open **Compare upper supports** in the viewer. Test the current sink position first. Preview controls leave the cabinet and STEP files unchanged.
 2. Inspect the affected parts in the main model. Check the engineering findings in [validation.json](concept/validation.json). An unknown result needs a measurement or a physical check. A geometry pass does not establish structural strength.
 3. Open **Materials & decisions** to estimate panel weight and stock. Confirm related panel, component and dimension changes before updating the design. Record approved choices in `decisions.json`.
 4. Regenerate with `npm --prefix viewer run rebuild`. Review the drawings, CAD, engineering findings and browser controls before accepting the change.
+5. After reviewing a scope, run `python3 review.py SCOPE --record "Evidence, assumptions and remaining checks"` with your findings. Commit the resulting `reviews/SCOPE.json` with the design. Each record replaces that scope's previous review. Recording never grants approval or clears warnings.
+
+The command compares dimensions, CAD sources, component notes, decisions and engineering findings with the last review.
+Update `COMPONENTS.md` or `decisions.json` when hardware, materials or field measurements change.
+Shared or unrecognized inputs reopen all scopes. Every CAD build still runs the complete validation.
 
 ## Browser viewer
 
