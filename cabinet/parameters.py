@@ -17,7 +17,7 @@ REQUIRED = (
     'hinge_lower_from_bottom_mm', 'hinge_upper_from_top_mm',
     'handle_width', 'handle_height', 'handle_edge_inset',
     'c_pillar_foot_depth', 'c_pillar_foot_height', 'c_pillar_foot_width', 'c_pillar_foot_clearance',
-    'toe_kick_height', 'toe_kick_recess', 'back_bottom',
+    'toe_kick_height', 'toe_kick_recess', 'floor_strip_depth', 'back_bottom',
     'water_entry_height', 'water_entry_from_wall', 'water_entry_diameter',
     'dog_depth', 'dog_deck_z', 'slide_length', 'slide_side_clearance', 'slide_height',
     'drawer_joint_depth', 'drawer_cutter_diameter',
@@ -76,6 +76,8 @@ class Layout:
         self.top_z = self.height - p['top_thickness']
         self.kick_front = self.depth - p['toe_kick_recess']
         assert 0 < self.kick_front < self.carcass_front and p['toe_kick_height'] >= 3
+        if not 0 < p['floor_strip_depth'] <= self.kick_front - 2 * t:
+            raise ValueError('Floor strip must fit between the divider rear edge and the toe kick.')
         assert p['back_bottom'] < self.top_z - 10, 'Back panel is too short for the mounting slots'
 
         seam_x = self.divider_x + t / 2

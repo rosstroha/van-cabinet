@@ -217,6 +217,14 @@ function select(record) {
     details.push(model.engineering.find(check => check.id === 'hinge-cups').detail);
   }
 
+  if (part.name === 'tank_base') {
+    details.push('Permanent left floor mount. Keep vertical subfloor screws clear of the tank carrier.');
+  }
+
+  if (part.name === 'right_floor_strip') {
+    details.push('Pocket-screw both ends to the divider and right side. Drive separate screws vertically into the subfloor.');
+  }
+
   if (part.name.startsWith('lower_structural_rail_')) {
     details.push('Structural brace only. Use the back slots for wall fasteners and separate vertical screws into the subfloor.');
   }

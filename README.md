@@ -32,7 +32,7 @@ The ¾″ structural countertop ties the sides, back and divider together withou
 
 The bed adjoins the RIGHT side when viewed from the front. That side and the center divider include aligned provisional 1.5 inch water-line openings, 3 inches from the wall and 24 inches above the floor. The left exterior side has no water-entry hole. The route passes behind the drawers and above the tank. Its position needs checking against bed structure and concealed services. No matching bed hole is specified.
 
-Fasten the cabinet to the van wall through the back slots with long screws or bolts and large washers. Drive separate screws vertically into the subfloor. Measure the van structure and account for wall contours at each attachment. No attachment drilling pattern is released.
+Fasten the cabinet to the van wall through the back slots with long screws or bolts and large washers. Drive vertical floor screws through the permanent tank base and the right floor strip. Pocket-screw the strip to the divider and right side directly behind the toe kick. Measure the van structure and account for wall contours at each attachment. No attachment drilling pattern is released.
 
 Import `concept/cabinet_stowed.step` or `concept/cabinet_deployed.step` into Fusion 360. They contain separate named solids in millimetres. In the STEP files, x increases right from the left edge, y increases from the front toward the wall, and z increases above the finished floor. Extended parts have negative y coordinates. The `_clearance.step` variants add component bounding boxes. STEP does not preserve a native Fusion parameter timeline. Edit [parameters.json](parameters.json), then rebuild with `.venv/bin/python build_concept.py` to regenerate the design.
 

@@ -59,6 +59,11 @@
       "solids": 1
     },
     {
+      "name": "right_floor_strip",
+      "valid": true,
+      "solids": 1
+    },
+    {
       "name": "toe_kick",
       "valid": true,
       "solids": 1
@@ -387,6 +392,7 @@
     "person_weight_lb": 200,
     "toe_kick_height": 3.0,
     "toe_kick_recess": 2.0,
+    "floor_strip_depth": 3.0,
     "water_entry_height": 24.0,
     "water_entry_from_wall": 3.0,
     "water_entry_diameter": 1.5,
@@ -395,15 +401,15 @@
     "requirements-cad.txt": "b3f7c814749c4a406287255b9f874edf242d43946e60c0134f470d0d9485f572",
     "cabinet/__init__.py": "1792d3a6991577eb6c8417e1d2729f924cb1383be7a5c9a5fa4f0df76e75195a",
     "cabinet/assembly.py": "01c0504e5186fd655fb74accd823943b4a2eb79eb742da11b433d055713718c8",
-    "cabinet/carcass.py": "59d6235a1b0bb3a1594363c1474a41856f8a4ce095a116997613cc8eb9ce974a",
-    "cabinet/checks.py": "3c4a8a47176a202536c044f3bc77230c85f4c26012d8b6e220a3f1df4239960b",
+    "cabinet/carcass.py": "0ef130b21d70bac32c1405405924a4542ece249b61573bcd7b1b50f02184f442",
+    "cabinet/checks.py": "119129603460fb53ae119a899f826e266e4330aacac21eea3c99d435e63aa077",
     "cabinet/dog_platform.py": "06a243245cb4e5ae879efa5ed62795309245188d9bd59ff2577cfe41bfb0afe3",
     "cabinet/drawers.py": "d364860518a6b838829690183f1654311c591281fc31ab1e58e52edf27c843f7",
-    "cabinet/drawings.py": "0bbd0bd5305172c218ca9eb67f8be85b795df98f1a3bda111a6809136a449e0a",
+    "cabinet/drawings.py": "2dcff8792a76f0a463d80e7e6507a0fb6cd73a8eb95692f2c04e2d5240b37d9b",
     "cabinet/fronts.py": "5ed39ebdabe2d6d90d72415a9c5d7627b55975972c5a9d4a70198307976fd638",
     "cabinet/hardware.py": "6daa16eee195876840a5989676500e4cf1877fc95e5d15488b81615a19503706",
     "cabinet/model.py": "bb543bf025e69f35b3dd710674e12c9e19150fcf103cbb9126954e9cc871c57c",
-    "cabinet/parameters.py": "618ec3846a4a2e7680cafa1de9bf87857e8c797a78acdb82d87001238c657de0",
+    "cabinet/parameters.py": "fb922b6b8e230a69731203dc9b229907e6d06ea32f2c415f06caabdc5ff69fdb",
     "cabinet/plumbing.py": "ad7ab7bb53817e86a9bcaf7f1593b9f9e46a694037fc4944244ed89cd89e7ca4",
     "cabinet/toilet.py": "3c1b49452d1847dcef661be759213357d18622867d6a490637400c1c6dcbde85",
     "cabinet/validation.py": "98bf1de9d07e8fcb1046281bc7a2d28990016b623a29abf7e80a6097a503e650",
@@ -717,9 +723,14 @@
       "id": "anchors",
       "title": "Vehicle attachment and load path",
       "status": "unknown",
-      "detail": "Back starts 18.94 in above floor. Use long screws or bolts with large washers through the back slots into wall structure. Both lower rails are structural only. Drive floor screws vertically into the subfloor. Confirm the cabinet attachment points, washer bearing, spacers, screw depth, concealed services and load capacity before drilling.",
+      "detail": "Back starts 18.94 in above floor. Use long screws or bolts with large washers through the back slots into wall structure. Both lower rails are structural only. Drive floor screws vertically through the permanent tank base and right floor strip. Pocket-screw the strip to the divider and right side. Strip to sled: 2.5 in. Check joint strength, washer bearing, spacers, screw depth, concealed services and load capacity before drilling.",
       "parts": [
-        "back"
+        "back",
+        "tank_base",
+        "right_floor_strip",
+        "divider",
+        "right_side",
+        "toilet_sled"
       ]
     },
     {

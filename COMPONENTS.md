@@ -19,7 +19,7 @@ The COMET has a DIN96 side cleanout, DIN61 top connection and a supplied 1 m hos
 
 Both lower rails brace the cabinet only. For wall attachment, use long screws or bolts through the back slots with large washers that bridge the ½″ slot width and bear on sound plywood. Confirm wall structure, rigid spacers and fastener length for stainless self-drilling pan-head screws or 1/4-20 bolts into rivet nuts.
 
-Drive separate screws vertically down into the subfloor. Confirm which fixed cabinet parts receive the screws, especially in the open-bottom toilet bay. Check subfloor material, thickness, screw penetration, concealed services and load capacity before drilling.
+Drive vertical subfloor screws through the permanent left tank base and the right floor strip. The 16″ × 3″ × ½″ strip sits directly behind the toe kick. Pocket-screw its ends to the divider and right side before installing the toilet sled. Test the jig and screw length on ½″ scrap to prevent tip breakout. Keep floor fasteners clear of the pockets and tank carrier. Check screw penetration, concealed services and load capacity before drilling.
 
 ## Upper storage drawers
 

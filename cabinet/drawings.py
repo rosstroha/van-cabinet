@@ -15,7 +15,10 @@ FRONT = {
     'countertop', 'tank_access_door', 'toilet_drawer_front',
     'drawer_1_front', 'drawer_2_front', 'upper_fixed_front', 'toe_kick', 'dog_front',
 }
-INTERIOR = {'divider', 'left_side', 'right_side', 'tank_base', 'toilet_sled', 'dog_deck', 'countertop'}
+INTERIOR = {
+    'divider', 'left_side', 'right_side', 'tank_base', 'right_floor_strip',
+    'toilet_sled', 'dog_deck', 'countertop',
+}
 
 
 def _preview_shape(model, part, deployed):

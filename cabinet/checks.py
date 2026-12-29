@@ -405,9 +405,11 @@ def _vehicle(p, shapes, bounds):
     yield _check('anchors', 'Vehicle attachment and load path', 'unknown',
                  f"Back starts {_in(bounds['back'].zmin)} above floor. Use long screws or bolts with large washers "
                  'through the back slots into wall structure. Both lower rails are structural only. '
-                 'Drive floor screws vertically into the subfloor. Confirm the cabinet attachment points, '
-                 'washer bearing, spacers, screw depth, concealed services and load capacity before drilling.',
-                 'back')
+                 'Drive floor screws vertically through the permanent tank base and right floor strip. '
+                 'Pocket-screw the strip to the divider and right side. '
+                 f"Strip to sled: {_in(bounds['toilet_sled'].zmin - bounds['right_floor_strip'].zmax)}. "
+                 'Check joint strength, washer bearing, spacers, screw depth, concealed services and load capacity before drilling.',
+                 'back', 'tank_base', 'right_floor_strip', 'divider', 'right_side', 'toilet_sled')
     extension = max(p['dog_travel'], p['toilet_travel']) * INCH
     yield _check('restraint', 'Aisle and travel restraint', 'unknown',
                  f'Allow {_in(extension)} beyond closed fronts plus operating space. Measure the bed, aisle and sliding door. '

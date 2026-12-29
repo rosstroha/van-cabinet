@@ -28,6 +28,9 @@ def build(model):
     notch = box(layout.divider_x - .01, kick_front - t, -.01, t + .02, t + .02, toe_height + .01)
     divider['shape'] = divider['shape'].cut(notch)
     model.add('tank_base', t, t, 0, p['left_clear'], kick_front - t - t, t)
+    strip_depth = p['floor_strip_depth']
+    model.add('right_floor_strip', layout.right_x, kick_front - t - strip_depth, 0,
+              layout.right_clear, strip_depth, t)
     model.add('toe_kick', t, kick_front - t, 0, inside_width, t, toe_height)
     model.add('countertop', 0, 0, layout.top_z, layout.width, layout.depth, p['top_thickness'], 'top')
 

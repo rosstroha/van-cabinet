@@ -33,6 +33,7 @@
   "person_weight_lb": 200,
   "toe_kick_height": 3.0,
   "toe_kick_recess": 2.0,
+  "floor_strip_depth": 3.0,
   "water_entry_height": 24.0,
   "water_entry_from_wall": 3.0,
   "water_entry_diameter": 1.5,
