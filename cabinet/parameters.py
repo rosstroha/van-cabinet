@@ -17,9 +17,9 @@ REQUIRED = (
     'hinge_lower_from_bottom_mm', 'hinge_upper_from_top_mm',
     'handle_width', 'handle_height', 'handle_edge_inset',
     'c_pillar_foot_depth', 'c_pillar_foot_height', 'c_pillar_foot_width', 'c_pillar_foot_clearance',
-    'toe_kick_height', 'toe_kick_recess', 'floor_strip_depth', 'back_bottom',
+    'toe_kick_height', 'toe_kick_sled_relief', 'toe_kick_recess', 'floor_strip_depth', 'back_bottom',
     'water_entry_height', 'water_entry_from_wall', 'water_entry_diameter',
-    'dog_depth', 'dog_deck_z', 'slide_length', 'slide_side_clearance', 'slide_height',
+    'toilet_sled_depth', 'dog_deck_z', 'slide_length', 'slide_side_clearance', 'slide_height',
     'drawer_joint_depth', 'drawer_cutter_diameter',
     'toilet_travel', 'dog_travel', 'dog_weight_lb', 'person_weight_lb',
 )
@@ -76,6 +76,9 @@ class Layout:
         self.top_z = self.height - p['top_thickness']
         self.kick_front = self.depth - p['toe_kick_recess']
         assert 0 < self.kick_front < self.carcass_front and p['toe_kick_height'] >= 3
+        self.kick_under_sled = p['toe_kick_height'] - p['toe_kick_sled_relief']
+        if self.kick_under_sled <= 0:
+            raise ValueError('Sled relief must leave a continuous toe kick.')
         if not 0 < p['floor_strip_depth'] <= self.kick_front - 2 * t:
             raise ValueError('Floor strip must fit between the divider rear edge and the toe kick.')
         assert p['back_bottom'] < self.top_z - 10, 'Back panel is too short for the mounting slots'
@@ -85,11 +88,11 @@ class Layout:
         self.right_face_x = seam_x + REVEAL
         self.right_face_width = self.width - REVEAL - self.right_face_x
 
-        self.deck_x = self.right_x + p['slide_side_clearance']
-        self.deck_width = self.right_clear - 2 * p['slide_side_clearance']
-        self.deck_depth = p['dog_depth']
-        self.deck_y = self.front - self.deck_depth
-        assert self.deck_width > 0, 'Slides leave no room for the dog platform or toilet drawer'
+        self.sled_x = self.right_x + p['slide_side_clearance']
+        self.sled_width = self.right_clear - 2 * p['slide_side_clearance']
+        self.sled_depth = p['toilet_sled_depth']
+        self.sled_y = self.front - self.sled_depth
+        assert self.sled_width > 0, 'Slides leave no room for the toilet drawer'
         assert p['toe_kick_height'] + DECK_THICKNESS + TOILET_SIZE[2] < p['dog_deck_z'], (
             'Toilet must clear dog platform'
         )

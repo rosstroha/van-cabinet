@@ -71,7 +71,7 @@ export const proposals = {
     rigidity: 'Edgewise boards resist vertical bending. Four separate spans depend on the end joints for resistance to racking.',
     machining: 'Cut two boards per bay. Ends butt against full-height sides and divider. Confirm dowel or screw placement in the thin edges.',
     mounting: 'The rear boards sit against the back panel. Check access to the mounting slots and clearance for bolts and washers.',
-    access: 'The front boards reduce the service opening. Checks use the outer 280 × 380 mm rim envelope, not the recessed bowl, front clips or faucet plumbing behind the drawers.',
+    access: 'The front boards reduce the service opening. Checks use the outer 280 × 380 mm rim envelope, not the recessed bowl, front clips or final faucet connection.',
   },
   structural: {
     name: 'Structural countertop',

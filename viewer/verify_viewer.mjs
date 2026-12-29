@@ -64,6 +64,84 @@ async function verifyDoor(model) {
   await page.click('#reset');
 }
 
+async function verifyDogShelf(model) {
+  await range('dog', 7.5);
+  const moving = [
+    'dog_edge_left', 'dog_edge_right', 'dog_sync_rod_installation_envelope',
+    'dog_lock_left_installation_envelope', 'dog_release_right_installation_envelope',
+  ];
+  const fixed = [
+    'dog_movento_left_installation_envelope', 'dog_latch_right_installation_envelope',
+    'toilet_sled', 'drawer_1_front',
+  ];
+  for (const name of [...moving, ...fixed]) {
+    const original = model.parts.find(entry => entry.name === name);
+    close((await part(name)).center[1], original.center[1] - (moving.includes(name) ? 7.5 : 0));
+  }
+
+  await page.locator('#dog').press('End');
+  await page.click('[data-check-id="dog-slides"]');
+  assert.ok((await part('dog_lock_right_installation_envelope')).highlighted);
+  assert.ok((await part('dog_movento_left_installation_envelope')).highlighted);
+  await settle();
+  await page.screenshot({ path: path.join(out, 'qa-dog-lock.png') });
+  await page.click('#reset');
+}
+
+async function verifyStorageTravel(model) {
+  const slider = page.getByRole('slider', { name: 'Storage drawers' });
+  await slider.press('Home');
+  await slider.press('ArrowRight');
+  assert.equal(await page.innerText('#drawers-value'), '0.25″');
+  assert.equal(await page.getAttribute('#stowed', 'aria-pressed'), 'false');
+
+  const travel = model.storageDrawers.preview_travel_inches;
+  await range('drawers', travel / 2);
+  for (const entry of model.parts) {
+    const moves = /^drawer_[12]_(front|inner_front|left|right|back|bottom)$/.test(entry.name);
+    const center = (await part(entry.name)).center;
+    close(center[1], entry.center[1] - (moves ? travel / 2 : 0));
+  }
+
+  await slider.press('End');
+  await settle();
+  await page.screenshot({ path: path.join(out, 'qa-storage-extended.png') });
+  for (const index of [1, 2]) {
+    const face = await part(`drawer_${index}_front`);
+    close(face.center[1] - face.size[1] / 2, model.parameters.front_overhang - travel);
+    const back = await part(`drawer_${index}_back`);
+    close(back.center[1] + back.size[1] / 2, model.parameters.front_overhang + face.size[1]);
+  }
+
+  await page.click('#stowed');
+  assert.equal(await slider.inputValue(), '0');
+  await page.click('#deployed');
+  assert.equal(Number(await slider.inputValue()), travel);
+  await slider.press('ArrowLeft');
+  assert.equal(await page.getAttribute('#deployed', 'aria-pressed'), 'false');
+  await page.click('#reset');
+}
+
+async function verifyWaterPassage(model) {
+  await page.uncheck('#envelopes');
+  await page.click('[data-check-id="water-passage"]');
+  const route = await part('water_passage_installation_envelope');
+  assert.ok(route.visible && route.highlighted);
+  const tank = await part('COMET_19L_reserved_envelope');
+  const sled = await part('toilet_sled');
+  const { water_entry_diameter, water_entry_height, water_entry_from_wall } = model.parameters;
+  close(route.center[1], model.dimensions[1] - water_entry_from_wall);
+  close(route.size[1], water_entry_diameter);
+  close(route.center[2] - route.size[2] / 2, water_entry_height - water_entry_diameter / 2);
+  assert.ok(route.center[1] - route.size[1] / 2 > tank.center[1] + tank.size[1] / 2);
+  assert.ok(water_entry_height + water_entry_diameter / 2 < sled.center[2] - sled.size[2] / 2);
+
+  await page.click('[data-view="rear"]');
+  await settle();
+  await page.screenshot({ path: path.join(out, 'qa-water-route.png') });
+  await page.click('#reset');
+}
+
 async function verifyInspection(model) {
   await page.selectOption('#section-axis', 'x');
   assert.equal((await part('right_side')).visible, false);
@@ -298,7 +376,14 @@ try{
  await page.locator('#stowed').click();const stowed=await state();assert.equal(stowed.toilet+stowed.dog,0);
  await page.locator('[data-view="top"]').click();await settle();assert.ok((await part('VA930_sink_reserved_envelope')).screen[0]<(await part('toilet_335_reserved_envelope')).screen[0],'Top view keeps sink on left');assert.equal(await page.locator('[data-view="top"]').getAttribute('aria-pressed'),'true');
  await page.locator('#reset').click();
- assert.deepEqual(await state(),{toilet:0,dog:0,door:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false,partCount:model.parts.length,selected:null});
+ await verifyDogShelf(model);
+ await verifyStorageTravel(model);
+ await verifyWaterPassage(model);
+ assert.deepEqual(await state(), {
+   toilet: 0, dog: 0, drawers: 0, door: 0, explode: 0,
+   fronts: true, top: true, envelopes: true, dimensions: false, labels: false,
+   partCount: model.parts.length, selected: null,
+ });
  await verifyDoor(model);
  for (const index of [1, 2]) {
    const name = `drawer_${index}_inner_front`;
@@ -310,7 +395,8 @@ try{
 
    close(inner.size[1], side.size[0]);
    close(inner.center[1] - inner.size[1] / 2, face.center[1] + face.size[1] / 2);
-   close(side.size[1], 305 / 25.4);
+   close(side.size[1], model.storageDrawers.preview_travel_inches);
+   close(back.center[1] - back.size[1] / 2 - inner.center[1] - inner.size[1] / 2, 14);
    close(back.center[1] + back.size[1] / 2 - inner.center[1] + inner.size[1] / 2, side.size[1]);
    await page.uncheck('#fronts');
    assert.equal((await part(overlay)).visible, false);
@@ -334,6 +420,11 @@ try{
    await page.click(`[data-check-id="catch-${index}"]`);
    const catchSpace = await part(`drawer_${index}_southco_installation_envelope`);
    assert.ok(catchSpace.visible && catchSpace.highlighted);
+   const cabinetBack = await part('back');
+   const catchRear = catchSpace.center[1] + catchSpace.size[1] / 2;
+   const insideBack = cabinetBack.center[1] - cabinetBack.size[1] / 2;
+   assert.ok(insideBack > catchRear, 'Latched catch must clear the back panel');
+   close(catchRear - catchSpace.size[1], back.center[1] + back.size[1] / 2);
    assert.equal((await part(runner)).highlighted, false);
    await page.click('[data-view="top"]');
    await settle();

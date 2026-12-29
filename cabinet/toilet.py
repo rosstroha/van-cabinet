@@ -1,6 +1,6 @@
 """Attached moving front, flat sled and reserved toilet volume."""
 from .fronts import handle_opening, vent
-from .hardware import add_slide_envelopes
+from .hardware import add_toilet_slides
 from .parameters import DECK_THICKNESS, REVEAL, TOILET_SIZE
 
 
@@ -18,12 +18,12 @@ def add_front(model):
 def add_sled(model):
     layout = model.layout
     z = model.p['toe_kick_height']
-    y = layout.deck_y
+    y = layout.sled_y
     model.add(
-        'toilet_sled', layout.deck_x, y, z,
-        layout.deck_width, layout.deck_depth, DECK_THICKNESS, moving='toilet',
+        'toilet_sled', layout.sled_x, y, z,
+        layout.sled_width, layout.sled_depth, DECK_THICKNESS, moving='toilet',
     )
-    add_slide_envelopes(model, 'toilet', z)
+    add_toilet_slides(model, z)
     x = layout.right_x + (layout.right_clear - TOILET_SIZE[0]) / 2
     model.envelope(
         'toilet_335_reserved_envelope', x, y, z + DECK_THICKNESS,

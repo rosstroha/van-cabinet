@@ -82,6 +82,7 @@ def viewer_payload(model, report):
     return dict(
         schemaVersion=1, modelRevision=model_revision(), units='inches',
         dimensions=list(model.layout.outer), parameters=model.p, engineering=report['engineering'],
+        storageDrawers=report['storage_drawers'],
         coordinates=dict(x='right', y='front toward wall', z='up', frontY=0), parts=records,
     )
 

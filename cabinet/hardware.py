@@ -4,7 +4,7 @@ import cadquery as cq
 from .model import MM
 
 
-SLIDE_CANDIDATE = 'KV 8908-16'
+TOILET_SLIDE = 'KV 8908-16'
 # Blum Concealed Hinges, pp. 2, 24 and 50. The 9 mm plate is a fit candidate.
 HINGE = 'Blum CLIP top 110° 71T3550'
 CUP_DIAMETER_MM = 35
@@ -78,13 +78,13 @@ def cut_mounting_slots(model, back):
             back['shape'] = back['shape'].cut(slot)
 
 
-def add_slide_envelopes(model, mechanism, z):
+def add_toilet_slides(model, z):
     p = model.p
     layout = model.layout
     width = p['slide_side_clearance']
     y = layout.front - p['slide_length']
     for side, x in (('left', layout.right_x), ('right', layout.width - layout.thickness - width)):
         model.envelope(
-            f'{mechanism}_slide_{side}_installation_envelope',
+            f'toilet_slide_{side}_installation_envelope',
             x, y, z, width, p['slide_length'], p['slide_height'], 'hardware',
         )

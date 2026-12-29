@@ -2,24 +2,31 @@
 <rect width="1000" height="660" fill="#f5f3ec"/>
 <g font-family="sans-serif" fill="#243337">
 <text x="50" y="38" font-size="22">Cabinet concept | 30 W x 18 D x 33 H inches</text>
-<rect x="77.0" y="498.0" width="406.0" height="42.0" fill="#d8bc91" stroke="#6c604f"/>
+<polygon points="77.0,540 77.0,498.0 269.5,498.0 269.5,499.75 472.5,499.75 472.5,498.0 483.0,498.0 483.0,540" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="70" y="78.0" width="420.0" height="10.5" fill="#334446" stroke="#6c604f"/>
 <rect x="70.875" y="89.375" width="183.75" height="407.75" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="256.375" y="289.75" width="232.75" height="207.375" fill="#d8bc91" stroke="#6c604f"/>
-<rect x="269.5" y="277.5" width="203.0" height="10.5" fill="#72999a" stroke="#6c604f"/>
-<rect x="256.375" y="245.125" width="232.75" height="43.75" fill="#72999a" stroke="#6c604f"/>
-<rect x="256.375" y="190.0" width="232.75" height="54.25" fill="#d8bc91" stroke="#6c604f"/>
+<rect x="265.06299212598424" y="260.0" width="211.8740157480315" height="10.5" fill="#72999a" stroke="#6c604f"/>
+<rect x="256.375" y="250.375" width="232.75" height="38.5" fill="#72999a" stroke="#6c604f"/>
+<rect x="256.375" y="190.0" width="232.75" height="59.5" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="256.375" y="134.0" width="232.75" height="54.25" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="256.375" y="89.375" width="232.75" height="42.875" fill="#d8bc91" stroke="#6c604f"/>
 <rect x="98.875" y="89.375" width="42.0" height="7.0" fill="#293537"/>
 <rect x="419.125" y="289.75" width="42.0" height="7.0" fill="#293537"/>
-<rect x="419.125" y="245.125" width="42.0" height="7.0" fill="#293537"/>
+<rect x="419.125" y="250.375" width="42.0" height="7.0" fill="#293537"/>
 <rect x="419.125" y="190.0" width="42.0" height="7.0" fill="#293537"/>
 <rect x="419.125" y="134.0" width="42.0" height="7.0" fill="#293537"/>
-<rect x="259.0" y="246.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
-<rect x="472.5" y="246.0" width="10.5" height="42.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
-<rect x="259.0" y="218.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
-<rect x="452.13385826771656" y="218.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="282.9763779527559" y="270.5" width="176.0472440944882" height="7.165354330708661" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="259.0" y="265.53937007874015" width="39.13385826771654" height="20.944881889763778" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="259.0" y="260.0" width="3.3070866141732287" height="5.539370078740141" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="265.06299212598424" y="270.5" width="17.913385826771652" height="7.165354330708661" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="262.3070866141732" y="260.0" width="2.755905511811023" height="17.66535433070866" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="443.86614173228344" y="265.53937007874015" width="39.13385826771654" height="20.944881889763778" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="479.6929133858268" y="260.0" width="3.3070866141732287" height="5.539370078740141" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="459.0236220472441" y="270.5" width="17.913385826771652" height="7.165354330708661" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="476.93700787401576" y="260.0" width="2.755905511811023" height="17.66535433070866" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="259.0" y="224.14566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<rect x="452.13385826771656" y="224.14566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="351.1574803149606" y="215.4984645669291" width="39.68503937007874" height="7.716535433070867" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="350.0" y="223.21499999999997" width="42" height="5.25" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="259.0" y="162.89566929133855" width="30.866141732283467" height="25.35433070866142" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
@@ -31,23 +38,25 @@
 <rect x="276.78" y="298.5" width="188.44" height="189.0" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="87.33464566929135" y="269.78897637795274" width="154.33070866141733" height="261.81102362204723" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <rect x="87.33464566929135" y="78.0" width="154.33070866141733" height="79.92125984251969" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
+<polyline points="490.0,515.5 208.25000000000003,515.5 203.96175011058173,515.2893317919086 199.7147984117944,514.6593560176414 195.5500453701173,513.6161396882842 191.5075998340273,512.1697295473688 187.6263927638626,510.3340553152405 183.9438023053924,508.12679553823637 180.49529381784052,505.56920733461976 177.31407832308855,502.68592167691145 174.43079266538024,499.5047061821595 171.87320446176363,496.0561976946076 169.66594468475944,492.3736072361374 167.8302704526312,488.4924001659727 166.38386031171586,484.4499546298827 165.34064398235864,480.2852015882056 164.71066820809136,476.0382498894183 164.5,471.75 164.5,236.18897637795283" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>
 <text x="555" y="100" font-size="17">LEFT DOOR: hinges on right at divider</text>
 <text x="555" y="128" font-size="17">Left clear bay: 12.5 in</text>
 <text x="555" y="156" font-size="17">Right clear bay: 16 in</text>
-<text x="555" y="184" font-size="17">Dog platform: 14.5 W x 15.5 D in</text>
-<text x="555" y="212" font-size="17">Dog platform face covers slide clearance</text>
-<text x="555" y="240" font-size="17">Storage: TANDEM 563H3050B + Southco C3-805</text>
+<text x="555" y="184" font-size="17">Dog deck: 15.13 W x 13.90 D in</text>
+<text x="555" y="212" font-size="17">Blum MOVENTO 763.3810S + 295H5700 lock</text>
+<text x="555" y="240" font-size="17">Storage: TANDEM 563H3810B + Southco C3-805</text>
 <text x="555" y="268" font-size="17">Toilet drawer front travels with sled</text>
-<text x="555" y="296" font-size="17">KV 8908-16 envelopes: 0.75 in sides, 16 in length</text>
-<text x="555" y="324" font-size="17">Both pull-outs: 16 in modeled travel</text>
+<text x="555" y="296" font-size="17">KV 8908-16: 0.75 in sides, 16 in length</text>
+<text x="555" y="324" font-size="17">Travel: toilet 16 in, dog 15 in</text>
 <text x="555" y="352" font-size="17">Slide geometry and seated support unverified</text>
 <text x="555" y="380" font-size="17">Toe kick: 3 H x 1.75 recess</text>
-<text x="555" y="408" font-size="17">Water entry: RIGHT, beside bed</text>
-<text x="555" y="436" font-size="17">C-pillar notch: left rear corner</text>
-<text x="555" y="464" font-size="17">18 in depth includes 0.25 in front overhang</text>
-<text x="555" y="492" font-size="17">Case: 0.5 in; faces: 0.75 in; top: 0.75 in</text>
-<text x="555" y="520" font-size="17">Inside door: 2 cups, dia 35 x 13 mm deep</text>
-<text x="555" y="548" font-size="17">Verify joints and hardware before cutting</text>
+<text x="555" y="408" font-size="17">Under sled: 14.5 W x 0.125 in relief</text>
+<text x="555" y="436" font-size="17">Right inlet: 2 in from wall, 1.75 in above floor</text>
+<text x="555" y="464" font-size="17">C-pillar notch: left rear corner</text>
+<text x="555" y="492" font-size="17">18 in depth includes 0.25 in front overhang</text>
+<text x="555" y="520" font-size="17">Case: 0.5 in; faces: 0.75 in; top: 0.75 in</text>
+<text x="555" y="548" font-size="17">Inside door: 2 cups, dia 35 x 13 mm deep</text>
+<text x="555" y="576" font-size="17">Verify joints and hardware before cutting</text>
 <text x="65" y="602" font-size="16">Dashed outlines reserve component space. Load targets: dog 45 lb; seated person 200 lb.</text>
 <text x="65" y="630" font-size="16">Geometry checks do not establish physical fit, safe load capacity or mounting strength.</text>
 </g></svg>

@@ -31,7 +31,12 @@ def build(model):
     strip_depth = p['floor_strip_depth']
     model.add('right_floor_strip', layout.right_x, kick_front - t - strip_depth, 0,
               layout.right_clear, strip_depth, t)
-    model.add('toe_kick', t, kick_front - t, 0, inside_width, t, toe_height)
+    kick = model.add('toe_kick', t, kick_front - t, 0, inside_width, t, toe_height)
+    relief = box(
+        layout.sled_x, kick_front - t, layout.kick_under_sled,
+        layout.sled_width, t, p['toe_kick_sled_relief'],
+    )
+    kick['shape'] = kick['shape'].cut(relief)
     model.add('countertop', 0, 0, layout.top_z, layout.width, layout.depth, p['top_thickness'], 'top')
 
     rail_height = 2.5

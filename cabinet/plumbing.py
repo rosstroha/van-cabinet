@@ -47,7 +47,7 @@ def add_components(model):
     carrier = model.add('tank_carrier', t + .25, 2.75, t, clear - .5, 7.25, .1, 'hardware', panel=False)
     width = 280 / MM
     x = t + (clear - width) / 2
-    model.envelope(
+    tank = model.envelope(
         'COMET_19L_reserved_envelope', x, 3, t + carrier['dims'][2],
         width, 170 / MM, 475 / MM, 'tank',
     )
@@ -56,10 +56,45 @@ def add_components(model):
         width, 380 / MM, 145 / MM, 'sink',
     )
     _cut_sink_opening(model, sink)
+    _water_clearance(model, tank)
+
+
+def _water_clearance(model, tank):
+    """Reserve the full bore diameter under the sled and up behind the lifted tank."""
+    p = model.p
+    y = p['water_entry_from_wall']
+    z = p['water_entry_height']
+    radius = p['water_entry_diameter'] / 2
+    riser = tank['origin'][0] + tank['dims'][0] / 2
+    top = p['toe_kick_height'] + tank['dims'][2]
+    bend = p['left_clear'] / 4
+    width = model.layout.width
+
+    # The bend is illustrative. The hose and its minimum bend radius are unknown.
+    path = (
+        cq.Workplane('XZ', origin=(0, y * MM, 0))
+        .moveTo(width * MM, z * MM)
+        .lineTo((riser + bend) * MM, z * MM)
+        .tangentArcPoint((-bend * MM, bend * MM), relative=True)
+        .lineTo(riser * MM, top * MM)
+        .wire()
+        .val()
+    )
+    route = model.envelope(
+        'water_passage_installation_envelope', riser - radius, y - radius, z - radius,
+        width - riser + radius, 2 * radius, top - z + radius, 'hardware',
+    )
+    route['centerline'] = path
+    route['shape'] = (
+        cq.Workplane('YZ', origin=(width * MM, y * MM, z * MM))
+        .circle(radius * MM)
+        .sweep(path)
+        .val()
+    )
 
 
 def cut_water_passage(model):
-    # Bed is on the right when viewed from the front. Route behind the drawers.
+    # The bed adjoins the right side when viewed from the front.
     p = model.p
     for name in ('right_side', 'divider'):
         panel = model.part(name)

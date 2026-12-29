@@ -20,7 +20,7 @@ Update the website to reflect design changes anytime designs are updated.
 
 When changing a design component, review the surrounding design for affected components. Identify any related changes needed and confirm them with me before modifying those components.
 
-Use multiple agents for running commands which are verbose, when generating code, researching, fetching dimensions of components, etc.
+Use multiple agents for running commands, when generating code, researching, fetching dimensions of components, etc. If gemini/agy has adequate context, then delegate to one of those agents before using openai models.
 
 ## Cabinet Specs and Requirements
 

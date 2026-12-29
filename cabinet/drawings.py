@@ -1,12 +1,13 @@
 """Review drawings of the STEP solids with an illustrative sink cavity."""
 import cadquery as cq
 from matplotlib.figure import Figure
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
 from matplotlib.transforms import Affine2D
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 
-from .hardware import CUP_DEPTH_MM, CUP_DIAMETER_MM, SLIDE_CANDIDATE
+from . import dog_platform, drawers
+from .hardware import CUP_DEPTH_MM, CUP_DIAMETER_MM, TOILET_SLIDE
 from .model import COLORS, MM, box
 
 
@@ -17,7 +18,7 @@ FRONT = {
 }
 INTERIOR = {
     'divider', 'left_side', 'right_side', 'tank_base', 'right_floor_strip',
-    'toilet_sled', 'dog_deck', 'countertop',
+    'toilet_sled', 'dog_deck', 'dog_edge_left', 'dog_edge_right', 'countertop',
 }
 
 
@@ -105,6 +106,25 @@ def _perspective(model, output):
     fig.savefig(output / 'review.png', dpi=160, bbox_inches='tight')
 
 
+def _kick_outline(model):
+    layout = model.layout
+    left = layout.thickness
+    right = layout.width - left
+    top = model.p['toe_kick_height']
+    start = layout.sled_x
+    end = start + layout.sled_width
+
+    return [
+        (left, 0), (left, top), (start, top), (start, layout.kick_under_sled),
+        (end, layout.kick_under_sled), (end, top), (right, top), (right, 0),
+    ]
+
+
+def _water_profile(part):
+    points, _ = part['centerline'].sample(.2)
+    return [(point.x / MM, point.z / MM) for point in points]
+
+
 def _front_svg(model, output):
     p = model.p
     layout = model.layout
@@ -125,6 +145,10 @@ def _front_svg(model, output):
         fill = '#334446' if part['kind'] == 'top' else '#d8bc91'
         if part['moving'] == 'dog':
             fill = '#72999a'
+        if part['name'] == 'toe_kick':
+            points = ' '.join(f'{ox + x * scale},{oy - z * scale}' for x, z in _kick_outline(model))
+            svg.append(f'<polygon points="{points}" fill="{fill}" stroke="#6c604f"/>')
+            continue
         svg.append(
             f'<rect x="{ox + x * scale}" y="{oy - (z + h) * scale}" width="{w * scale}" '
             f'height="{h * scale}" fill="{fill}" stroke="#6c604f"/>'
@@ -135,6 +159,10 @@ def _front_svg(model, output):
             f'height="{h * scale}" fill="#293537"/>'
         )
     for part in model.env:
+        if part['name'] == 'water_passage_installation_envelope':
+            points = ' '.join(f'{ox + x * scale},{oy - z * scale}' for x, z in _water_profile(part))
+            svg.append(f'<polyline points="{points}" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>')
+            continue
         x, _, z = part['origin']
         w, _, h = part['dims']
         svg.append(
@@ -142,22 +170,21 @@ def _front_svg(model, output):
             f'height="{h * scale}" fill="none" stroke="#26758a" stroke-dasharray="5 4"/>'
         )
 
-    travel = f'Both pull-outs: {p["dog_travel"]:g} in modeled travel'
-    if p['toilet_travel'] != p['dog_travel']:
-        travel = f'Travel: toilet {p["toilet_travel"]:g} in, dog {p["dog_travel"]:g} in'
+    deck_width, deck_depth, _ = model.part('dog_deck')['dims']
     notes = [
         'LEFT DOOR: hinges on right at divider',
         f'Left clear bay: {p["left_clear"]:g} in',
         f'Right clear bay: {layout.right_clear:g} in',
-        f'Dog platform: {layout.deck_width:g} W x {layout.deck_depth:g} D in',
-        'Dog platform face covers slide clearance',
-        'Storage: TANDEM 563H3050B + Southco C3-805',
+        f'Dog deck: {deck_width:.2f} W x {deck_depth:.2f} D in',
+        f'{dog_platform.RUNNER} + {dog_platform.LOCK} lock',
+        f'Storage: TANDEM {drawers.RUNNER} + Southco C3-805',
         'Toilet drawer front travels with sled',
-        f'{SLIDE_CANDIDATE} envelopes: {p["slide_side_clearance"]:g} in sides, {p["slide_length"]:g} in length',
-        travel,
+        f'{TOILET_SLIDE}: {p["slide_side_clearance"]:g} in sides, {p["slide_length"]:g} in length',
+        f'Travel: toilet {p["toilet_travel"]:g} in, dog {p["dog_travel"]:g} in',
         'Slide geometry and seated support unverified',
         f'Toe kick: {p["toe_kick_height"]:g} H x {p["toe_kick_recess"] - p["front_overhang"]:g} recess',
-        'Water entry: RIGHT, beside bed',
+        f'Under sled: {layout.sled_width:g} W x {p["toe_kick_sled_relief"]:g} in relief',
+        f'Right inlet: {p["water_entry_from_wall"]:g} in from wall, {p["water_entry_height"]:g} in above floor',
         'C-pillar notch: left rear corner',
         f'{depth:g} in depth includes {p["front_overhang"]:g} in front overhang',
         f'Case: {layout.thickness:g} in; faces: {layout.front_thickness:g} in; top: {p["top_thickness"]:g} in',
@@ -184,9 +211,18 @@ def _interior_labels(ax, model):
     for part in model.env:
         x, _, z = part['origin']
         width, _, height = part['dims']
+        if part['name'] == 'water_passage_installation_envelope':
+            ax.plot(*zip(*_water_profile(part)), color='#26758a', linestyle='--', zorder=1)
+            ax.text(model.layout.right_center, model.p['water_entry_height'] + .2,
+                    'Water line below sled', ha='center', fontsize=9)
+            continue
         if part['name'].startswith('drawer_'):
             if '_tandem_' in part['name']:
                 ax.add_patch(Rectangle((x, z), width, 14 / MM, facecolor='#6aa8b2', edgecolor='#2d6773'))
+            continue
+        if part['name'].startswith('dog_'):
+            if '_movento_' in part['name']:
+                ax.add_patch(Rectangle((x, z), width, 16 / MM, facecolor='#6aa8b2', edgecolor='#2d6773'))
             continue
         ax.add_patch(Rectangle((x, z), width, height, facecolor='#6aa8b2', edgecolor='#2d6773', alpha=.5))
         if part['kind'] == 'hardware':
@@ -197,13 +233,15 @@ def _interior_labels(ax, model):
             ax.text(x + width / 2, z + height / 2, labels[part['kind']], ha='center', va='center', fontsize=10)
 
     layout = model.layout
+    width, depth, _ = model.part('dog_deck')['dims']
     ax.text(
-        layout.right_center, model.p['dog_deck_z'] + 1.5,
-        f'{layout.deck_width:g} x {layout.deck_depth:g} in dog deck', ha='center', fontsize=10,
+        layout.right_center, model.p['dog_deck_z'] + 1.1,
+        f'{width:.2f} x {depth:.2f} in dog deck', ha='center', fontsize=10,
     )
     for index in (1, 2):
         side = model.part(f'drawer_{index}_left')
-        ax.text(layout.right_center, side['origin'][2] + 1, 'TANDEM undermounts', ha='center', fontsize=9)
+        ax.text(layout.right_center, side['origin'][2] + 1,
+                f'{side["dims"][1]:g} in TANDEM drawers', ha='center', fontsize=9)
 
 
 def _front_details(ax, model):
@@ -249,7 +287,12 @@ def _layout(model, output):
             fill = '#b79561' if inside or name == 'dog_deck' else '#cfb080'
             if part['kind'] == 'top':
                 fill = '#263638'
-            ax.add_patch(Rectangle((x, z), w, h, facecolor=fill, edgecolor='#69583e', linewidth=.7))
+            if name == 'toe_kick':
+                panel = Polygon(_kick_outline(model))
+            else:
+                panel = Rectangle((x, z), w, h)
+            panel.set(facecolor=fill, edgecolor='#69583e', linewidth=.7)
+            ax.add_patch(panel)
             if not inside and name in model.handles:
                 hx, hz, hw, hh = model.handles[name]
                 ax.add_patch(Rectangle((hx, hz), hw, hh, facecolor='#293537', edgecolor='none'))

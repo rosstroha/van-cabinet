@@ -5,15 +5,15 @@ SCOPES = ('structure', 'pullouts', 'door', 'plumbing', 'drawers')
 # Only narrow inputs whose interfaces are known. Shared datums, fronts, hardware,
 # carcass and validation code, and any new input invalidate every scope by default.
 # File changes cover the whole module: e.g. drawers.py also places faces beside
-# the door and dog deck, runners on the divider and catches near the water line.
+# the door and dog deck, runners on the divider and catches near wall anchors.
 _INPUTS = {
-    ('structure', 'pullouts'): ('dog_weight_lb', 'person_weight_lb', 'dog_depth'),
+    ('structure', 'pullouts'): ('dog_weight_lb', 'person_weight_lb', 'toilet_sled_depth'),
     ('structure', 'pullouts', 'door'): (
         'toilet_travel', 'dog_travel', 'cabinet/toilet.py', 'slide_length',
         'slide_side_clearance', 'decision:Toilet support concept',
     ),
     ('structure', 'pullouts', 'door', 'drawers'): (
-        'dog_deck_z', 'slide_height', 'cabinet/dog_platform.py',
+        'dog_deck_z', 'slide_height', 'cabinet/dog_platform.py', 'decision:Dog platform',
         'handle_width', 'handle_height', 'handle_edge_inset',
     ),
     ('structure', 'door', 'plumbing'): (
@@ -54,13 +54,13 @@ _CHECKS = {
         'assembly', 'anchors', 'motion', 'running-clearance', 'sink-template',
         'cnc-stock', 'cnc-back', 'cnc-bores', 'cnc-pulls', 'pillar',
     },
-    'pullouts': _SLIDES | _LOADS | {
+    'pullouts': _SLIDES | _LOADS | _WATER | {
         'anchors', 'motion', 'running-clearance', 'access-door', 'cnc-vents', 'cnc-pulls',
     },
     'door': _ACCESS | _SLIDES | {'hinge-cups', 'motion', 'cnc-vents', 'cnc-pulls'},
-    'plumbing': _ACCESS | _WATER | {'hinge-cups', 'pillar', 'catch-1', 'catch-2'},
+    'plumbing': _ACCESS | _WATER | {'hinge-cups', 'pillar', 'motion', 'running-clearance', 'toilet-slides'},
     'drawers': _STORAGE | _WATER | {
-        'access-door', 'motion', 'dog-slides', 'cnc-pulls', 'cnc-back',
+        'access-door', 'motion', 'dog-slides', 'cnc-pulls', 'cnc-back', 'anchors',
     },
 }
 

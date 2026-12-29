@@ -1,19 +1,25 @@
 """Storage drawers with separate overlay faces and captured bottoms."""
 import cadquery as cq
 
+from . import dog_platform
 from .fronts import handle_opening
 from .model import MM, box
 from .parameters import REVEAL
 
-# Blum TANDEM plus BLUMOTION 563H3050B, US catalog pp. 11, 14–15.
-# Use factory metric dimensions rather than the rounded inch equivalents.
-BOX_LENGTH = 305 / MM
+# Blum TANDEM plus BLUMOTION, US catalog pp. 11, 14–15.
+RUNNER = '563H3810B'
+BOX_LENGTH = 381 / MM
 INSIDE_DEDUCTION = 42 / MM
 BOTTOM_RECESS = 13 / MM
 LOWER_CLEARANCE = 14 / MM
 NOTCH_WIDTH = 35 / MM
-RUNNER_LENGTH = 319 / MM
+RUNNER_LENGTH = 395 / MM
+MIN_INSIDE_DEPTH = 404 / MM
 SETBACK = 3 / MM
+
+# Southco J-C3-8, fixed holes: 15.7 mm from the closed drawer back to
+# the screws, then 28 - 8 mm to the housing end. Round 35.7 mm up.
+CATCH_DEPTH = 36 / MM
 
 
 def _runner_prep(inner_front, back, bottom, inside_left, inside_right):
@@ -57,17 +63,16 @@ def _rear_catch(model, name, rear, index):
     """Clearance only: the fixed catch and keeper share one latched volume."""
     layout = model.layout
     center = layout.right_center
-    # Center the block between the 1″-pitch mounting slots, below the water
-    # passage for the lower drawer and above it for the upper drawer.
+    # Center the block on the web between 1″-pitch mounting slots.
     block_thickness = .375
     slot_gap_center = model.p['back_bottom'] + 3.5 + 4 * (index - 1)
     shelf_top = slot_gap_center + block_thickness / 2
-    # Southco J-C3-8: 72 mm keeper, 7 mm frame setback, 13.7 mm body.
-    # Round up to 14 mm high and allow 45 mm behind the drawer for engagement.
+    # Keep the support 7 mm shy of the drawer back. The keeper screw
+    # centerline sits 7 mm above the support face per J-C3-8.
     model.envelope(
         f'{name}_southco_installation_envelope',
-        center - 36 / MM, rear - 45 / MM, shelf_top,
-        72 / MM, 45 / MM, 14 / MM, 'hardware',
+        center - 36 / MM, rear - CATCH_DEPTH, shelf_top,
+        72 / MM, CATCH_DEPTH, 14 / MM, 'hardware',
     )
     model.envelope(
         f'{name}_catch_support_installation_envelope',
@@ -115,10 +120,11 @@ def build(model):
     layout = model.layout
     upper_fixed_z = 29.125
     seam = 2 * REVEAL
-    bottom = 21.125
-    top = upper_fixed_z - seam
-    height = (top - bottom - seam) / 2
-    assert height > 0, 'Dog platform leaves no room for the drawer fronts'
+    bottom = dog_platform.FRONT_TOP + REVEAL
+    upper_height = 3.875
+    upper_bottom = upper_fixed_z - seam - upper_height
+    lower_height = upper_bottom - seam - bottom
+    assert lower_height > 0, 'Dog platform leaves no room for the lower drawer'
 
     slide_space = INSIDE_DEDUCTION / 2 - layout.thickness
     if not 12 <= layout.thickness * MM <= 16:
@@ -126,7 +132,8 @@ def build(model):
     x = layout.right_x + slide_space
     width = layout.right_clear - 2 * slide_space
 
-    for index, z in enumerate((bottom, bottom + height + seam), start=1):
+    openings = ((bottom, lower_height), (upper_bottom, upper_height))
+    for index, (z, height) in enumerate(openings, start=1):
         name = f'drawer_{index}'
         front = model.add(
             f'{name}_front', layout.right_face_x, layout.front, z,

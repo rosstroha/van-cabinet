@@ -8,8 +8,8 @@
   "max_width_inches": 30.125,
   "width_margin_inches": 0.125,
   "dog_deck_inches": [
-    14.5,
-    15.5,
+    15.133858267716535,
+    13.89763779527559,
     0.75
   ],
   "handle_openings": {
@@ -28,7 +28,7 @@
     ]
   },
   "dog_deck_stowed_front_y_inches": 1.0,
-  "drawer_front_height_inches": 3.875,
+  "drawer_front_height_inches": 4.25,
   "right_clear_inches": 16.0,
   "rear_gap_inches": 0,
   "c_pillar_depth_inches": 0.625,
@@ -95,6 +95,16 @@
     },
     {
       "name": "dog_deck",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_edge_left",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_edge_right",
       "valid": true,
       "solids": 1
     },
@@ -179,12 +189,47 @@
       "solids": 1
     },
     {
-      "name": "dog_slide_left_installation_envelope",
+      "name": "dog_sync_rod_installation_envelope",
       "valid": true,
       "solids": 1
     },
     {
-      "name": "dog_slide_right_installation_envelope",
+      "name": "dog_movento_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_latch_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_lock_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_release_left_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_movento_right_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_latch_right_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_lock_right_installation_envelope",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "dog_release_right_installation_envelope",
       "valid": true,
       "solids": 1
     },
@@ -252,6 +297,11 @@
       "name": "VA930_sink_reserved_envelope",
       "valid": true,
       "solids": 1
+    },
+    {
+      "name": "water_passage_installation_envelope",
+      "valid": true,
+      "solids": 1
     }
   ],
   "c_pillar_foot": {
@@ -295,14 +345,20 @@
   },
   "toe_kick_inches": {
     "height": 3.0,
-    "recess": 1.75
+    "recess": 1.75,
+    "sled_relief": {
+      "from_left_end": 13.75,
+      "width": 14.5,
+      "depth": 0.125,
+      "remaining_height": 2.875
+    }
   },
   "cabinet_has_feet": false,
   "carcass_floor_z_inches": 0,
   "water_entry": {
     "side": "right",
-    "height": 24.0,
-    "from_wall": 3.0,
+    "height": 1.75,
+    "from_wall": 2.0,
     "diameter": 1.5,
     "cuts": [
       {
@@ -322,18 +378,31 @@
   "dog_motion_stowed_intersections": [],
   "toilet_motion_stowed_intersections": [],
   "combined_motion_stowed_intersections": [],
-  "slide_envelope": {
+  "dog_platform": {
+    "runner": "Blum MOVENTO 763.3810S",
+    "shelf_lock": "295H5700",
+    "rod": "ZST.1089W",
+    "rod_cut_mm": 319.4,
+    "walking_height_inches": 20.0,
+    "preview_travel_inches": 15.0,
+    "runner_length_mm": 392,
+    "hardware_clearance_only": true,
+    "jumping_capacity_verified": false
+  },
+  "toilet_slide_envelope": {
     "candidate": "KV 8908-16",
     "side_clearance_inches": 0.75,
     "closed_length_inches": 16.0,
     "vertical_envelope_inches": 3.0,
     "toilet_travel_inches": 16.0,
-    "dog_travel_inches": 16.0,
     "fully_extended_length_inches": 32.0,
     "modeled_as_installation_clearance_not_hardware": true
   },
   "storage_drawers": {
-    "runner": "Blum TANDEM plus BLUMOTION 563H3050B",
+    "runner": "Blum TANDEM plus BLUMOTION 563H3810B",
+    "runner_length_mm": 395.0,
+    "preview_travel_inches": 15.0,
+    "usable_depth_mm": 355.6,
     "locking_devices": [
       "T51.1901 L",
       "T51.1901 R"
@@ -345,7 +414,8 @@
   },
   "component_intersections": [],
   "caveats": [
-    "KV 8908-16 envelopes show installation clearance only; rail members and their telescoping geometry are not modeled",
+    "KV 8908-16 and Blum MOVENTO 763.3810S envelopes omit telescoping geometry",
+    "Dog shelf lock and rod spaces do not verify release access, engagement, jumping loads or closed restraint.",
     "KV manufacturer prohibits use as a pull-out platform supporting human weight; toilet seated use is not approved by this hardware selection",
     "No human load rating or verification for seated use",
     "No travel lock, anchoring, door attachment fastener or structural load path is modeled",
@@ -379,40 +449,41 @@
     "c_pillar_foot_width": 6.0,
     "c_pillar_foot_clearance": 0.125,
     "left_clear": 12.5,
-    "dog_depth": 15.5,
-    "dog_deck_z": 18.0,
+    "toilet_sled_depth": 15.5,
+    "dog_deck_z": 19.25,
     "slide_length": 16.0,
     "slide_side_clearance": 0.75,
     "slide_height": 3.0,
     "drawer_joint_depth": 0.1875,
     "drawer_cutter_diameter": 0.25,
     "toilet_travel": 16.0,
-    "dog_travel": 16.0,
+    "dog_travel": 15.0,
     "dog_weight_lb": 45,
     "person_weight_lb": 200,
     "toe_kick_height": 3.0,
+    "toe_kick_sled_relief": 0.125,
     "toe_kick_recess": 2.0,
     "floor_strip_depth": 3.0,
-    "water_entry_height": 24.0,
-    "water_entry_from_wall": 3.0,
+    "water_entry_height": 1.75,
+    "water_entry_from_wall": 2.0,
     "water_entry_diameter": 1.5,
     "back_bottom": 18.94,
     "build_concept.py": "9c23c2100a21b8d2e180607c78e1b8327c7266042486e9ccb9054da79a988d09",
     "requirements-cad.txt": "b3f7c814749c4a406287255b9f874edf242d43946e60c0134f470d0d9485f572",
     "cabinet/__init__.py": "1792d3a6991577eb6c8417e1d2729f924cb1383be7a5c9a5fa4f0df76e75195a",
     "cabinet/assembly.py": "01c0504e5186fd655fb74accd823943b4a2eb79eb742da11b433d055713718c8",
-    "cabinet/carcass.py": "0ef130b21d70bac32c1405405924a4542ece249b61573bcd7b1b50f02184f442",
-    "cabinet/checks.py": "119129603460fb53ae119a899f826e266e4330aacac21eea3c99d435e63aa077",
-    "cabinet/dog_platform.py": "06a243245cb4e5ae879efa5ed62795309245188d9bd59ff2577cfe41bfb0afe3",
-    "cabinet/drawers.py": "d364860518a6b838829690183f1654311c591281fc31ab1e58e52edf27c843f7",
-    "cabinet/drawings.py": "2dcff8792a76f0a463d80e7e6507a0fb6cd73a8eb95692f2c04e2d5240b37d9b",
+    "cabinet/carcass.py": "4300148a9c5c6fc7d3ccb17ceff041aebcd69c0d538aa85e7a587dd464ec34ae",
+    "cabinet/checks.py": "696219c4d61897e1c6781c6e2373c986437deb6ab3d9e3dcb17c8fa5502b8635",
+    "cabinet/dog_platform.py": "ff7ccb25c4bcf6e785c3dadf631f08fe1c24edcd4bc0e3d8ab11e798145b720b",
+    "cabinet/drawers.py": "ca0221cad9770f51ae4b55e80d813545573673481da3b23d2a653e840b21747b",
+    "cabinet/drawings.py": "b44e53a9c006af285d138dd431e5ff22a99c949e91609739acc2050cd51759d8",
     "cabinet/fronts.py": "5ed39ebdabe2d6d90d72415a9c5d7627b55975972c5a9d4a70198307976fd638",
-    "cabinet/hardware.py": "6daa16eee195876840a5989676500e4cf1877fc95e5d15488b81615a19503706",
+    "cabinet/hardware.py": "7497a698dcce661313eb92217650b96a0e9e81e3e9fd68e45144a6ed85ad0ea9",
     "cabinet/model.py": "bb543bf025e69f35b3dd710674e12c9e19150fcf103cbb9126954e9cc871c57c",
-    "cabinet/parameters.py": "fb922b6b8e230a69731203dc9b229907e6d06ea32f2c415f06caabdc5ff69fdb",
-    "cabinet/plumbing.py": "ad7ab7bb53817e86a9bcaf7f1593b9f9e46a694037fc4944244ed89cd89e7ca4",
-    "cabinet/toilet.py": "3c1b49452d1847dcef661be759213357d18622867d6a490637400c1c6dcbde85",
-    "cabinet/validation.py": "98bf1de9d07e8fcb1046281bc7a2d28990016b623a29abf7e80a6097a503e650",
+    "cabinet/parameters.py": "48f6faaa34c3aab384f3964f704d9b8f61010719213bb06fa1f84a30ac6056fe",
+    "cabinet/plumbing.py": "4f6f101ca0450711e1c1d2945a8c14d515fe9df76aa3a0cce8f2e6ef30f4adb0",
+    "cabinet/toilet.py": "c0f6b4a8b5a874b3322ea3312396659f01ea6dd1e0e84d52e313ef6234903dac",
+    "cabinet/validation.py": "fe6bc1ceb052a63264c14c13fa4fc141ceb8d963583269a1392b02693291e60b",
     "cabinet/vehicle.py": "1aebbccb0b25b3b331a67bb331b2d8e97aff1990d2dc6d4a159cc78fccfa4eb1"
   },
   "engineering": [
@@ -420,12 +491,19 @@
       "id": "motion",
       "title": "Continuous pull-out paths and fixed fit",
       "status": "pass",
-      "detail": "Toilet 0 to 16 in, dog 0 to 16 in, independently. Includes fixed parts, hardware spaces and component boxes. Face contact is allowed. No positive-volume overlap. Telescoping members, lids and hinge arcs are absent.",
+      "detail": "Toilet 0 to 16 in, dog 0 to 15 in, independently. Includes fixed parts, hardware spaces and component boxes. Face contact is allowed. No positive-volume overlap. Telescoping members, lids and hinge arcs are absent.",
       "parts": [
         "toilet_drawer_front",
         "dog_deck",
+        "dog_edge_left",
+        "dog_edge_right",
         "dog_front",
         "toilet_sled",
+        "dog_sync_rod_installation_envelope",
+        "dog_lock_left_installation_envelope",
+        "dog_release_left_installation_envelope",
+        "dog_lock_right_installation_envelope",
+        "dog_release_right_installation_envelope",
         "toilet_335_reserved_envelope"
       ]
     },
@@ -433,7 +511,7 @@
       "id": "running-clearance",
       "title": "Pull-out running clearance",
       "status": "warning",
-      "detail": "Sled above toe kick: 0 in. Toilet below dog deck: 0.75 in. Seam between moving fronts: 0.0625 in. Dog front lip above deck: 2.3125 in. Toilet front above reserved toilet: 0.625 in. Deployed toilet rear clearance past the closed-front plane: -0.25 in. Check step access, lid swing, finish, slide play and deflection before use.",
+      "detail": "Sled above toe kick: 0.125 in across 14.5 in. Check sideways play at both notch shoulders. Toilet below dog deck: 2 in. Seam between moving fronts: 0.0625 in. Dog front lip above deck: 0.6875 in. Toilet front above reserved toilet: 0.625 in. Deployed toilet rear clearance past the closed-front plane: -0.25 in. Check step access, lid swing, finish, slide play and deflection before use.",
       "parts": [
         "toe_kick",
         "toilet_sled",
@@ -460,15 +538,49 @@
     },
     {
       "id": "dog-slides",
-      "title": "Dog slide installation",
+      "title": "Dog deck \u00b7 MOVENTO and pull-out shelf lock",
       "status": "warning",
-      "detail": "KV 8908-16 concept needs 0.75 \u00d7 16 \u00d7 3 in per side, 16 in nominal travel. Minimum reserved width 0.75 in, length 16 in, height 3 in. Clearance to rear stock 0.5 in. Deck edge offers 15.5 in length \u00d7 0.75 in height. Verify hole pattern, mounting faces, fastener access and moving rail sections.",
+      "detail": "Blum MOVENTO 763.3810S, 295H5700 open lock, ZST.1089W rod cut to 319.4 mm. Inside depth 417.5 mm, minimum 401 mm. Shelf 384.4 \u00d7 353 mm at 20 in. Runner space above toilet front: 0.2333 in. Shelf below pull: 0.1875 in. Gap to storage drawer face: 0.0625 in. Confirm both latches engage at full extension (15 in preview), side lever access, overlay attachment, clip and divider screw locations. Hardware shapes reserve space only.",
       "parts": [
-        "dog_slide_left_installation_envelope",
-        "dog_slide_right_installation_envelope",
         "dog_deck",
+        "dog_edge_left",
+        "dog_edge_right",
         "dog_front",
+        "dog_sync_rod_installation_envelope",
+        "dog_movento_left_installation_envelope",
+        "dog_latch_left_installation_envelope",
+        "dog_lock_left_installation_envelope",
+        "dog_release_left_installation_envelope",
+        "dog_movento_right_installation_envelope",
+        "dog_latch_right_installation_envelope",
+        "dog_lock_right_installation_envelope",
+        "dog_release_right_installation_envelope",
+        "right_side",
+        "divider",
         "back",
+        "drawer_1_front",
+        "toilet_drawer_front"
+      ]
+    },
+    {
+      "id": "dog-load",
+      "title": "Dog platform support",
+      "status": "unknown",
+      "detail": "Target: 45 lb dog plus the moving assembly. Blum rates MOVENTO 763 drawers at 125 lb static and 110 lb cycling on a 21 in test box. These ratings do not establish landing or push-off capacity. Verify deck, attachments and lock engagement before use. The open lock does not secure the shelf for driving.",
+      "parts": [
+        "dog_deck",
+        "dog_edge_left",
+        "dog_edge_right",
+        "dog_front",
+        "dog_sync_rod_installation_envelope",
+        "dog_movento_left_installation_envelope",
+        "dog_latch_left_installation_envelope",
+        "dog_lock_left_installation_envelope",
+        "dog_release_left_installation_envelope",
+        "dog_movento_right_installation_envelope",
+        "dog_latch_right_installation_envelope",
+        "dog_lock_right_installation_envelope",
+        "dog_release_right_installation_envelope",
         "divider",
         "right_side"
       ]
@@ -483,17 +595,6 @@
         "toilet_335_reserved_envelope",
         "toilet_slide_left_installation_envelope",
         "toilet_slide_right_installation_envelope"
-      ]
-    },
-    {
-      "id": "dog-load",
-      "title": "Dog platform support",
-      "status": "unknown",
-      "detail": "Verify the 45 lb target plus jumping loads, deck joints, slide attachments and positive open lock before use.",
-      "parts": [
-        "dog_deck",
-        "dog_slide_left_installation_envelope",
-        "dog_slide_right_installation_envelope"
       ]
     },
     {
@@ -517,7 +618,8 @@
         "toilet_drawer_front",
         "dog_front",
         "toilet_slide_left_installation_envelope",
-        "dog_slide_left_installation_envelope"
+        "dog_movento_left_installation_envelope",
+        "dog_latch_left_installation_envelope"
       ]
     },
     {
@@ -561,13 +663,14 @@
       "id": "water-passage",
       "title": "Bed-side water passage",
       "status": "warning",
-      "detail": "1.5 in straight bore through right side and divider, 1.2421 in behind drawer boxes. Nearest drawer hardware space: 2.6 mm away. Measure bed structure, hose OD, grommets, chafe protection and bends. No bed hole or route to the faucet is modeled.",
+      "detail": "1.5 in bores through right side and divider, 2 in from wall and 1.75 in above floor. Full-diameter route 0.5 in below sled, 0.25 in ahead of rear brace and 0.25 in behind tank. Verify bed framing and services, grommets, hose bends, clamps and loaded sled deflection. Bed hole and faucet connection pending.",
       "parts": [
+        "water_passage_installation_envelope",
         "right_side",
         "divider",
-        "drawer_1_back",
-        "drawer_2_back",
-        "drawer_1_southco_installation_envelope"
+        "toilet_sled",
+        "lower_structural_rail_right",
+        "COMET_19L_reserved_envelope"
       ]
     },
     {
@@ -603,7 +706,7 @@
       "id": "cnc-bores",
       "title": "Water holes: remaining stock",
       "status": "warning",
-      "detail": "Minimum cut-to-outline 1.75 in. Smallest rounded diameter 1.5 in. Confirm cutter diameter, reach through 0.5 in stock and tear-out on a coupon.",
+      "detail": "Minimum cut-to-outline 0.75 in. Smallest rounded diameter 1.5 in. Confirm cutter diameter, reach through 0.5 in stock and tear-out on a coupon.",
       "parts": [
         "right_side",
         "divider"
@@ -613,13 +716,14 @@
       "id": "cnc-pulls",
       "title": "Finger pulls and square notches",
       "status": "warning",
-      "detail": "Inset 2 in from the left on the access door and right on pull-outs. Minimum opposite edge 8.125 in. Gross depth below pull 2.625 in. Inside radius 0.25 in. Plan cutter relief or hand finishing at square toe-kick and pillar notches.",
+      "detail": "Inset 2 in from the left on the access door and right on pull-outs. Minimum opposite edge 8.125 in. Gross depth below pull 2.25 in. Inside radius 0.25 in. Plan cutter relief or hand finishing at square toe-kick and pillar notches.",
       "parts": [
         "tank_access_door",
         "toilet_drawer_front",
         "dog_front",
         "drawer_1_front",
         "drawer_2_front",
+        "toe_kick",
         "divider",
         "left_side",
         "right_side",
@@ -628,9 +732,9 @@
     },
     {
       "id": "drawer-1",
-      "title": "Drawer 1 \u00b7 Blum TANDEM 563H3050B",
+      "title": "Drawer 1 \u00b7 Blum TANDEM 563H3810B",
       "status": "warning",
-      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Inner front 12.7 mm, usable depth 279.6 mm. Estimated T51.1901 offset from the inner front\u2019s inside surface: +3.4 mm (positive toward the back). Trial-fit the clips and runners before cutting front reliefs or drilling. Verify the overlay attachment.",
+      "detail": "Inside depth 417.5 mm, minimum 404 mm. Inside width 364.4 mm, box length 381 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Inner front 12.7 mm, usable depth 355.6 mm. Estimated T51.1901 offset from the inner front\u2019s inside surface: +3.4 mm (positive toward the back). Trial-fit the clips and runners before cutting front reliefs or drilling. Verify the overlay attachment.",
       "parts": [
         "drawer_1_tandem_left_installation_envelope",
         "drawer_1_tandem_right_installation_envelope",
@@ -646,7 +750,7 @@
       "id": "catch-1",
       "title": "Drawer 1 \u00b7 Southco C3-805",
       "status": "unknown",
-      "detail": "Rear catch and support spaces only. Confirm support strength, screw purchase and keeper alignment. Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. The runner clips secure the box to the slides, not the drawer closed.",
+      "detail": "38.1 mm behind box. The 36 mm latched envelope leaves 2.1 mm to the back. Keep anchor heads and washers clear. Confirm support strength, screw purchase and keeper alignment. Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. The runner clips secure the box to the slides, not the drawer closed.",
       "parts": [
         "drawer_1_southco_installation_envelope",
         "drawer_1_catch_support_installation_envelope",
@@ -656,9 +760,9 @@
     },
     {
       "id": "drawer-2",
-      "title": "Drawer 2 \u00b7 Blum TANDEM 563H3050B",
+      "title": "Drawer 2 \u00b7 Blum TANDEM 563H3810B",
       "status": "warning",
-      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Inner front 12.7 mm, usable depth 279.6 mm. Estimated T51.1901 offset from the inner front\u2019s inside surface: +3.4 mm (positive toward the back). Trial-fit the clips and runners before cutting front reliefs or drilling. Verify the overlay attachment.",
+      "detail": "Inside depth 417.5 mm, minimum 404 mm. Inside width 364.4 mm, box length 381 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Inner front 12.7 mm, usable depth 355.6 mm. Estimated T51.1901 offset from the inner front\u2019s inside surface: +3.4 mm (positive toward the back). Trial-fit the clips and runners before cutting front reliefs or drilling. Verify the overlay attachment.",
       "parts": [
         "drawer_2_tandem_left_installation_envelope",
         "drawer_2_tandem_right_installation_envelope",
@@ -674,7 +778,7 @@
       "id": "catch-2",
       "title": "Drawer 2 \u00b7 Southco C3-805",
       "status": "unknown",
-      "detail": "Rear catch and support spaces only. Confirm support strength, screw purchase and keeper alignment. Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. The runner clips secure the box to the slides, not the drawer closed.",
+      "detail": "38.1 mm behind box. The 36 mm latched envelope leaves 2.1 mm to the back. Keep anchor heads and washers clear. Confirm support strength, screw purchase and keeper alignment. Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. The runner clips secure the box to the slides, not the drawer closed.",
       "parts": [
         "drawer_2_southco_installation_envelope",
         "drawer_2_catch_support_installation_envelope",

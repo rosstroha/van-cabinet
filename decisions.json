@@ -26,8 +26,18 @@
   },
   {
     "status": "Decision",
+    "title": "Toe kick under toilet sled",
+    "detail": "Keep the 3″ toe kick full height except under the 14½″ sled. Lower that span by ⅛″ to 2⅞″. Check deflection and lateral play against the finished notch. Keep toilet position and travel unchanged."
+  },
+  {
+    "status": "Decision",
     "title": "Front overhang",
-    "detail": "Keep the 30 × 18″ top flush at the sides. Recess the closed fronts and both pull-outs ¼″. Keep the toe kick, sink, plumbing and lower structural rails fixed."
+    "detail": "Keep the 30 × 18″ top flush at the sides. Recess the closed fronts and both pull-outs ¼″. Keep the toe kick, sink and lower structural rails fixed."
+  },
+  {
+    "status": "Decision",
+    "title": "Bed-side water passage",
+    "detail": "Center aligned 1½″ bores in the right side and divider 2″ from the rear wall and 1¾″ above the floor. Route below the sled and up behind the tank. Confirm bed structure, concealed services, hose bends, chafe protection and clearance under load before drilling."
   },
   {
     "status": "Decision",
@@ -36,8 +46,13 @@
   },
   {
     "status": "Decision",
+    "title": "Dog platform",
+    "detail": "Use 15″ Blum MOVENTO 763.3810S undermounts, a 295H5700 lock-open set and ZST.1089W rod. Keep the 384.4 × 353 mm deck ¾″ thick at 20″ walking height. Use a 2¾″ face and give the lower storage drawer the extra ⅜″. No leg or brace. Verify release access, jumping loads and closed restraint separately."
+  },
+  {
+    "status": "Decision",
     "title": "Storage drawer construction",
-    "detail": "Use separate ¾″ overlay faces and ½″ inner fronts matching the drawer sides. Rabbet both ends of the sides and capture the bottoms. Keep the 305 mm boxes, 12″ Blum TANDEM plus BLUMOTION runners and concealed Southco catches. Verify clip fit, face attachment, soft-close engagement and loaded retention."
+    "detail": "Use separate ¾″ overlay faces and ½″ inner fronts matching the drawer sides. Rabbet both ends of the sides and capture the bottoms. Use 381 mm boxes on 15″ Blum TANDEM 563H3810B runners with BLUMOTION. Reserve 36 mm for each Southco C3-805 and 31.1 mm for its support. Verify the 2.1 mm rear margin, anchor locations, clips, face attachment, soft-close engagement and loaded retention."
   },
   {
     "status": "Decision",

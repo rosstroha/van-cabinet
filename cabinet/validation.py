@@ -1,7 +1,8 @@
 """Solid validity, stock, installed clearances and sampled motion checks."""
 from itertools import combinations, product
 
-from .hardware import HINGE, SLIDE_CANDIDATE, hinge_cup_layout
+from . import dog_platform, drawers
+from .hardware import HINGE, TOILET_SLIDE, hinge_cup_layout
 from .model import MM, VOLUME_TOLERANCE
 from .parameters import MAX_WIDTH
 from .vehicle import pillar_foot
@@ -57,24 +58,29 @@ def _combined_clashes(model):
         travel = {
             'toilet': fraction * model.p['toilet_travel'],
             'dog': fraction * model.p['dog_travel'],
+            'drawers': fraction * drawers.BOX_LENGTH,
             '': 0,
         }
         shapes = []
         for part in model.parts + model.env:
-            distance = travel[part['moving']]
+            # The STEP assemblies keep storage closed. Sample the viewer stroke here.
+            storage = part['panel'] and part['name'].startswith('drawer_')
+            distance = travel['drawers' if storage else part['moving']]
             shape = part['shape']
             if distance:
                 shape = shape.translate((0, distance * MM, 0))
             shapes.append((part['name'], distance, shape))
 
         for (a, a_travel, left), (b, b_travel, right) in combinations(shapes, 2):
-            if not a_travel and not b_travel:
+            # Equal displacements preserve the stowed fit.
+            if a_travel == b_travel:
                 continue
             volume = _volume(left, right)
             if volume > VOLUME_TOLERANCE:
                 clashes.append(dict(
                     a=a, b=b, toilet_travel_inches=travel['toilet'],
-                    dog_travel_inches=travel['dog'], volume_in3=round(volume, 6),
+                    dog_travel_inches=travel['dog'], drawer_travel_inches=travel['drawers'],
+                    volume_in3=round(volume, 6),
                 ))
     return clashes
 
@@ -118,7 +124,7 @@ def validate(model):
             height_inches=p['handle_height'], edge_inset_inches=p['handle_edge_inset'],
             left_pull_parts=['tank_access_door'],
         ),
-        dog_deck_stowed_front_y_inches=round(layout.depth - (layout.deck_y + layout.deck_depth), 6),
+        dog_deck_stowed_front_y_inches=round(layout.depth - layout.front, 6),
         drawer_front_height_inches=round(model.part('drawer_1_front')['dims'][2], 6),
         right_clear_inches=layout.right_clear,
         rear_gap_inches=model.part('back')['origin'][1],
@@ -143,6 +149,12 @@ def validate(model):
         toe_kick_inches=dict(
             height=p['toe_kick_height'],
             recess=p['toe_kick_recess'] - p['front_overhang'],
+            sled_relief=dict(
+                from_left_end=layout.sled_x - layout.thickness,
+                width=layout.sled_width,
+                depth=p['toe_kick_sled_relief'],
+                remaining_height=layout.kick_under_sled,
+            ),
         ),
         cabinet_has_feet=False,
         carcass_floor_z_inches=0,
@@ -157,15 +169,25 @@ def validate(model):
         dog_motion_stowed_intersections=_motion_clashes(model, 'dog'),
         toilet_motion_stowed_intersections=_motion_clashes(model, 'toilet'),
         combined_motion_stowed_intersections=_combined_clashes(model),
-        slide_envelope=dict(
-            candidate=SLIDE_CANDIDATE, side_clearance_inches=p['slide_side_clearance'],
+        dog_platform=dict(
+            runner=dog_platform.RUNNER, shelf_lock=dog_platform.LOCK, rod=dog_platform.ROD,
+            rod_cut_mm=round((layout.right_clear - 2 * dog_platform.ROD_INSET) * MM, 3),
+            walking_height_inches=p['dog_deck_z'] + model.part('dog_deck')['dims'][2],
+            preview_travel_inches=p['dog_travel'], runner_length_mm=dog_platform.RUNNER_MM,
+            hardware_clearance_only=True, jumping_capacity_verified=False,
+        ),
+        toilet_slide_envelope=dict(
+            candidate=TOILET_SLIDE, side_clearance_inches=p['slide_side_clearance'],
             closed_length_inches=p['slide_length'], vertical_envelope_inches=p['slide_height'],
-            toilet_travel_inches=p['toilet_travel'], dog_travel_inches=p['dog_travel'],
+            toilet_travel_inches=p['toilet_travel'],
             fully_extended_length_inches=p['slide_length'] + p['toilet_travel'],
             modeled_as_installation_clearance_not_hardware=True,
         ),
         storage_drawers=dict(
-            runner='Blum TANDEM plus BLUMOTION 563H3050B',
+            runner=f'Blum TANDEM plus BLUMOTION {drawers.RUNNER}',
+            runner_length_mm=drawers.RUNNER_LENGTH * MM,
+            preview_travel_inches=drawers.BOX_LENGTH,
+            usable_depth_mm=round((drawers.BOX_LENGTH - 2 * layout.thickness) * MM, 3),
             locking_devices=['T51.1901 L', 'T51.1901 R'],
             catch='Southco C3-805',
             hardware_clearance_only=True,
@@ -174,7 +196,8 @@ def validate(model):
         ),
         component_intersections=_component_clashes(model),
         caveats=[
-            f'{SLIDE_CANDIDATE} envelopes show installation clearance only; rail members and their telescoping geometry are not modeled',
+            f'{TOILET_SLIDE} and {dog_platform.RUNNER} envelopes omit telescoping geometry',
+            'Dog shelf lock and rod spaces do not verify release access, engagement, jumping loads or closed restraint.',
             'KV manufacturer prohibits use as a pull-out platform supporting human weight; toilet seated use is not approved by this hardware selection',
             'No human load rating or verification for seated use',
             'No travel lock, anchoring, door attachment fastener or structural load path is modeled',
@@ -195,7 +218,7 @@ def clash_failures(report):
         ('Deployed part clashes', report['deployed_part_intersections']),
         ('Dog platform motion clashes', report['dog_motion_stowed_intersections']),
         ('Toilet drawer motion clashes', report['toilet_motion_stowed_intersections']),
-        ('Combined toilet and dog motion clashes', report['combined_motion_stowed_intersections']),
+        ('Combined toilet, dog and storage motion clashes', report['combined_motion_stowed_intersections']),
         ('C-pillar foot clearance clashes', report['c_pillar_foot']['intersections']),
     )
     failures = [label for label, clashes in checks if clashes]

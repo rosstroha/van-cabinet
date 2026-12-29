@@ -2,8 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMeasurement, createSection } from './inspection.js';
 const $=id=>document.getElementById(id), host=$('canvas-host'), status=$('loading'), controlsField=$('controls'), labelsLayer=$('labels-layer');
-const fields=Object.fromEntries(['toilet','dog','door','explode','fronts','top','envelopes','dimensions','labels'].map(id=>[id,$(id)]));
-const defaults = { toilet: 0, dog: 0, door: 0, explode: 0, fronts: true, top: true, envelopes: true, dimensions: false, labels: false };
+const extensions = ['toilet', 'dog', 'drawers'];
+const inchControls = [...extensions, 'explode'];
+const defaults = {
+  toilet: 0, dog: 0, drawers: 0, door: 0, explode: 0,
+  fronts: true, top: true, envelopes: true, dimensions: false, labels: false,
+};
+const fields = Object.fromEntries(Object.keys(defaults).map(id => [id, $(id)]));
 const state = { ...defaults };
 const checkColors = { pass: 0x087558, warning: 0xba590d, blocked: 0xc62f1c, unknown: 0x435f9c };
 let section, measurement;
@@ -35,9 +40,9 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const inch=v=>`${Number(v.toFixed(2))}″`, deg=v=>`${Number(v.toFixed(1))}°`, title=v=>v.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 function partTitle(name) {
   if (name === 'tank_access_door') return doorName;
-  if (name.startsWith('drawer_') && name.endsWith('_installation_envelope')) {
+  if (name.endsWith('_installation_envelope')) {
     return title(name.replace('_installation_envelope', ' clearance'))
-      .replace('Tandem', 'TANDEM').replace('Southco', 'Southco catch');
+      .replace('Tandem', 'TANDEM').replace('Southco', 'Southco catch').replace('Movento', 'MOVENTO');
   }
   return title(name);
 }
@@ -181,7 +186,14 @@ function addPart(part,index){
  leader.dataset.partLabel=part.name;
  labelLeaders.append(leader);
  recordLabelAnchors.set(label,{anchor,width:label.offsetWidth,height:label.offsetHeight});
- const record={part,group,mesh,edges,pivot,localBounds,direction,envelope,index,label,leader,isDoor,...hingeExtras};mesh.userData.record=record;records.push(record);
+ // Storage drawers move only in the preview. Their hardware envelopes stay fixed.
+ const extension = part.panel && part.name.startsWith('drawer_') ? 'drawers' : part.moving;
+ const record = {
+   part, group, mesh, edges, pivot, localBounds, direction, envelope, extension,
+   index, label, leader, isDoor, ...hingeExtras,
+ };
+ mesh.userData.record = record;
+ records.push(record);
  const option=document.createElement('option');option.value=String(index);option.textContent=partTitle(part.name);$('part-select').append(option);
 }
 function makePartLabel(part,name){
@@ -217,6 +229,14 @@ function select(record) {
     details.push(model.engineering.find(check => check.id === 'hinge-cups').detail);
   }
 
+  if (['right_side', 'divider', 'water_passage_installation_envelope'].includes(part.name)) {
+    const { water_entry_diameter, water_entry_height, water_entry_from_wall } = model.parameters;
+    details.push(
+      `Water passage · Ø${inch(water_entry_diameter)} centered ${inch(water_entry_height)} above the floor ` +
+      `and ${inch(water_entry_from_wall)} from the rear wall. Verify the bed side before drilling.`
+    );
+  }
+
   if (part.name === 'tank_base') {
     details.push('Permanent left floor mount. Keep vertical subfloor screws clear of the tank carrier.');
   }
@@ -233,8 +253,18 @@ function select(record) {
     details.push('Wall attachment · Long screws or bolts with large washers through the slots. Verify washer bearing and wall structure.');
   }
 
+  if (part.name === 'dog_deck' || part.name.startsWith('dog_movento_')) {
+    details.push('Blum MOVENTO 763.3810S · 15″ nominal extension. Drawer ratings do not cover jumping loads.');
+  }
+  if (part.name === 'dog_sync_rod_installation_envelope') {
+    details.push(`Blum ZST.1089W · Cut length ${(part.size[0] * 25.4).toFixed(1)} mm. Verify the finished opening.`);
+  }
+  if (/^dog_(lock|latch|release)_/.test(part.name)) {
+    details.push('Blum 295H5700 · Locks open on both sides at full extension. Lift either lever to release. Verify reach and engagement.');
+  }
+
   if (part.name === 'drawer_1_front' || part.name === 'drawer_2_front') {
-    details.push('Overlay face · Hide front panels to inspect the separate drawer box. Confirm attachment before drilling.');
+    details.push(`${inch(model.storageDrawers.usable_depth_mm / 25.4)} usable depth. Hide front panels to inspect the box. Confirm overlay attachment before drilling.`);
   }
 
   if (/^drawer_[12]_inner_front$/.test(part.name)) {
@@ -246,7 +276,8 @@ function select(record) {
     details.push('Blum TANDEM · 35 × 13 mm rear notches · Ø6 × 10 mm hook bores through the assembled joint.');
   }
   if (part.name.includes('_tandem_')) {
-    details.push('Blum TANDEM 563H3050B · 319 mm runner · T51.1901 clip mount unresolved. Trial-fit before drilling.');
+    const { runner, runner_length_mm } = model.storageDrawers;
+    details.push(`${runner} · ${runner_length_mm} mm runner · T51.1901 clip mount unresolved. Trial-fit before drilling.`);
   }
   if (part.name.includes('_southco_')) {
     details.push('Southco C3-805 · combined catch and keeper space. Verify soft-close engagement with a loaded drawer.');
@@ -304,7 +335,7 @@ function updateFocus() {
 }
 
 function sync() {
-  for (const key of ['toilet', 'dog', 'explode']) {
+  for (const key of inchControls) {
     fields[key].value = state[key];
     $(`${key}-value`).textContent = inch(state[key]);
   }
@@ -313,8 +344,8 @@ function sync() {
   for (const key of ['fronts', 'top', 'envelopes', 'dimensions', 'labels']) {
     fields[key].checked = state[key];
   }
-  const stowed = state.toilet === 0 && state.dog === 0 && state.door === 0;
-  const deployed = state.toilet === Number(fields.toilet.max) && state.dog === Number(fields.dog.max);
+  const stowed = state.door === 0 && extensions.every(key => state[key] === 0);
+  const deployed = extensions.every(key => state[key] === Number(fields[key].max));
   for (const [id, pressed] of [['stowed', stowed], ['deployed', deployed]]) {
     $(id).classList.toggle('active', pressed);
     $(id).setAttribute('aria-pressed', String(pressed));
@@ -332,8 +363,7 @@ function sync() {
     group.visible = isolated ? record === selected : record.highlighted || shown;
     group.position.copy(pivot).addScaledVector(direction, part.kind === 'pillar' ? 0 : state.explode);
     group.rotation.z = isDoor ? THREE.MathUtils.degToRad(state.door) : 0;
-    if (part.moving === 'toilet') group.position.y -= state.toilet;
-    if (part.moving === 'dog') group.position.y -= state.dog;
+    if (record.extension) group.position.y -= state[record.extension];
     if (isDoor && state.door > 0) updateDoorSwingArc(record, state.door);
   }
 
@@ -562,11 +592,12 @@ function wireControls() {
     });
   }
   $('stowed').addEventListener('click', () => {
-    Object.assign(state, { toilet: 0, dog: 0, door: 0 });
+    for (const key of extensions) state[key] = 0;
+    state.door = 0;
     updateGeometry();
   });
   $('deployed').addEventListener('click', () => {
-    Object.assign(state, { toilet: Number(fields.toilet.max), dog: Number(fields.dog.max) });
+    for (const key of extensions) state[key] = Number(fields[key].max);
     updateGeometry();
   });
   $('reset').addEventListener('click', () => {
@@ -636,7 +667,9 @@ async function init(){try{
  const grid=new THREE.GridHelper(140,28,0xc6ccbd,0xd9dcd1);grid.rotation.x=Math.PI/2;grid.position.set(15,0,-.1);grid.material.transparent=true;grid.material.opacity=.34;scene.add(grid);
  camera=new THREE.PerspectiveCamera(37,1,.1,500);camera.up.set(0,0,1);target=new THREE.Vector3();orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.08;orbit.minDistance=25;orbit.maxDistance=190;orbit.maxPolarAngle=Math.PI*.49;orbit.screenSpacePanning=true;
  model.parts.forEach(addPart);makeDimensions();const [w,d,h]=model.dimensions;$('width-value').textContent=inch(w);$('depth-value').textContent=inch(d);$('height-value').textContent=inch(h);
- if(Number.isFinite(model.parameters?.toilet_travel))fields.toilet.max=String(model.parameters.toilet_travel);if(Number.isFinite(model.parameters?.dog_travel))fields.dog.max=String(model.parameters.dog_travel);
+ fields.toilet.max = String(model.parameters.toilet_travel);
+ fields.dog.max = String(model.parameters.dog_travel);
+ fields.drawers.max = String(model.storageDrawers.preview_travel_inches);
  wireControls();sync();setView('iso');const observer=new ResizeObserver(resize);observer.observe(host);resize();window.addEventListener('resize',resize);controlsField.disabled=false;status.hidden=true;
  window.__cabinetViewer = Object.freeze({
    getState: () => ({ ...state, partCount: records.length, selected: selected?.part.name ?? null }),

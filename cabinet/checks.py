@@ -3,7 +3,8 @@ from itertools import combinations
 
 import cadquery as cq
 
-from .hardware import HINGE, NOMINAL_OVERLAY_MM, PLATE_HEIGHT_MM, hinge_cup_layout
+from . import dog_platform, drawers
+from .hardware import HINGE, NOMINAL_OVERLAY_MM, PLATE_HEIGHT_MM, TOILET_SLIDE, hinge_cup_layout
 
 
 INCH = 25.4  # Shapes and all internal lengths are in mm. Parameters are in inches.
@@ -103,7 +104,15 @@ def _motion(p, records, shapes, bounds):
                  'blocked' if collisions else 'unknown' if unresolved else 'pass',
                  detail, *(affected or movers))
 
-    kick_gap = bounds['toilet_sled'].zmin - bounds['toe_kick'].zmax
+    # The full-height shoulders touch the sled's lateral limits. Measure only
+    # solid stock directly under the sled, excluding those vertical faces.
+    sled = bounds['toilet_sled']
+    kick = bounds['toe_kick']
+    under_sled = cq.Solid.makeBox(
+        sled.xlen, kick.ylen, kick.zlen, (sled.xmin, kick.ymin, kick.zmin),
+    )
+    stock = shapes['toe_kick'].intersect(under_sled)
+    kick_gap = sled.zmin - stock.BoundingBox().zmax
     headroom = bounds['dog_deck'].zmin - bounds[TOILET].zmax
     dog_front = bounds['dog_front']
     toilet_front = bounds['toilet_drawer_front']
@@ -113,56 +122,102 @@ def _motion(p, records, shapes, bounds):
     rear_clearance = bounds[TOILET].ymin + travel['toilet'] - toilet_front.ymax
     yield _check('running-clearance', 'Pull-out running clearance',
                  'blocked' if min(kick_gap, headroom, seam) < -EPS else 'warning',
-                 f'Sled above toe kick: {_in(kick_gap)}. Toilet below dog deck: {_in(headroom)}. '
+                 f'Sled above toe kick: {_in(kick_gap)} across {_in(sled.xlen)}. '
+                 'Check sideways play at both notch shoulders. '
+                 f'Toilet below dog deck: {_in(headroom)}. '
                  f'Seam between moving fronts: {_in(seam)}. Dog front lip above deck: {_in(lip)}. '
                  f'Toilet front above reserved toilet: {_in(front_rise)}. '
                  f'Deployed toilet rear clearance past the closed-front plane: {_in(rear_clearance)}. '
                  'Check step access, lid swing, finish, slide play and deflection before use.',
                  'toe_kick', 'toilet_sled', TOILET, 'dog_deck', 'dog_front', 'toilet_drawer_front')
 
-    for group, platform, front in [('toilet', 'toilet_sled', 'toilet_drawer_front'),
-                                   ('dog', 'dog_deck', 'dog_front')]:
-        sides = [f'{group}_slide_{side}_installation_envelope' for side in ('left', 'right')]
-        deck = bounds[platform]
-        left, right = (bounds[name] for name in sides)
-        gaps = (deck.xmin - bounds['divider'].xmax, bounds['right_side'].xmin - deck.xmax)
-        side = min(*gaps, left.xlen, right.xlen)
-        length = min(left.ylen, right.ylen)
-        height = min(left.zlen, right.zlen)
-        rear_stock = 'lower_structural_rail_right' if group == 'toilet' else 'back'
-        rear = min(left.ymin, right.ymin) - bounds[rear_stock].ymax
-        coverage = min(min(rail.ymax, deck.ymax) - max(rail.ymin, deck.ymin) for rail in (left, right))
-        fits = (side >= .75 * INCH - EPS and length >= 16 * INCH - EPS
-                and height >= 3 * INCH - EPS and travel[group] <= 16 * INCH + EPS)
-        # The whole hardware rectangle is a conservative proxy for moving
-        # members. The attached front advances with the rail, never through it.
-        obstructions = []
-        for name in sides:
-            rail = bounds[name]
-            corridor = cq.Solid.makeBox(rail.xlen, rail.ylen + travel[group], rail.zlen,
-                                        (rail.xmin, rail.ymin, rail.zmin))
-            obstructions.extend(_obstructions(corridor, shapes, bounds, (name, front)))
-        issue = ''
-        if obstructions:
-            issue = 'Review projected rail path at ' + ', '.join(dict.fromkeys(obstructions)) + '. '
-        yield _check(f'{group}-slides', f'{group.title()} slide installation',
-                     'warning' if fits else 'blocked',
-                     f'KV 8908-16 concept needs 0.75 × 16 × 3 in per side, 16 in nominal travel. '
-                     f'Minimum reserved width {_in(side)}, length {_in(length)}, height {_in(height)}. '
-                     f'Clearance to rear stock {_in(rear)}. '
-                     f'Deck edge offers {_in(coverage)} length × {_in(deck.zlen)} height. '
-                     f'{issue}Verify hole pattern, mounting faces, fastener access and moving rail sections.',
-                     *sides, platform, front, rear_stock, 'divider', 'right_side', *obstructions)
+    yield _toilet_slides(shapes, bounds, travel['toilet'])
+    yield from _dog_slides(p, bounds, travel['dog'])
 
     yield _check('seated-load', 'Seated toilet use restriction', 'warning',
                  'KV 8908-16 remains accepted for concept comparison. KV prohibits supporting a person on these slides. '
                  f"Do not sit on the pull-out. The {p['person_weight_lb']:g} lb target requires independent, verified support.",
                  'toilet_sled', TOILET, 'toilet_slide_left_installation_envelope',
                  'toilet_slide_right_installation_envelope')
-    yield _check('dog-load', 'Dog platform support', 'unknown',
-                 f"Verify the {p['dog_weight_lb']:g} lb target plus jumping loads, deck joints, "
-                 'slide attachments and positive open lock before use.',
-                 'dog_deck', 'dog_slide_left_installation_envelope', 'dog_slide_right_installation_envelope')
+
+
+def _toilet_slides(shapes, bounds, travel):
+    sides = ['toilet_slide_left_installation_envelope', 'toilet_slide_right_installation_envelope']
+    deck = bounds['toilet_sled']
+    left, right = (bounds[name] for name in sides)
+    gaps = (deck.xmin - bounds['divider'].xmax, bounds['right_side'].xmin - deck.xmax)
+    side = min(*gaps, left.xlen, right.xlen)
+    length = min(left.ylen, right.ylen)
+    height = min(left.zlen, right.zlen)
+    rear = min(left.ymin, right.ymin) - bounds['lower_structural_rail_right'].ymax
+    coverage = min(min(rail.ymax, deck.ymax) - max(rail.ymin, deck.ymin) for rail in (left, right))
+    fits = (side >= .75 * INCH - EPS and length >= 16 * INCH - EPS
+            and height >= 3 * INCH - EPS and travel <= 16 * INCH + EPS)
+
+    # The attached front advances with the rail, never through it.
+    obstructions = []
+    for name in sides:
+        rail = bounds[name]
+        corridor = cq.Solid.makeBox(rail.xlen, rail.ylen + travel, rail.zlen,
+                                    (rail.xmin, rail.ymin, rail.zmin))
+        obstructions.extend(_obstructions(corridor, shapes, bounds, (name, 'toilet_drawer_front')))
+    issue = ''
+    if obstructions:
+        issue = 'Review projected rail path at ' + ', '.join(dict.fromkeys(obstructions)) + '. '
+
+    return _check('toilet-slides', 'Toilet slide installation', 'warning' if fits else 'blocked',
+                  f'{TOILET_SLIDE} concept needs 0.75 × 16 × 3 in per side, 16 in nominal travel. '
+                  f'Minimum reserved width {_in(side)}, length {_in(length)}, height {_in(height)}. '
+                  f'Clearance to rear stock {_in(rear)}. '
+                  f'Deck edge offers {_in(coverage)} length × {_in(deck.zlen)} height. '
+                  f'{issue}Verify hole pattern, mounting faces, fastener access and moving rail sections.',
+                  *sides, 'toilet_sled', 'toilet_drawer_front', 'lower_structural_rail_right',
+                  'divider', 'right_side', *obstructions)
+
+
+def _dog_slides(p, bounds, travel):
+    deck = bounds['dog_deck']
+    face = bounds['dog_front']
+    opening = bounds['right_side'].xmin - bounds['divider'].xmax
+    depth = bounds['right_side'].ymax - bounds['back'].ymax
+    rod = bounds['dog_sync_rod_installation_envelope']
+    rails = [bounds[f'dog_movento_{side}_installation_envelope'] for side in ('left', 'right')]
+    bottom = min(rail.zmin for rail in rails)
+    front_gap = bottom - bounds['toilet_drawer_front'].zmax
+    pull_gap = face.zmax - p['handle_height'] * INCH - deck.zmax
+    upper_gap = bounds['drawer_1_front'].zmin - face.zmax
+    parts = [name for name in bounds if name.startswith('dog_')]
+
+    fits = (
+        212 <= opening <= 1176
+        and depth >= dog_platform.MIN_DEPTH_MM - EPS
+        and abs(travel - dog_platform.NOMINAL_MM) < EPS
+        and abs(deck.xlen - (opening - 22)) < EPS
+        and abs(deck.ylen - (dog_platform.NOMINAL_MM - 28)) < EPS
+        and 16 <= deck.zlen <= 25
+        and abs(rod.xlen - (opening - 87)) < EPS
+        and all(abs(rail.ylen - dog_platform.RUNNER_MM) < EPS for rail in rails)
+        and min(front_gap, upper_gap, pull_gap) > EPS
+    )
+    yield _check(
+        'dog-slides', 'Dog deck · MOVENTO and pull-out shelf lock', 'warning' if fits else 'blocked',
+        f'{dog_platform.RUNNER}, {dog_platform.LOCK} open lock, {dog_platform.ROD} rod cut to {rod.xlen:.1f} mm. '
+        f'Inside depth {depth:.1f} mm, minimum {dog_platform.MIN_DEPTH_MM} mm. '
+        f'Shelf {deck.xlen:.1f} × {deck.ylen:g} mm at {_in(deck.zmax)}. '
+        f'Runner space above toilet front: {_in(front_gap)}. Shelf below pull: {_in(pull_gap)}. '
+        f'Gap to storage drawer face: {_in(upper_gap)}. '
+        f'Confirm both latches engage at full extension ({_in(travel)} preview), side lever access, '
+        'overlay attachment, clip and divider screw locations. Hardware shapes reserve space only.',
+        *parts, 'right_side', 'divider', 'back', 'drawer_1_front', 'toilet_drawer_front',
+    )
+    yield _check(
+        'dog-load', 'Dog platform support', 'unknown',
+        f"Target: {p['dog_weight_lb']:g} lb dog plus the moving assembly. "
+        'Blum rates MOVENTO 763 drawers at 125 lb static and 110 lb cycling on a 21 in test box. '
+        'These ratings do not establish landing or push-off capacity. Verify deck, attachments and '
+        'lock engagement before use. The open lock does not secure the shelf for driving.',
+        *parts, 'divider', 'right_side',
+    )
 
 
 def _plumbing(p, shapes, bounds):
@@ -197,7 +252,8 @@ def _plumbing(p, shapes, bounds):
                  'Check the hinge arm against the tank path, plate screws against the opposite slides, '
                  '110° swing against adjacent fronts and positive latching before drilling.',
                  'tank_access_door', 'divider', TANK, 'toilet_drawer_front', 'dog_front',
-                 'toilet_slide_left_installation_envelope', 'dog_slide_left_installation_envelope')
+                 'toilet_slide_left_installation_envelope', 'dog_movento_left_installation_envelope',
+                 'dog_latch_left_installation_envelope')
 
     # Test the bare tank through the opening and past the open door. The carrier stays installed.
     vertical = cq.Solid.makeBox(tank.xlen, tank.ylen, tank.zlen + lift,
@@ -246,23 +302,21 @@ def _plumbing(p, shapes, bounds):
                  'Verify DIN96 cleanout access and hose disconnects before lifting the tank.',
                  SINK, TANK, 'tank_access_door')
 
-    start = bounds['divider'].xmin
-    radius = p['water_entry_diameter'] * INCH / 2
-    y = p['water_entry_from_wall'] * INCH
-    z = p['water_entry_height'] * INCH
-    # Test the entire bore diameter through both actual cuts, not just their centers.
-    route = cq.Solid.makeCylinder(radius, bounds['right_side'].xmax - start, (start, y, z), (1, 0, 0))
-    conflicts = _obstructions(route, shapes, bounds)
-    drawer_gap = min(bounds[f'drawer_{i}_back'].ymin for i in (1, 2)) - y - radius
-    hardware = [name for name in shapes if name.startswith('drawer_') and name.endswith('_installation_envelope')]
-    margin, nearest = min((route.distance(shapes[name]), name) for name in hardware)
+    passage = 'water_passage_installation_envelope'
+    route = shapes[passage]
+    conflicts = _obstructions(route, shapes, bounds, (passage,))
+    route_top = (p['water_entry_height'] + p['water_entry_diameter'] / 2) * INCH
+    sled_gap = bounds['toilet_sled'].zmin - route_top
+    rail_gap = bounds[passage].ymin - bounds['lower_structural_rail_right'].ymax
+    tank_gap = tank.ymin - bounds[passage].ymax
     issue = 'Blocked by ' + ', '.join(conflicts) + '. ' if conflicts else ''
     yield _check('water-passage', 'Bed-side water passage', 'blocked' if conflicts else 'warning',
-                 f'{_in(2 * radius)} straight bore through right side and divider, '
-                 f'{_in(drawer_gap)} behind drawer boxes. Nearest drawer hardware space: {margin:.1f} mm away. '
-                 f'{issue}Measure bed structure, hose OD, '
-                 'grommets, chafe protection and bends. No bed hole or route to the faucet is modeled.',
-                 'right_side', 'divider', 'drawer_1_back', 'drawer_2_back', nearest, *conflicts)
+                 f'{p["water_entry_diameter"]:g} in bores through right side and divider, '
+                 f'{p["water_entry_from_wall"]:g} in from wall and {p["water_entry_height"]:g} in above floor. '
+                 f'Full-diameter route {_in(sled_gap)} below sled, {_in(rail_gap)} ahead of rear brace '
+                 f'and {_in(tank_gap)} behind tank. {issue}Verify bed framing and services, grommets, '
+                 'hose bends, clamps and loaded sled deflection. Bed hole and faucet connection pending.',
+                 passage, 'right_side', 'divider', 'toilet_sled', 'lower_structural_rail_right', TANK, *conflicts)
 
 
 def _cut_geometry(shape, axis):
@@ -323,7 +377,8 @@ def _fabrication(p, parts, shapes, bounds):
                  f'Inset {_in(inset)} from the left on the access door and right on pull-outs. '
                  f'Minimum opposite edge {_in(opposite)}. Gross depth below pull {_in(below)}. '
                  f"Inside radius {_in(p['handle_height'] * INCH / 2)}. Plan cutter relief or hand finishing "
-                 'at square toe-kick and pillar notches.', *pulls, 'divider', 'left_side', 'right_side', 'tank_base')
+                 'at square toe-kick and pillar notches.',
+                 *pulls, 'toe_kick', 'divider', 'left_side', 'right_side', 'tank_base')
 
     for i in (1, 2):
         prefix = f'drawer_{i}_'
@@ -345,15 +400,18 @@ def _fabrication(p, parts, shapes, bounds):
         recess = bottom.zmin - left.zmin
         lower = left.zmin - front.zmin
         upper = front.zmax - left.zmax
+        runners = [prefix + f'tandem_{side}_installation_envelope' for side in ('left', 'right')]
+        inside_depth = bounds['right_side'].ymax - bounds['back'].ymax
         fits = (flush and same_stock and all(abs(value - depth) < EPS for value in engagements)
                 and abs(inside - (opening - 42)) < EPS and abs(sides[0] - sides[1]) < EPS
-                and abs(length - 305) < EPS and abs(recess - 13) < EPS
+                and abs(length - drawers.BOX_LENGTH * INCH) < EPS and abs(recess - 13) < EPS
+                and inside_depth >= drawers.MIN_INSIDE_DEPTH * INCH - EPS
                 and lower >= 14 - EPS and upper >= 7 - EPS)
-        runners = [prefix + f'tandem_{side}_installation_envelope' for side in ('left', 'right')]
         # Blum's standard clip datum is 11.5 mm behind the runner nose.
         clip_offset = inner_front.ymin - bounds[runners[0]].ymax + 11.5
-        yield _check(f'drawer-{i}', f'Drawer {i} · Blum TANDEM 563H3050B',
+        yield _check(f'drawer-{i}', f'Drawer {i} · Blum TANDEM {drawers.RUNNER}',
                      'warning' if fits else 'blocked',
+                     f'Inside depth {inside_depth:.1f} mm, minimum {drawers.MIN_INSIDE_DEPTH * INCH:g} mm. '
                      f'Inside width {inside:.1f} mm, box length {length:g} mm, recess {recess:g} mm. '
                      f'Side gaps {sides[0]:.1f} / {sides[1]:.1f} mm. Minimum joint engagement {_in(min(engagements))}. '
                      f'Inner front {inner_front.ylen:g} mm, usable depth {usable:g} mm. '
@@ -363,8 +421,12 @@ def _fabrication(p, parts, shapes, bounds):
                      *runners, *panels)
         catch = prefix + 'southco_installation_envelope'
         support = prefix + 'catch_support_installation_envelope'
-        yield _check(f'catch-{i}', f'Drawer {i} · Southco C3-805', 'unknown',
-                     'Rear catch and support spaces only. Confirm support strength, screw purchase and keeper alignment. '
+        rear_gap = back.ymin - bounds['back'].ymax
+        clearance = bounds[catch].ymin - bounds['back'].ymax
+        yield _check(f'catch-{i}', f'Drawer {i} · Southco C3-805', 'blocked' if clearance <= EPS else 'unknown',
+                     f'{rear_gap:.1f} mm behind box. The {bounds[catch].ylen:g} mm latched envelope leaves '
+                     f'{clearance:.1f} mm to the back. Keep anchor heads and washers clear. '
+                     'Confirm support strength, screw purchase and keeper alignment. '
                      'Test that BLUMOTION seats the catch unaided and the loaded drawer stays closed during travel. '
                      'The runner clips secure the box to the slides, not the drawer closed.',
                      catch, support, prefix + 'back', 'back')
