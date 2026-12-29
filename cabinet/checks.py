@@ -129,7 +129,7 @@ def _motion(p, records, shapes, bounds):
         side = min(*gaps, left.xlen, right.xlen)
         length = min(left.ylen, right.ylen)
         height = min(left.zlen, right.zlen)
-        rear_stock = 'mount_rail_right_low' if group == 'toilet' else 'back'
+        rear_stock = 'lower_structural_rail_right' if group == 'toilet' else 'back'
         rear = min(left.ymin, right.ymin) - bounds[rear_stock].ymax
         coverage = min(min(rail.ymax, deck.ymax) - max(rail.ymin, deck.ymin) for rail in (left, right))
         fits = (side >= .75 * INCH - EPS and length >= 16 * INCH - EPS
@@ -391,26 +391,23 @@ def _vehicle(p, shapes, bounds):
     blocked = _obstructions(cq.Solid.makeBox(*foot), shapes, bounds)
     tight = _obstructions(cq.Solid.makeBox(*(d + clearance for d in foot)), shapes, bounds)
     issue = 'Check interference at ' + ', '.join(tight) + '. ' if tight else ''
-    yield _check('pillar', 'Left rear C-pillar relief', 'blocked' if blocked else 'warning' if tight else 'pass',
-                 f'Foot {" × ".join(map(_in, foot))}, plus {_in(clearance)} on each positive axis. '
-                 f'{issue}Verify the floor, wall plane, trim and foot location in the van.',
-                 'left_side', 'tank_base', 'mount_rail_left_low', *tight)
-
-    rails = [name for name in shapes if name.startswith('mount_rail_')]
-    left = bounds['mount_rail_left_low']
-    right = bounds['mount_rail_right_low']
-    # Clip the cut rail to the notch footprint in X/Z, extending through its full depth.
-    footprint = cq.Solid.makeBox(foot[0] + clearance, left.ymax, foot[2] + clearance)
-    remnant = shapes['mount_rail_left_low'].intersect(footprint)
+    left_rail = 'lower_structural_rail_left'
+    footprint = cq.Solid.makeBox(foot[0] + clearance, bounds[left_rail].ymax, foot[2] + clearance)
+    remnant = shapes[left_rail].intersect(footprint)
     notch_detail = 'No left lower rail stock spans the pillar notch. '
     if remnant.Solids():
         notch_detail = f'Minimum left lower rail thickness at the pillar notch: {_in(remnant.BoundingBox().ylen)}. '
+    yield _check('pillar', 'Left rear C-pillar relief', 'blocked' if blocked else 'warning' if tight else 'pass',
+                 f'Foot {" × ".join(map(_in, foot))}, plus {_in(clearance)} on each positive axis. '
+                 f'{notch_detail}{issue}Verify the floor, wall plane, trim and foot location in the van.',
+                 'left_side', 'tank_base', left_rail, *tight)
+
     yield _check('anchors', 'Vehicle attachment and load path', 'unknown',
-                 f"Back starts {_in(bounds['back'].zmin)} above floor. Slots and {len(rails)} rails do not establish anchors. "
-                 f'Lower rail offsets from the modeled wall: left {_in(left.ymin)}, right {_in(right.ymin)}. '
-                 f'{notch_detail}'
-                 'Locate structural metal, spacers, washer seats and concealed services. Verify bolt or screw loads '
-                 'and joint strength before drilling.', 'back', *rails)
+                 f"Back starts {_in(bounds['back'].zmin)} above floor. Use long screws or bolts with large washers "
+                 'through the back slots into wall structure. Both lower rails are structural only. '
+                 'Drive floor screws vertically into the subfloor. Confirm the cabinet attachment points, '
+                 'washer bearing, spacers, screw depth, concealed services and load capacity before drilling.',
+                 'back')
     extension = max(p['dog_travel'], p['toilet_travel']) * INCH
     yield _check('restraint', 'Aisle and travel restraint', 'unknown',
                  f'Allow {_in(extension)} beyond closed fronts plus operating space. Measure the bed, aisle and sliding door. '

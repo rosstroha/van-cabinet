@@ -17,7 +17,9 @@ The dog platform footprint is 14.5 x 15.5 in, with 16 in modeled travel and 0.75
 
 The COMET has a DIN96 side cleanout, DIN61 top connection and a supplied 1 m hose for a 28 mm ID connection. Reserve access for vent and inlet disconnects, a sink odor trap, and tank removal. Retain the tank during transport. Five US gallons of water weigh approximately 42 lb before tank weight. Weekend or week-long capacity depends on occupants and sink/flush use.
 
-Only the two lower mounting rails remain. Verify the upper attachment through the slotted back panel. Account for wall contours with rigid mounting spacers where needed. Locate van structure and concealed services before selecting either rivet nuts with 1/4-20 bolts and washers, or stainless self-drilling pan-head screws with washers. Anchor locations, plywood joints, hinges, slide fasteners, latches and platform structure remain unfinished.
+Both lower rails brace the cabinet only. For wall attachment, use long screws or bolts through the back slots with large washers that bridge the ½″ slot width and bear on sound plywood. Confirm wall structure, rigid spacers and fastener length for stainless self-drilling pan-head screws or 1/4-20 bolts into rivet nuts.
+
+Drive separate screws vertically down into the subfloor. Confirm which fixed cabinet parts receive the screws, especially in the open-bottom toilet bay. Check subfloor material, thickness, screw penetration, concealed services and load capacity before drilling.
 
 ## Upper storage drawers
 

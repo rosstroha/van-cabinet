@@ -78,17 +78,6 @@ def cut_mounting_slots(model, back):
             back['shape'] = back['shape'].cut(slot)
 
 
-def add_mount_rails(model):
-    layout = model.layout
-    bays = (
-        ('left', layout.thickness, model.p['left_clear']),
-        ('right', layout.right_x, layout.right_clear),
-    )
-    z = model.p['toe_kick_height'] - 2.5
-    for side, x, width in bays:
-        model.add(f'mount_rail_{side}_low', x, layout.thickness, z, width, .5, 2.5)
-
-
 def add_slide_envelopes(model, mechanism, z):
     p = model.p
     layout = model.layout

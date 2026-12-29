@@ -12,7 +12,7 @@ The [hinge cup DXF](concept/door_cups_mm.dxf) contains two pocket boundaries in 
 
 In CAM, clear each 35 mm circle as a **13 mm deep flat-bottom pocket** from the inside surface. The DXF contains no cutter compensation, screw holes or toolpaths. Check [plate fit](COMPONENTS.md) and test a scrap of the measured door stock before machining.
 
-The back starts 18.94 inches above the floor, matching the height shown on sheet 3 of the bed drawing. Its staggered horizontal mounting slots approximate the drawing; their dimensions and placement are not specified there. Confirm the slots against van structure, washers, wall spacers and accessible fastener locations before fabrication. Only the two lower mounting rails remain.
+The back starts 18.94 inches above the floor, matching the height shown on sheet 3 of the bed drawing. Its staggered horizontal mounting slots approximate the drawing; their dimensions and placement are not specified there. Confirm the slots against van structure, washers, wall spacers and accessible fastener locations before fabrication. Both lower rails brace the cabinet only.
 
 The countertop projects ¼″ beyond the closed fronts and sits flush with both sides. The fronts sit 17¾″ from the wall. The fixed 3″ toe kick spans both bays, 2″ behind the countertop edge and 1¾″ behind the closed fronts. The sides and notched divider rest on the floor.
 
@@ -30,7 +30,9 @@ The ¾″ structural countertop ties the sides, back and divider together withou
 
 [COMPONENTS.md](COMPONENTS.md) records the component candidates. The model reserves a Thetford 335 toilet, COMET 19 L wastewater canister and Dometic VA930 sink. The sink envelope uses the opening through the countertop and reserves the full outer footprint below it. Confirm the actual bowl, clips, faucet, trap, vent, tank ports and disconnects before fabrication.
 
-The bed adjoins the RIGHT side when viewed from the front. That side and the center divider include aligned provisional 1.5 inch water-line openings, 3 inches from the wall and 24 inches above the floor. The left exterior side has no water-entry hole. The route passes behind the drawers and above the tank. Its position needs checking against bed structure and concealed services. No matching bed hole is specified. Rear mounting rails reserve attachment areas for either permitted mounting method. Measure the van structure and account for wall contours at each attachment. No attachment drilling pattern is released.
+The bed adjoins the RIGHT side when viewed from the front. That side and the center divider include aligned provisional 1.5 inch water-line openings, 3 inches from the wall and 24 inches above the floor. The left exterior side has no water-entry hole. The route passes behind the drawers and above the tank. Its position needs checking against bed structure and concealed services. No matching bed hole is specified.
+
+Fasten the cabinet to the van wall through the back slots with long screws or bolts and large washers. Drive separate screws vertically into the subfloor. Measure the van structure and account for wall contours at each attachment. No attachment drilling pattern is released.
 
 Import `concept/cabinet_stowed.step` or `concept/cabinet_deployed.step` into Fusion 360. They contain separate named solids in millimetres. In the STEP files, x increases right from the left edge, y increases from the front toward the wall, and z increases above the finished floor. Extended parts have negative y coordinates. The `_clearance.step` variants add component bounding boxes. STEP does not preserve a native Fusion parameter timeline. Edit [parameters.json](parameters.json), then rebuild with `.venv/bin/python build_concept.py` to regenerate the design.
 

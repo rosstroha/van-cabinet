@@ -217,6 +217,14 @@ function select(record) {
     details.push(model.engineering.find(check => check.id === 'hinge-cups').detail);
   }
 
+  if (part.name.startsWith('lower_structural_rail_')) {
+    details.push('Structural brace only. Use the back slots for wall fasteners and separate vertical screws into the subfloor.');
+  }
+
+  if (part.name === 'back') {
+    details.push('Wall attachment · Long screws or bolts with large washers through the slots. Verify washer bearing and wall structure.');
+  }
+
   if (part.name === 'drawer_1_front' || part.name === 'drawer_2_front') {
     details.push('Overlay face · Hide front panels to inspect the separate drawer box. Confirm attachment before drilling.');
   }

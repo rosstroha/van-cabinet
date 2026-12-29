@@ -69,12 +69,12 @@
       "solids": 1
     },
     {
-      "name": "mount_rail_left_low",
+      "name": "lower_structural_rail_left",
       "valid": true,
       "solids": 1
     },
     {
-      "name": "mount_rail_right_low",
+      "name": "lower_structural_rail_right",
       "valid": true,
       "solids": 1
     },
@@ -263,7 +263,7 @@
     "notched_parts": [
       "left_side",
       "tank_base",
-      "mount_rail_left_low"
+      "lower_structural_rail_left"
     ],
     "intersections": []
   },
@@ -395,13 +395,13 @@
     "requirements-cad.txt": "b3f7c814749c4a406287255b9f874edf242d43946e60c0134f470d0d9485f572",
     "cabinet/__init__.py": "1792d3a6991577eb6c8417e1d2729f924cb1383be7a5c9a5fa4f0df76e75195a",
     "cabinet/assembly.py": "01c0504e5186fd655fb74accd823943b4a2eb79eb742da11b433d055713718c8",
-    "cabinet/carcass.py": "f9df0d214cb2e67b640c8063224082dbe274791c50717ed93489eb920bb42b59",
-    "cabinet/checks.py": "530e41add4d9c3bf5e4e8e67fe2d16fb7cdae2b0fa661f081cbd96b8228206b5",
+    "cabinet/carcass.py": "59d6235a1b0bb3a1594363c1474a41856f8a4ce095a116997613cc8eb9ce974a",
+    "cabinet/checks.py": "3c4a8a47176a202536c044f3bc77230c85f4c26012d8b6e220a3f1df4239960b",
     "cabinet/dog_platform.py": "06a243245cb4e5ae879efa5ed62795309245188d9bd59ff2577cfe41bfb0afe3",
     "cabinet/drawers.py": "d364860518a6b838829690183f1654311c591281fc31ab1e58e52edf27c843f7",
     "cabinet/drawings.py": "0bbd0bd5305172c218ca9eb67f8be85b795df98f1a3bda111a6809136a449e0a",
     "cabinet/fronts.py": "5ed39ebdabe2d6d90d72415a9c5d7627b55975972c5a9d4a70198307976fd638",
-    "cabinet/hardware.py": "2cf456460c893ae7040ec8c46f1068546ba2cb53594a975749bd147a04e51393",
+    "cabinet/hardware.py": "6daa16eee195876840a5989676500e4cf1877fc95e5d15488b81615a19503706",
     "cabinet/model.py": "bb543bf025e69f35b3dd710674e12c9e19150fcf103cbb9126954e9cc871c57c",
     "cabinet/parameters.py": "618ec3846a4a2e7680cafa1de9bf87857e8c797a78acdb82d87001238c657de0",
     "cabinet/plumbing.py": "ad7ab7bb53817e86a9bcaf7f1593b9f9e46a694037fc4944244ed89cd89e7ca4",
@@ -447,7 +447,7 @@
         "toilet_slide_right_installation_envelope",
         "toilet_sled",
         "toilet_drawer_front",
-        "mount_rail_right_low",
+        "lower_structural_rail_right",
         "divider",
         "right_side"
       ]
@@ -706,22 +706,20 @@
       "id": "pillar",
       "title": "Left rear C-pillar relief",
       "status": "pass",
-      "detail": "Foot 6 in \u00d7 0.625 in \u00d7 4.5 in, plus 0.125 in on each positive axis. Verify the floor, wall plane, trim and foot location in the van.",
+      "detail": "Foot 6 in \u00d7 0.625 in \u00d7 4.5 in, plus 0.125 in on each positive axis. Minimum left lower rail thickness at the pillar notch: 0.25 in. Verify the floor, wall plane, trim and foot location in the van.",
       "parts": [
         "left_side",
         "tank_base",
-        "mount_rail_left_low"
+        "lower_structural_rail_left"
       ]
     },
     {
       "id": "anchors",
       "title": "Vehicle attachment and load path",
       "status": "unknown",
-      "detail": "Back starts 18.94 in above floor. Slots and 2 rails do not establish anchors. Lower rail offsets from the modeled wall: left 0.5 in, right 0.5 in. Minimum left lower rail thickness at the pillar notch: 0.25 in. Locate structural metal, spacers, washer seats and concealed services. Verify bolt or screw loads and joint strength before drilling.",
+      "detail": "Back starts 18.94 in above floor. Use long screws or bolts with large washers through the back slots into wall structure. Both lower rails are structural only. Drive floor screws vertically into the subfloor. Confirm the cabinet attachment points, washer bearing, spacers, screw depth, concealed services and load capacity before drilling.",
       "parts": [
-        "back",
-        "mount_rail_left_low",
-        "mount_rail_right_low"
+        "back"
       ]
     },
     {

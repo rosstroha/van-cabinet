@@ -1,5 +1,5 @@
 """Carcass, recessed plinth and structural countertop blank."""
-from .hardware import add_mount_rails, cut_mounting_slots
+from .hardware import cut_mounting_slots
 from .model import box
 
 
@@ -30,4 +30,7 @@ def build(model):
     model.add('tank_base', t, t, 0, p['left_clear'], kick_front - t - t, t)
     model.add('toe_kick', t, kick_front - t, 0, inside_width, t, toe_height)
     model.add('countertop', 0, 0, layout.top_z, layout.width, layout.depth, p['top_thickness'], 'top')
-    add_mount_rails(model)
+
+    rail_height = 2.5
+    for side, x, width in (('left', t, p['left_clear']), ('right', layout.right_x, layout.right_clear)):
+        model.add(f'lower_structural_rail_{side}', x, t, toe_height - rail_height, width, .5, rail_height)
