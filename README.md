@@ -12,15 +12,15 @@ The [hinge cup DXF](concept/door_cups_mm.dxf) contains two pocket boundaries in 
 
 In CAM, clear each 35 mm circle as a **13 mm deep flat-bottom pocket** from the inside surface. The DXF contains no cutter compensation, screw holes or toolpaths. Check [plate fit](COMPONENTS.md) and test a scrap of the measured door stock before machining.
 
-The back starts 18.94 inches above the floor, matching the height shown on sheet 3 of the bed drawing. Its staggered horizontal mounting slots approximate the drawing; their dimensions and placement are not specified there. Confirm the slots against van structure, washers, wall spacers and accessible fastener locations before fabrication. The upper and lower mounting rails remain provisional.
+The back starts 18.94 inches above the floor, matching the height shown on sheet 3 of the bed drawing. Its staggered horizontal mounting slots approximate the drawing; their dimensions and placement are not specified there. Confirm the slots against van structure, washers, wall spacers and accessible fastener locations before fabrication. Only the two lower mounting rails remain.
 
 The countertop projects ¼″ beyond the closed fronts and sits flush with both sides. The fronts sit 17¾″ from the wall. The fixed 3″ toe kick spans both bays, 2″ behind the countertop edge and 1¾″ behind the closed fronts. The sides and notched divider rest on the floor.
 
-Each upper drawer uses its ¾″ face as the front wall. Glue the ½″ sides into stopped dados and seat the back in the rear rabbets. Capture the bottom in grooves on all four edges during assembly. The joints engage 3/16″. The front dados include T-bone relief for a ¼″ cutter. Test-fit scrap using the measured plywood thickness before machining either drawer.
+Each upper drawer has a separate ¾″ overlay face and a ½″ plywood box. Seat the inner front and back in the side rabbets. Capture the bottom in grooves on all four edges. The joints engage 3/16″. The 305 mm box leaves 11.01″ of usable depth. Test-fit the runner and clip before cutting the inner front reliefs. Confirm the overlay fasteners before drilling.
 
 Each storage drawer uses 12″ Blum TANDEM plus BLUMOTION undermounts and a separate concealed Southco catch. The drawer backs have runner notches and hook bores. The 13 mm bottom recess leaves about 1.49″ of usable height inside the box. See [hardware and test-fit requirements](COMPONENTS.md#upper-storage-drawers) before machining.
 
-The viewer shows both storage drawers closed. Under **Engineering**, select a TANDEM or Southco entry to highlight the installation space. Isolate a drawer back and choose **Rear** to see the notches. The clearance STEP files include the runner, catch and support envelopes. The supports are provisional and excluded from the plywood estimate.
+The viewer shows both storage drawers closed. Hide the front panels to see the inner fronts. Isolate an inner front and choose **Rear** to inspect the bottom groove. Under **Engineering**, select a TANDEM or Southco entry to highlight the installation space. The clearance STEP files include the runner, catch and support envelopes. The supports are provisional and excluded from the plywood estimate.
 
 The tank base rests on the floor and stops behind the toe kick. The tank carrier and reserved tank sit on the base. Tank removal must clear the 3-inch toe kick and the access opening; the removal path and tank connections remain unverified.
 

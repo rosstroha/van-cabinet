@@ -1,4 +1,4 @@
-"""Storage drawers with integral overlay fronts and captured bottoms."""
+"""Storage drawers with separate overlay faces and captured bottoms."""
 import cadquery as cq
 
 from .fronts import handle_opening
@@ -16,14 +16,15 @@ RUNNER_LENGTH = 319 / MM
 SETBACK = 3 / MM
 
 
-def _rear_prep(back, bottom, inside_left, inside_right):
-    """Cut notches flush to the inside walls. Bore the hook holes after glue-up."""
+def _runner_prep(inner_front, back, bottom, inside_left, inside_right):
+    """Clear both runner corridors. Only the back takes the hook bores."""
     _, rear, z = back['origin']
-    thickness = back['dims'][1]
     for edge, direction in ((inside_left, 1), (inside_right, -1)):
         start = edge if direction == 1 else edge - NOTCH_WIDTH
-        notch = box(start, rear, z, NOTCH_WIDTH, thickness, BOTTOM_RECESS)
-        back['shape'] = back['shape'].cut(notch)
+        # Front relief follows the planning envelope, pending a clip test fit.
+        for wall in (inner_front, back):
+            notch = box(start, wall['origin'][1], z, NOTCH_WIDTH, wall['dims'][1], BOTTOM_RECESS)
+            wall['shape'] = wall['shape'].cut(notch).clean()
 
         # A 10 mm bore reaches the captured bottom beyond the back groove.
         center = (edge * MM + direction * 7, rear * MM, z * MM + 24)
@@ -75,52 +76,38 @@ def _rear_catch(model, name, rear, index):
     )
 
 
-def _front_relief(side, radius):
-    """T-bone relief at each stopped dado end, inside the front only."""
-    x, y, z = side['origin']
-    width, depth, height = side['dims']
-    for cx in (x + radius, x + width - radius):
-        for cz in (z, z + height):
-            yield cq.Solid.makeCylinder(
-                radius * MM, depth * MM, (cx * MM, y * MM, cz * MM), (0, 1, 0)
-            )
-
-
 def _box(model, name, front, x, width, height):
     layout = model.layout
     t = layout.thickness
     joint = model.p['drawer_joint_depth']
-    radius = model.p['drawer_cutter_diameter'] / 2
     rear = layout.front - BOX_LENGTH
-    depth = BOX_LENGTH + joint
     z = front['origin'][2] + LOWER_CLEARANCE
     wall_height = height - 1.375
     bottom_z = z + BOTTOM_RECESS
-    if joint >= min(t, layout.front_thickness) or radius * 2 > t:
+
+    if joint >= t or model.p['drawer_cutter_diameter'] > t:
         raise ValueError('Drawer joint must leave backing stock and fit the cutter')
-    if (wall_height <= BOTTOM_RECESS + t
-            or height - LOWER_CLEARANCE - wall_height - radius <= model.p['handle_height']):
-        raise ValueError('Drawer grooves or relief would break through a wall or pull')
+    if wall_height <= BOTTOM_RECESS + t or height - LOWER_CLEARANCE - wall_height <= model.p['handle_height']:
+        raise ValueError('Drawer walls must capture the bottom and clear the pull')
 
-    # The bottom and back share a footprint across the box. Cut their mating
-    # recesses from the full blanks before removing the groove from the back.
-    inner_x = x + t - joint
-    span = width - 2 * (t - joint)
-    bottom_y = rear + t - joint
-    bottom = model.add(f'{name}_bottom', inner_x, bottom_y, bottom_z,
-                       span, depth - t + joint, t)
-    back = model.add(f'{name}_back', inner_x, rear, z, span, t, wall_height)
-    front_tools = [bottom['shape']]
+    # Both end walls seat in the side rabbets. The bottom engages all four walls.
+    inset = t - joint
+    span = width - 2 * inset
+    inner_front = model.add(f'{name}_inner_front', x + inset, layout.front - t, z, span, t, wall_height)
+    back = model.add(f'{name}_back', x + inset, rear, z, span, t, wall_height)
+    bottom = model.add(
+        f'{name}_bottom', x + inset, rear + inset, bottom_z,
+        span, BOX_LENGTH - 2 * inset, t,
+    )
+
     for edge, side_x in (('left', x), ('right', x + width - t)):
-        side = model.add(f'{name}_{edge}', side_x, rear, z, t, depth, wall_height)
-        front_tools.append(side['shape'])
-        front_tools.extend(_front_relief(side, radius))
-        side['shape'] = side['shape'].cut(back['shape']).cut(bottom['shape']).clean()
+        side = model.add(f'{name}_{edge}', side_x, rear, z, t, BOX_LENGTH, wall_height)
+        side['shape'] = side['shape'].cut(inner_front['shape'], back['shape'], bottom['shape']).clean()
 
-    back['shape'] = back['shape'].cut(bottom['shape'])
-    _rear_prep(back, bottom, x + t, x + width - t)
-    front['shape'] = front['shape'].cut(*front_tools).clean()
+    for wall in (inner_front, back):
+        wall['shape'] = wall['shape'].cut(bottom['shape'])
 
+    _runner_prep(inner_front, back, bottom, x + t, x + width - t)
     return rear, z
 
 

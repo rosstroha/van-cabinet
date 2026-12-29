@@ -74,17 +74,7 @@
       "solids": 1
     },
     {
-      "name": "mount_rail_left_high",
-      "valid": true,
-      "solids": 1
-    },
-    {
       "name": "mount_rail_right_low",
-      "valid": true,
-      "solids": 1
-    },
-    {
-      "name": "mount_rail_right_high",
       "valid": true,
       "solids": 1
     },
@@ -114,12 +104,17 @@
       "solids": 1
     },
     {
-      "name": "drawer_1_bottom",
+      "name": "drawer_1_inner_front",
       "valid": true,
       "solids": 1
     },
     {
       "name": "drawer_1_back",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_1_bottom",
       "valid": true,
       "solids": 1
     },
@@ -139,12 +134,17 @@
       "solids": 1
     },
     {
-      "name": "drawer_2_bottom",
+      "name": "drawer_2_inner_front",
       "valid": true,
       "solids": 1
     },
     {
       "name": "drawer_2_back",
+      "valid": true,
+      "solids": 1
+    },
+    {
+      "name": "drawer_2_bottom",
       "valid": true,
       "solids": 1
     },
@@ -347,7 +347,7 @@
     "No full motion/hinge/plumbing verification",
     "Structural countertop has a provisional rectangular opening. Confirm the corner template, rim support and joints.",
     "Upper drawer runners, latched catches and supports are static clearance spaces. Verify operating travel and retention.",
-    "The integral drawer front lacks the assumed sub-front. Resolve T51.1901 clip placement with a sample before drilling.",
+    "Trial-fit the T51.1901 clips against the inner fronts before cutting the provisional runner reliefs. Verify overlay fasteners.",
     "Clearance envelopes omit fittings and moving lids",
     "Depth 18 inches is provisional; confirm against actual finished van",
     "C-pillar foot check assumes projection from the wall plane at finished-floor height"
@@ -396,17 +396,17 @@
     "cabinet/__init__.py": "1792d3a6991577eb6c8417e1d2729f924cb1383be7a5c9a5fa4f0df76e75195a",
     "cabinet/assembly.py": "01c0504e5186fd655fb74accd823943b4a2eb79eb742da11b433d055713718c8",
     "cabinet/carcass.py": "f9df0d214cb2e67b640c8063224082dbe274791c50717ed93489eb920bb42b59",
-    "cabinet/checks.py": "95d9d9b5b14b7a950b8986a810be695e45f9807fefd5c19093b5bf7777306e53",
+    "cabinet/checks.py": "530e41add4d9c3bf5e4e8e67fe2d16fb7cdae2b0fa661f081cbd96b8228206b5",
     "cabinet/dog_platform.py": "06a243245cb4e5ae879efa5ed62795309245188d9bd59ff2577cfe41bfb0afe3",
-    "cabinet/drawers.py": "22d67c17765abe1647b7aa608fac8b426ab88c87e43d86c1c302b89b8ca870bf",
+    "cabinet/drawers.py": "d364860518a6b838829690183f1654311c591281fc31ab1e58e52edf27c843f7",
     "cabinet/drawings.py": "0bbd0bd5305172c218ca9eb67f8be85b795df98f1a3bda111a6809136a449e0a",
     "cabinet/fronts.py": "5ed39ebdabe2d6d90d72415a9c5d7627b55975972c5a9d4a70198307976fd638",
-    "cabinet/hardware.py": "e436430655fd80f1bcf93de3a98381102654470de220bf4cda8f98be1fc1dbc5",
+    "cabinet/hardware.py": "2cf456460c893ae7040ec8c46f1068546ba2cb53594a975749bd147a04e51393",
     "cabinet/model.py": "bb543bf025e69f35b3dd710674e12c9e19150fcf103cbb9126954e9cc871c57c",
     "cabinet/parameters.py": "618ec3846a4a2e7680cafa1de9bf87857e8c797a78acdb82d87001238c657de0",
     "cabinet/plumbing.py": "ad7ab7bb53817e86a9bcaf7f1593b9f9e46a694037fc4944244ed89cd89e7ca4",
     "cabinet/toilet.py": "3c1b49452d1847dcef661be759213357d18622867d6a490637400c1c6dcbde85",
-    "cabinet/validation.py": "a3a2a2187f426616d8f58bdb62a1795162df83ea90d009c1c3c3b7128eb4bd7b",
+    "cabinet/validation.py": "98bf1de9d07e8fcb1046281bc7a2d28990016b623a29abf7e80a6097a503e650",
     "cabinet/vehicle.py": "1aebbccb0b25b3b331a67bb331b2d8e97aff1990d2dc6d4a159cc78fccfa4eb1"
   },
   "engineering": [
@@ -536,7 +536,7 @@
         "countertop",
         "divider",
         "left_side",
-        "mount_rail_left_high",
+        "back",
         "tank_access_door"
       ]
     },
@@ -624,15 +624,16 @@
       "id": "drawer-1",
       "title": "Drawer 1 \u00b7 Blum TANDEM 563H3050B",
       "status": "warning",
-      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Clip mount unresolved: estimated T51.1901 mounting plane 16.1 mm behind the inside face. No sub-front or spacer modeled. Trial-fit the runner, clips and hooks before drilling.",
+      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Inner front 12.7 mm, usable depth 279.6 mm. Estimated T51.1901 offset from the inner front\u2019s inside surface: +3.4 mm (positive toward the back). Trial-fit the clips and runners before cutting front reliefs or drilling. Verify the overlay attachment.",
       "parts": [
         "drawer_1_tandem_left_installation_envelope",
         "drawer_1_tandem_right_installation_envelope",
         "drawer_1_front",
+        "drawer_1_inner_front",
         "drawer_1_back",
-        "drawer_1_bottom",
         "drawer_1_left",
-        "drawer_1_right"
+        "drawer_1_right",
+        "drawer_1_bottom"
       ]
     },
     {
@@ -651,15 +652,16 @@
       "id": "drawer-2",
       "title": "Drawer 2 \u00b7 Blum TANDEM 563H3050B",
       "status": "warning",
-      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Clip mount unresolved: estimated T51.1901 mounting plane 16.1 mm behind the inside face. No sub-front or spacer modeled. Trial-fit the runner, clips and hooks before drilling.",
+      "detail": "Inside width 364.4 mm, box length 305 mm, recess 13 mm. Side gaps 8.3 / 8.3 mm. Minimum joint engagement 0.1875 in. Inner front 12.7 mm, usable depth 279.6 mm. Estimated T51.1901 offset from the inner front\u2019s inside surface: +3.4 mm (positive toward the back). Trial-fit the clips and runners before cutting front reliefs or drilling. Verify the overlay attachment.",
       "parts": [
         "drawer_2_tandem_left_installation_envelope",
         "drawer_2_tandem_right_installation_envelope",
         "drawer_2_front",
+        "drawer_2_inner_front",
         "drawer_2_back",
-        "drawer_2_bottom",
         "drawer_2_left",
-        "drawer_2_right"
+        "drawer_2_right",
+        "drawer_2_bottom"
       ]
     },
     {
@@ -715,13 +717,11 @@
       "id": "anchors",
       "title": "Vehicle attachment and load path",
       "status": "unknown",
-      "detail": "Back starts 18.94 in above floor. Slots and 4 rails do not establish anchors. Lower rail offsets from the modeled wall: left 0.5 in, right 0.5 in. Minimum left lower rail thickness at the pillar notch: 0.25 in. Locate structural metal, spacers, washer seats and concealed services. Verify bolt or screw loads and joint strength before drilling.",
+      "detail": "Back starts 18.94 in above floor. Slots and 2 rails do not establish anchors. Lower rail offsets from the modeled wall: left 0.5 in, right 0.5 in. Minimum left lower rail thickness at the pillar notch: 0.25 in. Locate structural metal, spacers, washer seats and concealed services. Verify bolt or screw loads and joint strength before drilling.",
       "parts": [
         "back",
         "mount_rail_left_low",
-        "mount_rail_left_high",
-        "mount_rail_right_low",
-        "mount_rail_right_high"
+        "mount_rail_right_low"
       ]
     },
     {

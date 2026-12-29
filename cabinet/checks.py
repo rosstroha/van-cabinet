@@ -232,14 +232,14 @@ def _plumbing(p, shapes, bounds):
     opening = cq.Solid.makeBox(width, depth, top.zlen, (cx - width / 2, cy - depth / 2, top.zmin))
     obstructed = opening.intersect(shapes['countertop']).Volume() > EPS
     clamp = min(sink.xmin - bounds['left_side'].xmax, bounds['divider'].xmin - sink.xmax,
-                sink.ymin - bounds['mount_rail_left_high'].ymax, door.ymin - sink.ymax)
+                sink.ymin - bounds['back'].ymax, door.ymin - sink.ymax)
     yield _check('sink-template', 'Structural countertop and sink mounting',
                  'blocked' if obstructed or min(margins) <= 0 else 'warning',
                  f'{width:g} × {depth:g} mm rectangular opening: {"obstructed" if obstructed else "clear through the top"}. '
                  f'Minimum edge stock {_in(min(margins))}, nominal rim per side {_in(rim)}. '
                  f'Nearest bay clearance {_in(clamp)}. Cutout to divider {_in(bounds["divider"].xmin - cx - width / 2)}, '
                  f'to rear edge {_in(margins[2])}. Verify corner template, clips, faucet clearance and top joints before cutting.',
-                 SINK, 'countertop', 'divider', 'left_side', 'mount_rail_left_high', 'tank_access_door')
+                 SINK, 'countertop', 'divider', 'left_side', 'back', 'tank_access_door')
     yield _check('sink-service', 'Drain and tank service', 'unknown',
                  f'Bare sink to tank gap {_in(sink.zmin - tank.zmax)}. Access through the full-height door. '
                  'After sink selection, locate the drain, trap, vent and DIN61 connection. '
@@ -327,37 +327,40 @@ def _fabrication(p, parts, shapes, bounds):
 
     for i in (1, 2):
         prefix = f'drawer_{i}_'
-        front, back, left, right, bottom = [
-            bounds[prefix + suffix] for suffix in ('front', 'back', 'left', 'right', 'bottom')
-        ]
+        panels = [prefix + suffix for suffix in ('front', 'inner_front', 'back', 'left', 'right', 'bottom')]
+        front, inner_front, back, left, right, bottom = [bounds[name] for name in panels]
         sides = (left.xmin - bounds['divider'].xmax, bounds['right_side'].xmin - right.xmax)
         engagements = (
-            left.ymax - front.ymin, right.ymax - front.ymin, bottom.ymax - front.ymin,
+            left.xmax - inner_front.xmin, inner_front.xmax - right.xmin, bottom.ymax - inner_front.ymin,
             left.xmax - back.xmin, back.xmax - right.xmin, back.ymax - bottom.ymin,
             left.xmax - bottom.xmin, bottom.xmax - right.xmin,
         )
         depth = p['drawer_joint_depth'] * INCH
         opening = bounds['right_side'].xmin - bounds['divider'].xmax
         inside = right.xmin - left.xmax
-        length = front.ymin - back.ymin
+        length = inner_front.ymax - back.ymin
+        usable = inner_front.ymin - back.ymax
+        flush = all(abs(wall.ymax - front.ymin) < EPS for wall in (inner_front, left, right))
+        same_stock = all(abs(wall.xlen - inner_front.ylen) < EPS for wall in (left, right))
         recess = bottom.zmin - left.zmin
         lower = left.zmin - front.zmin
         upper = front.zmax - left.zmax
-        fits = (all(abs(value - depth) < EPS for value in engagements)
+        fits = (flush and same_stock and all(abs(value - depth) < EPS for value in engagements)
                 and abs(inside - (opening - 42)) < EPS and abs(sides[0] - sides[1]) < EPS
                 and abs(length - 305) < EPS and abs(recess - 13) < EPS
                 and lower >= 14 - EPS and upper >= 7 - EPS)
         runners = [prefix + f'tandem_{side}_installation_envelope' for side in ('left', 'right')]
         # Blum's standard clip datum is 11.5 mm behind the runner nose.
-        # A single structural face does not supply the assumed sub-front.
-        clip_offset = front.ymin - bounds[runners[0]].ymax + 11.5
+        clip_offset = inner_front.ymin - bounds[runners[0]].ymax + 11.5
         yield _check(f'drawer-{i}', f'Drawer {i} · Blum TANDEM 563H3050B',
                      'warning' if fits else 'blocked',
                      f'Inside width {inside:.1f} mm, box length {length:g} mm, recess {recess:g} mm. '
                      f'Side gaps {sides[0]:.1f} / {sides[1]:.1f} mm. Minimum joint engagement {_in(min(engagements))}. '
-                     f'Clip mount unresolved: estimated T51.1901 mounting plane {clip_offset:.1f} mm behind the '
-                     'inside face. No sub-front or spacer modeled. Trial-fit the runner, clips and hooks before drilling.',
-                     *runners, *(prefix + suffix for suffix in ('front', 'back', 'bottom', 'left', 'right')))
+                     f'Inner front {inner_front.ylen:g} mm, usable depth {usable:g} mm. '
+                     f'Estimated T51.1901 offset from the inner front’s inside surface: {clip_offset:+.1f} mm '
+                     '(positive toward the back). Trial-fit the clips and runners before cutting front reliefs '
+                     'or drilling. Verify the overlay attachment.',
+                     *runners, *panels)
         catch = prefix + 'southco_installation_envelope'
         support = prefix + 'catch_support_installation_envelope'
         yield _check(f'catch-{i}', f'Drawer {i} · Southco C3-805', 'unknown',

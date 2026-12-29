@@ -218,8 +218,12 @@ function select(record) {
   }
 
   if (part.name === 'drawer_1_front' || part.name === 'drawer_2_front') {
-    const depth = inch(model.parameters.drawer_joint_depth);
-    details.push(`Structural front · ${depth} deep stopped dados and bottom groove. Isolate and choose Rear to see the joints.`);
+    details.push('Overlay face · Hide front panels to inspect the separate drawer box. Confirm attachment before drilling.');
+  }
+
+  if (/^drawer_[12]_inner_front$/.test(part.name)) {
+    details.push('Inner front · Seats in the side rabbets. Isolate and choose Rear to see the bottom groove.');
+    details.push('Trial-fit the TANDEM runner and T51.1901 clip before cutting the lower reliefs.');
   }
 
   if (/^drawer_[12]_back$/.test(part.name)) {

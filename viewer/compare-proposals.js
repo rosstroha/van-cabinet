@@ -20,7 +20,6 @@ export function measureCabinet(model) {
   const rightSide = bounds(parts.get('right_side'));
   const divider = bounds(parts.get('divider'));
   const door = bounds(parts.get('tank_access_door'));
-  const rail = bounds(parts.get('mount_rail_left_high'));
   const fixedFront = bounds(parts.get('upper_fixed_front'));
   const drawer = bounds(parts.get('drawer_2_left'));
   const { plywood, width } = model.parameters;
@@ -32,7 +31,7 @@ export function measureCabinet(model) {
   const centerOffset = Math.max(0, Number((((divider.y0 + divider.y1) / 2) - ((sink.y0 + sink.y1) / 2)).toFixed(4)));
 
   return {
-    parts, top, sink, cutout, leftSide, rightSide, divider, door, rail, fixedFront, drawer, plywood, width, panelVolume,
+    parts, top, sink, cutout, leftSide, rightSide, divider, door, fixedFront, drawer, plywood, width, panelVolume,
     front: divider.y0,
     back: divider.y1,
     doorBack: door.y1,
@@ -51,7 +50,7 @@ export const proposals = {
     ],
     rigidity: 'The pair ties the sides to the divider. Narrowing the boards leaves less material to resist twisting near the sink.',
     machining: 'Cut four side seats and two through mortises. The orange tabs are part of the plywood divider. Allow for tool radius, stock thickness and assembly clearance.',
-    mounting: 'Fasten the top through the wide ends. Check screw length and access above the rear mounting rails.',
+    mounting: 'Fasten the top through the wide ends. Check screw length and access at the back panel.',
     access: 'The open middle leaves room for plumbing. Checks use the outer 280 × 380 mm rim envelope, not the recessed bowl, sink clips or faucet shank.',
   },
   subtop: {
@@ -71,7 +70,7 @@ export const proposals = {
     ],
     rigidity: 'Edgewise boards resist vertical bending. Four separate spans depend on the end joints for resistance to racking.',
     machining: 'Cut two boards per bay. Ends butt against full-height sides and divider. Confirm dowel or screw placement in the thin edges.',
-    mounting: 'The rear pair sits directly ahead of the upper mounting rails and masks straight-on fastener access. Plan tool access before fitting the top and verify bolt and washer clearance.',
+    mounting: 'The rear boards sit against the back panel. Check access to the mounting slots and clearance for bolts and washers.',
     access: 'The front boards reduce the service opening. Checks use the outer 280 × 380 mm rim envelope, not the recessed bowl, front clips or faucet plumbing behind the drawers.',
   },
   structural: {
@@ -126,7 +125,7 @@ function checkSpan(span, sink) {
 
 // Each profile drives both the rendered solid and its finished material volume.
 export function design(cabinet, kind, dimensions, offset) {
-  const { width, plywood, front, back, seat, leftSide, rightSide, divider, rail, fixedFront, top, bearing, drawer } = cabinet;
+  const { width, plywood, front, back, seat, leftSide, rightSide, divider, fixedFront, top, bearing, drawer } = cabinet;
   const sink = { ...cabinet.sink, y0: cabinet.sink.y0 + offset, y1: cabinet.sink.y1 + offset };
   const boards = [];
   const seats = [];
@@ -142,12 +141,10 @@ export function design(cabinet, kind, dimensions, offset) {
   let frontSpan = null;
   let rearSpan = null;
   let bottom = top.z0;
-  let railGap;
   let removed = 0;
 
   if (kind === 'flat' || kind === 'subtop') {
     bottom = bearing;
-    railGap = bottom - rail.z1;
   }
 
   if (kind === 'flat') {
@@ -236,14 +233,13 @@ export function design(cabinet, kind, dimensions, offset) {
     const { height } = dimensions;
     bottom = top.z0 - height;
     frontEdge = front + plywood;
-    rearEdge = rail.y0 - plywood;
+    rearEdge = back - plywood;
     frontSpan = [front, frontEdge];
-    rearSpan = [rearEdge, rail.y0];
-    railGap = rail.y0 - (rearEdge + plywood);
+    rearSpan = [rearEdge, back];
 
     for (const [x0, x1] of [[leftSide.x1, divider.x0], [divider.x1, rightSide.x0]]) {
       boards.push({ outline: rectangle(x0, x1, front, frontEdge), holes: [] });
-      boards.push({ outline: rectangle(x0, x1, rearEdge, rail.y0), holes: [] });
+      boards.push({ outline: rectangle(x0, x1, rearEdge, back), holes: [] });
       cuts.push({ count: 2, size: [x1 - x0, plywood, height], label: x0 === leftSide.x1 ? 'sink bay' : 'drawer bay' });
     }
   }
@@ -271,11 +267,6 @@ export function design(cabinet, kind, dimensions, offset) {
   const rearGap = rearCheck.gap;
   const conflicts = [frontCheck.conflict, rearCheck.conflict].filter(Boolean);
 
-  const railHeight = rail.z1 - rail.z0;
-  const railMasked = kind === 'vertical'
-    ? Math.max(0, Math.min(top.z0, rail.z1) - Math.max(bottom, rail.z0))
-    : 0;
-  const railMaskedShare = railHeight > 0 ? railMasked / railHeight : 0;
   const fixedFaceGap = kind === 'vertical' ? bottom - fixedFront.z0 : null;
   const overlapsY = (y0, y1) => y1 > drawer.y0 && y0 < drawer.y1;
   const rightBayBoards = boards.filter(board => {
@@ -298,7 +289,7 @@ export function design(cabinet, kind, dimensions, offset) {
 
   return {
     kind, sink, boards, seats, tabs, cuts, bottom, thickness, stock, removed, conflicts,
-    frontGap, rearGap, sideGap, openFront, openRear, railGap, railHeight, railMasked, railMaskedShare,
+    frontGap, rearGap, sideGap, openFront, openRear,
     fixedFaceGap, drawerGap: bottom - drawer.z1, drawerOverlapsPlan, drawerHorizontalGap,
     cutoutMargins: cutoutMargins(sink, cabinet),
     frontRim: boards.length ? (openFront ? 0 : frontEdge - front) : null,

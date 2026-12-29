@@ -301,14 +301,28 @@ try{
  assert.deepEqual(await state(),{toilet:0,dog:0,door:0,explode:0,fronts:true,top:true,envelopes:true,dimensions:false,labels:false,partCount:model.parts.length,selected:null});
  await verifyDoor(model);
  for (const index of [1, 2]) {
-   const name = `drawer_${index}_front`;
+   const name = `drawer_${index}_inner_front`;
+   const overlay = `drawer_${index}_front`;
+   const face = await part(overlay);
+   const inner = await part(name);
+   const side = await part(`drawer_${index}_left`);
+   const back = await part(`drawer_${index}_back`);
+
+   close(inner.size[1], side.size[0]);
+   close(inner.center[1] - inner.size[1] / 2, face.center[1] + face.size[1] / 2);
+   close(side.size[1], 305 / 25.4);
+   close(back.center[1] + back.size[1] / 2 - inner.center[1] + inner.size[1] / 2, side.size[1]);
+   await page.uncheck('#fronts');
+   assert.equal((await part(overlay)).visible, false);
+   assert.ok((await part(name)).visible);
+
    await page.selectOption('#part-select', String(model.parts.findIndex(entry => entry.name === name)));
    await page.click('#isolate');
    await page.click('[data-view="rear"]');
    await settle();
    assert.ok((await part(name)).visible);
    assert.equal((await part(`drawer_${index}_bottom`)).visible, false);
-   assert.match(await page.innerText('#part-size'), /stopped dados/);
+   assert.match(await page.innerText('#part-size'), /bottom groove/);
    await page.screenshot({ path: path.join(out, `qa-drawer-${index}.png`) });
    await page.click('#reset');
    await page.uncheck('#envelopes');
@@ -316,6 +330,7 @@ try{
    assert.equal((await part(runner)).visible, false);
    await page.click(`[data-check-id="drawer-${index}"]`);
    assert.ok((await part(runner)).highlighted);
+   assert.ok((await part(name)).highlighted);
    await page.click(`[data-check-id="catch-${index}"]`);
    const catchSpace = await part(`drawer_${index}_southco_installation_envelope`);
    assert.ok(catchSpace.visible && catchSpace.highlighted);

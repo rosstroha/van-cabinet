@@ -181,7 +181,7 @@ def validate(model):
             'No full motion/hinge/plumbing verification',
             'Structural countertop has a provisional rectangular opening. Confirm the corner template, rim support and joints.',
             'Upper drawer runners, latched catches and supports are static clearance spaces. Verify operating travel and retention.',
-            'The integral drawer front lacks the assumed sub-front. Resolve T51.1901 clip placement with a sample before drilling.',
+            'Trial-fit the T51.1901 clips against the inner fronts before cutting the provisional runner reliefs. Verify overlay fasteners.',
             'Clearance envelopes omit fittings and moving lids',
             f'Depth {layout.depth:g} inches is provisional; confirm against actual finished van',
             'C-pillar foot check assumes projection from the wall plane at finished-floor height',

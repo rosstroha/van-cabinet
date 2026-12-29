@@ -21,6 +21,11 @@
   },
   {
     "status": "Decision",
+    "title": "Cabinet mounting",
+    "detail": "Omit both upper mounting rails. Keep the two lower rails and the slotted back. The owner accepts the remaining structure for the intended loads. Verify anchor locations, fasteners and travel restraint in the van."
+  },
+  {
+    "status": "Decision",
     "title": "Front overhang",
     "detail": "Keep the 30 × 18″ top flush at the sides. Recess the closed fronts and both pull-outs ¼″. Keep the toe kick, sink, plumbing and mounting rails fixed."
   },
@@ -32,7 +37,7 @@
   {
     "status": "Decision",
     "title": "Storage drawer construction",
-    "detail": "Keep the ¾″ structural fronts, ½″ sides and captured bottoms. Use 12″ Blum TANDEM plus BLUMOTION undermounts and a separate concealed Southco catch on each drawer. Test soft-close engagement and loaded retention before drilling."
+    "detail": "Use separate ¾″ overlay faces and ½″ inner fronts matching the drawer sides. Rabbet both ends of the sides and capture the bottoms. Keep the 305 mm boxes, 12″ Blum TANDEM plus BLUMOTION runners and concealed Southco catches. Verify clip fit, face attachment, soft-close engagement and loaded retention."
   },
   {
     "status": "Decision",

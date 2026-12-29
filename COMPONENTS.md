@@ -17,18 +17,19 @@ The dog platform footprint is 14.5 x 15.5 in, with 16 in modeled travel and 0.75
 
 The COMET has a DIN96 side cleanout, DIN61 top connection and a supplied 1 m hose for a 28 mm ID connection. Reserve access for vent and inlet disconnects, a sink odor trap, and tank removal. Retain the tank during transport. Five US gallons of water weigh approximately 42 lb before tank weight. Weekend or week-long capacity depends on occupants and sink/flush use.
 
-Account for wall contours with rigid mounting spacers where needed. Locate van structure and concealed services before selecting either rivet nuts with 1/4-20 bolts and washers, or stainless self-drilling pan-head screws with washers. Anchor locations, plywood joints, hinges, slide fasteners, latches and platform structure remain unfinished.
+Only the two lower mounting rails remain. Verify the upper attachment through the slotted back panel. Account for wall contours with rigid mounting spacers where needed. Locate van structure and concealed services before selecting either rivet nuts with 1/4-20 bolts and washers, or stainless self-drilling pan-head screws with washers. Anchor locations, plywood joints, hinges, slide fasteners, latches and platform structure remain unfinished.
 
 ## Upper storage drawers
 
 For each drawer, use one pair of **Blum TANDEM plus BLUMOTION 563H3050B** runners and one **T51.1901 L/R** clip pair. The clips connect the drawer to the runners. The frameless installation needs no rear sockets.
 
 - Measure the finished opening and subtract 42 mm for the inside box width. The 16″ bay gives 364.4 mm inside and 389.8 mm outside with ½″ sides.
-- Measure 305 mm from the back of the overlay front to the outside of the drawer back. The side blanks include an extra 3/16″ for the stopped dados.
+- Use 305 mm sides. Seat the ½″ inner front and back in 3/16″ side rabbets. The inner front sits flush against the ¾″ overlay. Verify fastener length and placement clear of the pull, bottom groove and clips.
+- Allow 279.6 mm between the inner front and back. The bottom extends 3/16″ into each wall.
 - Recess the underside of the bottom 13 mm above the side edges. Notch the back 35 × 13 mm at each inside corner. Locate Ø6 × 10 mm hook bores 7 mm inward from each inside wall and 24 mm up from the lower edge. Bore after assembly because the holes reach the captured bottom.
 - Verify the 319 mm runners, 3 mm cabinet setback, slide and hinge screw clearance, locking device template and removal path before drilling. The model reserves static installation space, not exact clip or rail profiles.
 
-**Clip mount unresolved.** Blum’s standard setback drawing assumes an inner front. Applying its 11.5 mm offset to the 3 mm setback and 1/16″ reveal puts the clip mounting plane about 16.1 mm behind our single front’s inside face. Confirm that dimension with a runner and clip before deciding how to mount them. The CAD omits spacers and pilot holes.
+**Clip mount unresolved.** The 11.5 mm clip offset, 3 mm runner setback and 1/16″ front gap place the estimated mounting plane 16.1 mm behind the overlay. That leaves 3.4 mm between the 12.7 mm inner front and the estimated plane. The model reserves 35 × 13 mm at each lower inside corner of the inner front for the runner envelope. These provisional reliefs may remove clip mounting stock. Test the actual runner, clip and screw positions on scrap before cutting them. The CAD omits spacers and pilot holes.
 
 Allow one **Southco C3-805** catch and keeper behind each drawer. The concept reserves 72 × 45 × 14 mm for the closed assembly and a 3″ wide support between back slots. Confirm support stiffness, mounting access, keeper alignment and clearance to the water line. The 25 N pull-up specification does not establish closing force or travel retention. Test whether BLUMOTION fully engages the catch without a push. Check retention with loaded drawers before driving.
 

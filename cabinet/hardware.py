@@ -84,10 +84,9 @@ def add_mount_rails(model):
         ('left', layout.thickness, model.p['left_clear']),
         ('right', layout.right_x, layout.right_clear),
     )
-    rows = (('low', model.p['toe_kick_height'] - 2.5), ('high', layout.top_z - 3))
+    z = model.p['toe_kick_height'] - 2.5
     for side, x, width in bays:
-        for label, z in rows:
-            model.add(f'mount_rail_{side}_{label}', x, layout.thickness, z, width, .5, 2.5)
+        model.add(f'mount_rail_{side}_low', x, layout.thickness, z, width, .5, 2.5)
 
 
 def add_slide_envelopes(model, mechanism, z):

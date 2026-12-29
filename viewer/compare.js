@@ -92,7 +92,7 @@ function makePanel(letter) {
   }
 
   function describe(cabinet, result) {
-    const { stock, removed, frontGap, rearGap, sideGap, kind, railGap } = result;
+    const { stock, removed, frontGap, rearGap, sideGap, kind } = result;
     const net = stock - removed;
     const structural = kind === 'structural';
     const clash = result.conflicts.length > 0;
@@ -140,14 +140,7 @@ function makePanel(letter) {
           addRow(measurements, `${location} envelope ${label}`, inch(Math.abs(gap)), gap < 0);
         }
       }
-      const direction = kind === 'vertical' ? 'behind' : 'below';
-      addRow(measurements, `Mount rail ${direction}`, railGap === 0 ? 'Flush · 0″' : inch(railGap));
       if (kind === 'vertical') {
-        const pct = Math.round(result.railMaskedShare * 100);
-        const railLabel = result.railMasked > 0
-          ? `${inch(result.railMasked)} of ${inch(result.railHeight)} (${pct}%)`
-          : `0″ of ${inch(result.railHeight)}`;
-        addRow(measurements, 'Upper rail height masked', railLabel, result.railMasked > 0);
         if (result.fixedFaceGap < 0) {
           addRow(measurements, 'Front board vs. fixed face', `${inch(-result.fixedFaceGap)} below`, true);
         } else if (result.fixedFaceGap === 0) {
